@@ -3,8 +3,12 @@
   geodesics (Lemma 2.6), the rate at which a shortest path shrinks (3.1), the formula up to idleness
   `1/2` (Lemma 2.1), the transport map (Lemma 2.3) and cooperativity (Lemma 2.7).
 -/
-import LLYFlow.Transport
-import LLYFlow.Distance
+module
+
+public import LLYFlow.Transport
+public import LLYFlow.Distance
+
+@[expose] public section
 
 set_option linter.unusedSectionVars false
 

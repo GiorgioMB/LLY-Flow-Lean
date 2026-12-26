@@ -3,7 +3,11 @@
   off-diagonal entries, `wstar` its Perron vector and `κ = -λ₁(A)`. The positive left eigenvector `π`
   is a hypothesis; the paper takes it from the Perron–Frobenius theorem.
 -/
-import Mathlib
+module
+
+public import Mathlib
+
+@[expose] public section
 
 namespace LLYFlow
 

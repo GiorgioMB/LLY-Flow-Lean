@@ -3,7 +3,11 @@
   edge `x y`, `c` is the objective of the limit-free formula, `l a b` are the multipliers, `L a b` is
   the length of the chosen walk `P_ab`, and `m` is the coefficient `μ_y`.
 -/
-import LLYFlow.LimitFree
+module
+
+public import LLYFlow.LimitFree
+
+@[expose] public section
 
 set_option linter.unusedSectionVars false
 

@@ -3,8 +3,12 @@
   length of an edge to the distance of its endpoints does not increase. The transition measures `ν`
   are arbitrary; `κ` is Ollivier's curvature for the shortest-path distance of `w`.
 -/
-import LLYFlow.Transport
-import LLYFlow.Distance
+module
+
+public import LLYFlow.Transport
+public import LLYFlow.Distance
+
+@[expose] public section
 
 set_option linter.unusedSectionVars false
 

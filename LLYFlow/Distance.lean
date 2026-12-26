@@ -2,7 +2,11 @@
   Edge lengths, the length of a walk and the shortest-path distance. Edge lengths are functions
   `w : V → V → ℝ`, of which only the values on edges matter.
 -/
-import Mathlib
+module
+
+public import Mathlib
+
+@[expose] public section
 
 namespace LLYFlow
 

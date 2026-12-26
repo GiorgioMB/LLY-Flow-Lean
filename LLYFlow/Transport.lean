@@ -3,7 +3,11 @@
   BF-OR-Lean. New here: `W₁` is monotone in the cost and satisfies the triangle inequality, which is
   proved by gluing couplings. No duality is used.
 -/
-import Mathlib
+module
+
+public import Mathlib
+
+@[expose] public section
 
 set_option linter.unusedSectionVars false
 
