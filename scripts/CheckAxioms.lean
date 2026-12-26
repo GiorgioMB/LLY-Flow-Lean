@@ -1,0 +1,19 @@
+import LLYFlow
+
+/-! Printed by CI; `scripts/check_axioms.py` checks the output. One line per main result. -/
+
+#print axioms LLYFlow.certificate_lower_paper
+#print axioms LLYFlow.certificate_paper
+#print axioms LLYFlow.one_sided_paper
+#print axioms LLYFlow.discrete_time_paper
+#print axioms LLYFlow.discrete_geodesic_paper
+#print axioms LLYFlow.closure_paper
+#print axioms LLYFlow.superadditive_paper
+#print axioms LLYFlow.path_rate_paper
+#print axioms LLYFlow.idleness_paper
+#print axioms LLYFlow.idleness_le_W1_paper
+#print axioms LLYFlow.transport_mono_paper
+#print axioms LLYFlow.transport_cone_paper
+#print axioms LLYFlow.cooperativity_paper
+#print axioms LLYFlow.W1_triangle
+#print axioms LLYFlow.isKernel_simpleWalk

@@ -1,0 +1,8 @@
+cff-version: 1.2.0
+message: "If you use this formalization, please cite the paper."
+type: software
+title: "LLY-Flow-Lean: a Lean 4 formalization of The Lin–Lu–Yau Ricci flow without surgery"
+authors:
+  - family-names: Micaletto
+    given-names: Giorgio
+license: MIT

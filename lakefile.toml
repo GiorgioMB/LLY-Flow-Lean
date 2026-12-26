@@ -1,0 +1,9 @@
+name = "LLYFlow"
+defaultTargets = ["LLYFlow"]
+
+[[require]]
+name = "mathlib"
+scope = "leanprover-community"
+
+[[lean_lib]]
+name = "LLYFlow"
