@@ -4,8 +4,6 @@ A Lean 4 formalization of the finite-dimensional core of
 
 > Giorgio Micaletto. *The Lin–Lu–Yau Ricci flow without surgery.* 2026.
 
-**Status: first draft, not yet built.** Remove this line when CI is green.
-
 It is written for the Lean version in `lean-toolchain` and the Mathlib commit in
 `lake-manifest.json`, which are those of [BF-OR-Lean](https://github.com/GiorgioMB/BF-OR-Lean). It has
 no `sorry` and declares no axioms. CI builds it and checks that the theorems below depend only on

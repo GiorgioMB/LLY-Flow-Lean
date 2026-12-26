@@ -24,8 +24,8 @@ theorem certificate_lower_paper (hd : IsDist G w d) (hk : IsCurv d p x y k)
   have hs : ∀ s, c s * f s =
       (if s = y then m * f y else 0) + ((∑ a, l a s) * f s - (∑ b, l s b) * f s) := fun s => by
     by_cases hsy : s = y
-    · rw [if_pos hsy, hsy, hm]; ring
-    · rw [if_neg hsy]
+    · rw [ite_eq_left hsy, hsy, hm]; ring
+    · rw [ite_eq_right hsy]
       by_cases hsx : s = x
       · rw [hsx, hfx]; ring
       · have h1 := hbal s hsx hsy
