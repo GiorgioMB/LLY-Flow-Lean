@@ -38,7 +38,7 @@ theorem pathDist_le_edge (hw : ∀ x y, G.Adj x y → 0 < w x y) {x y : V} (e : 
 theorem pathDist_comm (hconn : G.Preconnected) (hs : ∀ x y, w x y = w y x)
     (hw : ∀ x y, G.Adj x y → 0 < w x y) (x y : V) : pathDist G w x y = pathDist G w y x := by
   have key : ∀ a b, pathDist G w a b ≤ pathDist G w b a := fun a b => by
-    haveI : Nonempty (G.Walk b a) := hconn b a
+    have : Nonempty (G.Walk b a) := hconn b a
     show pathDist G w a b ≤ ⨅ q : G.Walk b a, len w q
     refine le_ciInf fun q => ?_
     rw [← len_reverse hs q]
@@ -56,7 +56,7 @@ theorem EdgeLip.le_len (hf : EdgeLip G w f) {x y : V} (q : G.Walk x y) :
 
 theorem EdgeLip.lip (hconn : G.Preconnected) (hf : EdgeLip G w f) : Lip (pathDist G w) f :=
   fun a b => by
-    haveI : Nonempty (G.Walk a b) := hconn a b
+    have : Nonempty (G.Walk a b) := hconn a b
     show |f a - f b| ≤ ⨅ q : G.Walk a b, len w q
     exact le_ciInf fun q => hf.le_len q
 

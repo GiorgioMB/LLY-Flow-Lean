@@ -49,11 +49,7 @@ variable {g q : ℕ}
 section adjacency
 
 theorem broom_adj {x y : BVert g q} :
-    (broom g q).Adj x y ↔ x ≠ y ∧ (BRel x y ∨ BRel y x) := by
-  first
-    | exact Iff.rfl
-    | exact SimpleGraph.fromRel_adj _ _ _
-    | simp [broom]
+    (broom g q).Adj x y ↔ x ≠ y ∧ (BRel x y ∨ BRel y x) := Iff.rfl
 
 theorem cyc_inj {i j : ℕ} {hi : i < g} {hj : j < g} :
     (cyc i hi : BVert g q) = cyc j hj ↔ i = j :=
@@ -116,12 +112,17 @@ theorem bw_comm (x y : BVert g q) : bw a η ℓ x y = bw a η ℓ y x := by
 
 theorem bw_pos (ha : ∀ j, 0 < a j) (hη : 0 < η) (hℓ : 0 < ℓ) (x y : BVert g q) :
     0 < bw a η ℓ x y := by
-  rcases x with i | (_ | k) <;> rcases y with j | (_ | l) <;>
-    first
-      | exact hη
-      | exact hℓ
-      | exact zero_lt_one
-      | (unfold bw; split_ifs <;> exact ha _)
+  rcases x with i | (_ | k) <;> rcases y with j | (_ | l)
+  · show 0 < (if i.val + 1 = j.val then a j.val else if j.val + 1 = i.val then a i.val else a g)
+    split_ifs <;> exact ha _
+  · exact hη
+  · exact zero_lt_one
+  · exact hη
+  · exact zero_lt_one
+  · exact hℓ
+  · exact zero_lt_one
+  · exact hℓ
+  · exact zero_lt_one
 
 theorem bw_succ {i : ℕ} (hi : i + 1 < g) :
     bw a η ℓ (cyc i (Nat.lt_of_succ_lt hi) : BVert g q) (cyc (i + 1) hi) = a (i + 1) := by
@@ -262,11 +263,8 @@ theorem lap_hub (h0 : 0 < g) :
     exact Sum.inr_ne_inl h
   have hcard : (insert (cyc 0 h0 : BVert g q)
       (Finset.univ.image fun k : Fin q => (leaf k : BVert g q))).card = q + 1 := by
-    first
-      | rw [Finset.card_insert_of_notMem hnot, Finset.card_image_of_injective _ hinj,
-          Finset.card_univ, Fintype.card_fin]
-      | rw [Finset.card_insert_of_not_mem hnot, Finset.card_image_of_injective _ hinj,
-          Finset.card_univ, Fintype.card_fin]
+    rw [Finset.card_insert_of_notMem hnot, Finset.card_image_of_injective _ hinj,
+      Finset.card_univ, Fintype.card_fin]
   have hN : ∀ y, (broom g q).Adj hub y ↔
       y ∈ insert (cyc 0 h0 : BVert g q) (Finset.univ.image fun k : Fin q => leaf k) := by
     intro y

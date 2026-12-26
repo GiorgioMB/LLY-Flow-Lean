@@ -34,7 +34,7 @@ theorem exists_root (n : ℕ) {Q c r μb : ℝ} (hb : 7 / 5 ≤ μb)
     ∃ μ, 7 / 5 ≤ μ ∧ μ ≤ μb ∧ poly Q c r μ (μ ^ (n + 4)) = 0 := by
   have hcont : Continuous fun μ : ℝ => poly Q c r μ (μ ^ (n + 4)) := by
     unfold poly nb nd
-    first | fun_prop | continuity
+    fun_prop
   have hpow : (7 / 5 : ℝ) ^ 4 ≤ (7 / 5) ^ (n + 4) :=
     pow_le_pow_right₀ (by norm_num) (by omega)
   have hpos : (0 : ℝ) < μb ^ (n + 4) := pow_pos (by linarith) _
