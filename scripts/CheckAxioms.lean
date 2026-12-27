@@ -36,5 +36,17 @@ import LLYFlow
 #print axioms LLYFlow.unicyclic_unique_paper
 #print axioms LLYFlow.unicyclic_interior_paper
 #print axioms LLYFlow.unicyclic_tie_paper
+#print axioms LLYFlow.lly_complete_paper
+#print axioms LLYFlow.complete_flow_paper
+#print axioms LLYFlow.triangle_flow_paper
+#print axioms LLYFlow.tree_formula_le_paper
+#print axioms LLYFlow.tree_formula_iff_paper
+#print axioms LLYFlow.tree_formula_bridge_paper
+#print axioms LLYFlow.balanced_off_cycle_paper
+#print axioms LLYFlow.balanced_cycle_paper
+#print axioms LLYFlow.unbalanced_cycle_paper
+#print axioms LLYFlow.balanced_regime_paper
+#print axioms LLYFlow.leaf_curvature_paper
+#print axioms LLYFlow.cycle_curvature_paper
 #print axioms LLYFlow.W1_triangle
 #print axioms LLYFlow.isKernel_simpleWalk

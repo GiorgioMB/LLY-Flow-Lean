@@ -40,6 +40,11 @@ lake build
 | Theorem F (i): a unicyclic graph carries an Einstein metric if and only if `(g, k) ≠ (3, 1)` | `unicyclic_exists_iff_paper` | `UnicyclicExistence.lean` |
 | Theorem F (ii), uniqueness | `unicyclic_unique_paper` | `UnicyclicExistence.lean` |
 | Theorem F (iii), the position of the metric in the geodesic cone | `unicyclic_interior_paper`, `unicyclic_tie_paper` | `UnicyclicPosition.lean` |
+| Remark 5.6 (b): on a complete graph with `n` vertices, `κ = n / (n - 1)` for all lengths | `lly_complete_paper` | `Complete.lean` |
+| The flow on a complete graph is `e^{-n t / (n - 1)} w₀`; Theorem 7.11 (a), the cycle `C₃` | `complete_flow_paper`, `triangle_flow_paper` | `Complete.lean` |
+| Lemma 7.4 (the tree formula on the geodesic cone) | `tree_formula_le_paper`, `tree_formula_iff_paper`, `tree_formula_bridge_paper` | `TreeFormula.lean` |
+| Corollary 7.5 (the balanced regime) | `balanced_off_cycle_paper`, `balanced_cycle_paper`, `unbalanced_cycle_paper`, `balanced_regime_paper` | `Balanced.lean` |
+| Lemma 7.10 (curvature of suns), for all edges of the cycle whose ends have the same degree | `leaf_curvature_paper`, `cycle_curvature_paper` | `Sun.lean` |
 | Lemma 1 of the supplement (certificates) | `certificate_lower_paper`, `certificate_paper` | `Certificate.lean` |
 | Proposition 7.14 for `B_{g,q}`, `g ≥ 6`, `q = 2, 3, 4`: an unbalanced Einstein metric exists | `broom_einstein_paper` | `BroomEinstein.lean` |
 
@@ -104,6 +109,26 @@ the cycle come from one: if an edge of the cycle is removed, a tree remains, so 
 together separate the ends of each of them. For the triangle, explicit potentials take the place of
 formula (7.1).
 
+**Theorem 7.11 (a) and Remark 5.6 (b).** A graph is complete if any two different vertices are adjacent, and
+`C₃` is the complete graph with three vertices. The curvature is the same for all lengths, geodesic or
+not. The statement on the flow is about (1.1) for all initial lengths. The time-`t` map `Φ_t` of (4.1) is a
+different map outside the geodesic cone.
+
+**Lemma 7.4.** `IsGeodesic G w` says that `w` lies in the geodesic cone, and `treeRate G w x y` is the
+right-hand side `τ` of the tree formula, which is `-(R_G w)(x, y)`. The curvature times the length of the
+edge is `lly G (simpleWalk G) w x y * w x y`. No duality is used: the potential for the case of equality
+is McShane's extension (`exists_lip_max`).
+
+**Corollary 7.5.** `OnCycle G x y` says that the edge `x y` lies on the cycle, and `cycleLen G w` is the length
+`L` of the cycle. The edges `x' x`, `x y`, `y y'` are consecutive, so `T = w x' x + w x y + w y y'`. The tree
+formula holds at every edge off the cycle, not only at the edges of the leaves. The girth may be three;
+then `T = L`, and no edge of the cycle is balanced. `OnCycle.dist_eq` says that `d(x', y')` is the smaller
+one of `T` and `L - T`.
+
+**Lemma 7.10.** The formula holds for every unicyclic graph and every edge of the cycle whose ends have the
+same degree, so trees may be attached instead of leaves. The proof bounds the potentials directly. The
+paper computes the transport distance.
+
 **Proposition 7.14.** `broom g q` is the graph `B_{g,q}`, the cycle `C_g` with a vertex `h` joined to one
 cycle vertex and `q` leaves at `h`, and `simpleWalk` is its simple random walk. The theorem covers every
 `g ≥ 6` and `q = 2, 3, 4`. The distance is `pathDist`, the infimum of the lengths of the walks. The cycle lengths are
@@ -143,6 +168,10 @@ along the flow; and Proposition 7.14 beyond the family above, including the uniq
 | `LLYFlow/Unicyclic.lean` | cycles in unicyclic graphs, the numbers `g` and `k`, the proof of Lemma 7.2 |
 | `LLYFlow/UnicyclicExistence.lean` | Theorem F (i) and (ii) |
 | `LLYFlow/UnicyclicPosition.lean` | Theorem F (iii) |
+| `LLYFlow/Complete.lean` | complete graphs and `C₃`: Remark 5.6 (b), Theorem 7.11 (a) |
+| `LLYFlow/TreeFormula.lean` | the geodesic cone and the tree formula: Lemma 7.4 |
+| `LLYFlow/Balanced.lean` | the length of the cycle, distances around it, Corollary 7.5 |
+| `LLYFlow/Sun.lean` | Lemma 7.10 |
 | `LLYFlow/Broom.lean` | the graphs `B_{g,q}`, their edge lengths and Laplacians |
 | `LLYFlow/BroomCurvature.lean`, `BroomCycle.lean` | curvature of every edge of `B_{g,q}` |
 | `LLYFlow/BroomMetric.lean` | the lengths of the Einstein metric, from a root of a polynomial |

@@ -28,3 +28,7 @@ public import LLYFlow.FlowNormalized
 public import LLYFlow.Unicyclic
 public import LLYFlow.UnicyclicExistence
 public import LLYFlow.UnicyclicPosition
+public import LLYFlow.Complete
+public import LLYFlow.TreeFormula
+public import LLYFlow.Balanced
+public import LLYFlow.Sun
