@@ -376,14 +376,11 @@ theorem lumpable_cases (hG : G.Connected) (hcard : Nat.card G.edgeSet ≤ Nat.ca
     rw [← hyt] at hNx' hNt
     -- the other neighbours of `x'` and `y'` are `x` and `y`
     have hpx : x = p := ((hNx' x).1 hxx'.symm).resolve_left fun h1 => hx0 (by rw [h1]; exact hs')
-    have hqy : y = q := ((hNt y).1 hyy'.symm).resolve_left fun h1 => hy0 (by
-      rw [h1]
-      exact s.refl' x')
+    have hqy : y = q := ((hNt y).1 hyy'.symm).resolve_left fun h1 => hy0 (by rw [h1])
     rw [← hpx] at hNx'
     rw [← hqy] at hNt
-    refine Or.inr ⟨x, y, y', x', fun h1 => hx0 (by rw [h1]; exact hs'), fun h1 => hy0 (by
-      rw [h1]
-      exact s.refl' x'), hNx, hNy, fun v => (hNt v).trans or_comm, fun v => (hNx' v).trans or_comm⟩
+    exact Or.inr ⟨x, y, y', x', fun h1 => hx0 (by rw [h1]; exact hs'), fun h1 => hy0 (by rw [h1]),
+      hNx, hNy, fun v => (hNt v).trans or_comm, fun v => (hNx' v).trans or_comm⟩
 
 end lumpable
 
