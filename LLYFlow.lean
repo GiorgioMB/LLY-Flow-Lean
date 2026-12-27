@@ -25,3 +25,5 @@ public import LLYFlow.FlowCurvature
 public import LLYFlow.FlowExistence
 public import LLYFlow.FlowOllivier
 public import LLYFlow.FlowNormalized
+public import LLYFlow.Unicyclic
+public import LLYFlow.UnicyclicExistence

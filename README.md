@@ -38,6 +38,9 @@ lake build
 | Theorem D(i), existence of an Einstein metric | `einstein_exists_paper` | `Existence.lean` |
 | Theorem D(ii), uniqueness | `einstein_unique_paper`, `einstein_unique_sparse_paper` | `Uniqueness.lean` |
 | Lemma 6.4 (uniqueness from one irreducible linear piece) | `one_sided_paper` | `Comparison.lean` |
+| Lemma 7.2 (lumpable partitions of trees and unicyclic graphs) | `lumpable_unicyclic_paper` | `UnicyclicExistence.lean` |
+| Theorem F (i): a unicyclic graph carries an Einstein metric if and only if `(g, k) ≠ (3, 1)` | `unicyclic_exists_iff_paper` | `UnicyclicExistence.lean` |
+| Theorem F (ii), uniqueness | `unicyclic_unique_paper` | `UnicyclicExistence.lean` |
 | Lemma 1 of the supplement (certificates) | `certificate_lower_paper`, `certificate_paper` | `Certificate.lean` |
 | Proposition 7.14 for `B_{g,q}`, `g ≥ 6`, `q = 2, 3, 4`: an unbalanced Einstein metric exists | `broom_einstein_paper` | `BroomEinstein.lean` |
 
@@ -66,9 +69,9 @@ and for a random walk that depends on the time and on the lengths in any way.
 
 The proof follows the paper, with two changes. The ratio is the largest of the functions `w_e / ℓ(q)`,
 where `q` runs over the paths from `x` to `y`. The paper differentiates it almost everywhere; here its
-difference quotients are bounded directly. The paper extends the maximal solution. Mathlib has only the
-local existence theorem for differential equations, so here the vector field is cut off outside a box, and
-the a priori bounds show that the solution stays inside the box (`Orthant.lean`).
+difference quotients are bounded directly. The paper extends the maximal solution. Mathlib has a local
+existence theorem for differential equations, but no maximal solutions, so here the vector field is cut
+off outside a box, and the a priori bounds show that the solution stays inside the box (`Orthant.lean`).
 
 **Theorem 3.4.** For Ollivier's curvature the transition measures `ν w` satisfy the same condition as
 `p w`. A random walk `p w` at idleness `α` has the measures `lazyMeasure (p w) (1 - α)`, and
@@ -91,6 +94,14 @@ Kantorovich duality are needed.
 eigenvector of `A`, which the paper takes from the Perron–Frobenius theorem, and the equality of the
 two Einstein constants, which is Theorem 4.2 (iv), are hypotheses.
 
+**Theorem F** (Theorem 7.3). `IsUnicyclic G` says that `G` is connected and has as many edges as
+vertices. The girth `g` is `G.girth`, and `k` is `decorated G`, the number of vertices of degree at
+least three that lie on a cycle. In (i) an Einstein metric (`IsEinsteinMetric`) need not be geodesic; in
+(ii) it is (`IsEinstein`). The graphs `C₃` and `C₄`, which are excluded in (ii), are described by `(g,
+k) = (3, 0)` and `(4, 0)`. The proofs follow the paper. All facts on the cycle come from one: if an edge
+of the cycle is removed, a tree remains, so two edges of the cycle together separate the ends of each of
+them. For the triangle, explicit potentials take the place of formula (7.1).
+
 **Proposition 7.14.** `broom g q` is the graph `B_{g,q}`, the cycle `C_g` with a vertex `h` joined to one
 cycle vertex and `q` leaves at `h`, and `simpleWalk` is its simple random walk. The theorem covers every
 `g ≥ 6` and `q = 2, 3, 4`. The distance is `pathDist`, the infimum of the lengths of the walks. The cycle lengths are
@@ -100,11 +111,11 @@ explicit potential on each type of edge gives its curvature (`BroomCurvature.lea
 ## Not formalized
 
 In continuous time: the example of a length-dependent random walk in Theorem 3.4, Corollary 3.5, the
-order structure of the flow (Theorem 4.2), the dichotomy (Theorem 5.4) and global attraction
-(Proposition 6.5). Also Kantorovich duality, which gives the other inequality in Lemma 2.1; the second
-half of Theorem D(i), that the edges within the classes collapse along the flow; the classification of
-unicyclic graphs (Theorem 7.3); and Proposition 7.14 beyond the family above, including the uniqueness
-of the metric.
+order structure of the flow (Theorem 4.2), the dichotomy (Theorem 5.4), global attraction (Proposition
+6.5), and the statements on the flow in Theorem 7.3. Also Kantorovich duality, which gives the other
+inequality in Lemma 2.1; the second half of Theorem D(i), that the edges within the classes collapse
+along the flow; the position of the Einstein metric of a unicyclic graph (Theorem F (iii)); and
+Proposition 7.14 beyond the family above, including the uniqueness of the metric.
 
 ## Layout
 
@@ -128,6 +139,8 @@ of the metric.
 | `LLYFlow/FlowCurvature.lean` | Lipschitz estimates and a priori bounds for a general curvature |
 | `LLYFlow/FlowExistence.lean` | Theorem A, existence and uniqueness |
 | `LLYFlow/FlowOllivier.lean`, `FlowNormalized.lean` | the same for Ollivier's curvature and for the normalized flows |
+| `LLYFlow/Unicyclic.lean` | cycles in unicyclic graphs, the numbers `g` and `k`, the proof of Lemma 7.2 |
+| `LLYFlow/UnicyclicExistence.lean` | Theorem F (i) and (ii) |
 | `LLYFlow/Broom.lean` | the graphs `B_{g,q}`, their edge lengths and Laplacians |
 | `LLYFlow/BroomCurvature.lean`, `BroomCycle.lean` | curvature of every edge of `B_{g,q}` |
 | `LLYFlow/BroomMetric.lean` | the lengths of the Einstein metric, from a root of a polynomial |
@@ -136,6 +149,7 @@ of the metric.
 ## AI disclosure
 
 `Flow.lean`, `Orthant.lean`, `FlowGlobal.lean`, `FlowCurvature.lean`, `FlowExistence.lean`,
-`FlowOllivier.lean` and `FlowNormalized.lean` were written by Claude Opus 5.6 (Anthropic), an AI model, from
-the proofs in the paper and at the direction of the author. Lean checks the proofs. That the definitions
-and statements say what the paper says has to be judged by reading them.
+`FlowOllivier.lean`, `FlowNormalized.lean`, `Unicyclic.lean` and `UnicyclicExistence.lean` were written by
+Claude Opus 5.6 (Anthropic), an AI model, from the proofs in the paper and at the direction of the author.
+Lean checks the proofs. That the definitions and statements say what the paper says has to be judged by
+reading them.
