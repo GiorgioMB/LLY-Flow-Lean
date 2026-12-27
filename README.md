@@ -4,9 +4,7 @@ A Lean 4 formalization of the finite-dimensional core of
 
 > Giorgio Micaletto. *The Lin–Lu–Yau Ricci flow without surgery.* 2026.
 
-It is written for the Lean version in `lean-toolchain` and the Mathlib commit in
-`lake-manifest.json`, which are those of [BF-OR-Lean](https://github.com/GiorgioMB/BF-OR-Lean). It has
-no `sorry` and declares no axioms. CI builds it and checks that the theorems below depend only on
+It has no `sorry` and declares no axioms. CI builds it and checks that the theorems below depend only on
 `propext`, `Classical.choice`, and `Quot.sound`.
 
 ```bash
@@ -52,8 +50,9 @@ matter. `IsDist G w d` says that `d x y` is the least length of a walk from `x` 
 hypothesis wherever a distance is used. `isDist_pathDist` proves it for `pathDist G w`, the infimum of
 the lengths of the walks, if the graph is connected and the edges have positive lengths.
 
-**`W₁`.** The infimum of the cost over couplings, as in BF-OR-Lean. The triangle inequality is proved by
-gluing couplings (`W1_triangle`); no duality is used.
+**`W₁`.** The infimum of the cost over couplings, as in
+[BF-OR-Lean](https://github.com/GiorgioMB/BF-OR-Lean). The triangle inequality is proved by gluing
+couplings (`W1_triangle`); no duality is used.
 
 **Curvature.** `IsCurv d p x y k` says that `k` is the least value in the limit-free formula (2.4) for the
 walk with transition probabilities `p`. The results hold for every random walk (`IsKernel`); the
@@ -148,11 +147,3 @@ along the flow; and Proposition 7.14 beyond the family above, including the uniq
 | `LLYFlow/BroomCurvature.lean`, `BroomCycle.lean` | curvature of every edge of `B_{g,q}` |
 | `LLYFlow/BroomMetric.lean` | the lengths of the Einstein metric, from a root of a polynomial |
 | `LLYFlow/BroomEinstein.lean` | Proposition 7.14 for `B_{g,q}` |
-
-## AI disclosure
-
-`Flow.lean`, `Orthant.lean`, `FlowGlobal.lean`, `FlowCurvature.lean`, `FlowExistence.lean`,
-`FlowOllivier.lean`, `FlowNormalized.lean`, `Unicyclic.lean`, `UnicyclicExistence.lean` and
-`UnicyclicPosition.lean` were written by Claude Opus 5.6 (Anthropic), an AI model, from the proofs in the
-paper and at the direction of the author. Lean checks the proofs. That the definitions and statements say
-what the paper says has to be judged by reading them.
