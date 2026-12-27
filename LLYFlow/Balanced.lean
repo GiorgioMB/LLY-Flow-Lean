@@ -35,10 +35,9 @@ theorem symLen_mk (hs : ∀ x y, w x y = w y x) (a b : V) : symLen w s(a, b) = w
   rw [h, hs b a]
   ring
 
-open Classical in
 /-- The edges that lie on a cycle. -/
 noncomputable def cycleEdges (G : SimpleGraph V) : Finset (Sym2 V) :=
-  Finset.univ.filter fun e => ∃ a b, e = s(a, b) ∧ OnCycle G a b
+  (Set.toFinite {e : Sym2 V | ∃ a b, e = s(a, b) ∧ OnCycle G a b}).toFinset
 
 /-- The total length of the edges on cycles. In a unicyclic graph it is the length `L(w)` of the
 cycle. -/
@@ -48,11 +47,13 @@ noncomputable def cycleLen (G : SimpleGraph V) (w : V → V → ℝ) : ℝ :=
 theorem exists_of_mem_cycleEdges {e : Sym2 V} (he : e ∈ cycleEdges G) :
     ∃ a b, e = s(a, b) ∧ OnCycle G a b := by
   unfold cycleEdges at he
-  exact (Finset.mem_filter.1 he).2
+  have h1 := (Set.Finite.mem_toFinset _).1 he
+  exact h1
 
 theorem mem_cycleEdges {a b : V} (h : OnCycle G a b) : s(a, b) ∈ cycleEdges G := by
+  have h1 : s(a, b) ∈ {e : Sym2 V | ∃ a b, e = s(a, b) ∧ OnCycle G a b} := ⟨a, b, rfl, h⟩
   unfold cycleEdges
-  exact Finset.mem_filter.2 ⟨Finset.mem_univ _, a, b, rfl, h⟩
+  exact (Set.Finite.mem_toFinset _).2 h1
 
 theorem symLen_pos (hs : ∀ x y, w x y = w y x) (hw : ∀ x y, G.Adj x y → 0 < w x y) {e : Sym2 V}
     (he : e ∈ cycleEdges G) : 0 < symLen w e := by
