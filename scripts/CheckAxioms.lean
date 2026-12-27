@@ -20,5 +20,11 @@ import LLYFlow
 #print axioms LLYFlow.einstein_exists_paper
 #print axioms LLYFlow.einstein_unique_paper
 #print axioms LLYFlow.einstein_unique_sparse_paper
+#print axioms LLYFlow.no_surgery_paper
+#print axioms LLYFlow.no_surgery_geodesic_paper
+#print axioms LLYFlow.no_surgery_lower_paper
+#print axioms LLYFlow.lly_le_two_paper
+#print axioms LLYFlow.no_surgery_normalized_paper
+#print axioms LLYFlow.no_surgery_ollivier_paper
 #print axioms LLYFlow.W1_triangle
 #print axioms LLYFlow.isKernel_simpleWalk

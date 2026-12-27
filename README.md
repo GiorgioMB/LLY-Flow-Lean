@@ -26,6 +26,10 @@ lake build
 | Lemma 2.7 (cooperativity) | `cooperativity_paper` | `LimitFree.lean` |
 | Lemma 2.8 (metric closure) | `closure_paper` | `Distance.lean` |
 | Inequality (3.1), behind Theorem 3.1 | `path_rate_paper` | `LimitFree.lean` |
+| Theorem A: the ratios `w_e / d_w(x, y)` do not increase | `no_surgery_paper` | `Flow.lean` |
+| Theorem A: a shortest path remains one | `no_surgery_geodesic_paper` | `Flow.lean` |
+| Theorem A: `κ ≤ 2` and `w_e(t) ≥ e^{-2t} w_e(0)` | `lly_le_two_paper`, `no_surgery_lower_paper` | `Flow.lean` |
+| Theorem 3.4, the ratios for the normalized flow and for Ollivier's curvature | `no_surgery_normalized_paper`, `no_surgery_ollivier_paper` | `Flow.lean` |
 | Proposition 3.3 (discrete time) | `discrete_time_paper`, `discrete_geodesic_paper` | `Discrete.lean` |
 | Lemma 6.1 (zeros of the transport map) | `isNontrivialLumpable_zeroGraph` | `Lumpable.lean` |
 | Theorem D(i), existence of an Einstein metric | `einstein_exists_paper` | `Existence.lean` |
@@ -38,7 +42,8 @@ lake build
 
 **Lengths and distance.** Edge lengths are functions `w : V → V → ℝ`, of which only the values on edges
 matter. `IsDist G w d` says that `d x y` is the least length of a walk from `x` to `y`; it is a
-hypothesis wherever a distance is used.
+hypothesis wherever a distance is used. `isDist_pathDist` proves it for `pathDist G w`, the infimum of
+the lengths of the walks, if the graph is connected and the edges have positive lengths.
 
 **`W₁`.** The infimum of the cost over couplings, as in BF-OR-Lean. The triangle inequality is proved by
 gluing couplings (`W1_triangle`); no duality is used.
@@ -47,6 +52,13 @@ gluing couplings (`W1_triangle`); no duality is used.
 walk with transition probabilities `p`. The results hold for every random walk (`IsKernel`); the
 simple random walk is one (`isKernel_simpleWalk`). In Proposition 3.3 the measures are arbitrary and
 the curvature is `1 - W₁ / d`.
+
+**Theorem A.** `IsFlow G κ w I` says that on the time interval `I` the lengths `w t` are symmetric and
+positive on the edges and solve `w' = -κ w`; at an end of `I` the derivative is one-sided. The curvature is
+`lly G p w`. The theorems hold for every solution, on every interval, and for a random walk that depends on
+the time and on the lengths in any way. The ratio is the largest of the functions `w_e / ℓ(q)`, where `q`
+runs over the paths from `x` to `y`. The paper differentiates it almost everywhere; here its difference
+quotients are bounded directly.
 
 **Theorem D.** `IsEinstein G p w κ` says that `w` is symmetric, positive on the edges and geodesic, and
 that `𝒦(x, y) = κ w(x, y)` on every edge. A partition of the vertices is a `Setoid V`, and
@@ -72,12 +84,12 @@ explicit potential on each type of edge gives its curvature (`BroomCurvature.lea
 
 ## Not formalized
 
-The continuous-time statements: Theorem 3.1 beyond inequality (3.1), the order structure of the flow
-(Theorem 4.2), the dichotomy (Theorem 5.4) and global attraction (Proposition 6.5). Also
-Kantorovich duality, which gives the other inequality in Lemma 2.1; the existence of a shortest
-walk in Lemmas 2.1 to 2.8; the second half of Theorem D(i), that the edges within the classes collapse
-along the flow; the classification of unicyclic graphs (Theorem 7.3); and Proposition 7.14 beyond the
-family above, including the uniqueness of the metric.
+In continuous time: existence and uniqueness of the flow in Theorem A, Corollary 3.5, the order
+structure of the flow (Theorem 4.2), the dichotomy (Theorem 5.4) and global attraction (Proposition
+6.5). Also Kantorovich duality, which gives the other inequality in Lemma 2.1; the second half of
+Theorem D(i), that the edges within the classes collapse along the flow; the classification of unicyclic
+graphs (Theorem 7.3); and Proposition 7.14 beyond the family above, including the uniqueness of the
+metric.
 
 ## Layout
 
@@ -95,7 +107,14 @@ family above, including the uniqueness of the metric.
 | `LLYFlow/Einstein.lean` | Einstein metrics as eigenvectors of `T`; the minimum in (2.4) is attained |
 | `LLYFlow/Lumpable.lean` | lumpable partitions, Lemma 6.1 |
 | `LLYFlow/Existence.lean`, `Uniqueness.lean` | Theorem D(i) and D(ii) |
+| `LLYFlow/Flow.lean` | the flow in continuous time: Theorem A for a given solution |
 | `LLYFlow/Broom.lean` | the graphs `B_{g,q}`, their edge lengths and Laplacians |
 | `LLYFlow/BroomCurvature.lean`, `BroomCycle.lean` | curvature of every edge of `B_{g,q}` |
 | `LLYFlow/BroomMetric.lean` | the lengths of the Einstein metric, from a root of a polynomial |
 | `LLYFlow/BroomEinstein.lean` | Proposition 7.14 for `B_{g,q}` |
+
+## AI disclosure
+
+`Flow.lean` was written by Claude Opus 5.6 (Anthropic), an AI model, from the proofs in the paper and at the
+direction of the author. Lean checks the proofs. That the definitions and statements say what the paper says
+has to be judged by reading them.

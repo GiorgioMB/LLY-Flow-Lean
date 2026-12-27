@@ -18,3 +18,4 @@ public import LLYFlow.Einstein
 public import LLYFlow.Lumpable
 public import LLYFlow.Existence
 public import LLYFlow.Uniqueness
+public import LLYFlow.Flow
