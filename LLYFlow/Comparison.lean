@@ -1,5 +1,5 @@
 /-
-  Lemma 6.2 (one-sided comparison). `E` is the edge set, `A` an irreducible matrix with nonnegative
+  Lemma 6.4 (one-sided comparison). `E` is the edge set, `A` an irreducible matrix with nonnegative
   off-diagonal entries, `wstar` its Perron vector and `κ = -λ₁(A)`. The positive left eigenvector `π`
   is a hypothesis; the paper takes it from the Perron–Frobenius theorem.
 -/
@@ -13,7 +13,7 @@ namespace LLYFlow
 
 variable {E : Type*} [Fintype E]
 
-/-- The linear algebra of **Lemma 6.2**: if `A v ≥ -κ v`, then `v` is a multiple of `wstar`. -/
+/-- The linear algebra of **Lemma 6.4**: if `A v ≥ -κ v`, then `v` is a multiple of `wstar`. -/
 theorem one_sided_linear [Nonempty E] {A : E → E → ℝ} {κ : ℝ} {wstar π v : E → ℝ}
     (hoff : ∀ e f, e ≠ f → 0 ≤ A e f)
     (hirr : ∀ e f, Relation.ReflTransGen (fun a b => a ≠ b ∧ 0 < A a b) e f)
@@ -80,7 +80,7 @@ theorem one_sided_linear [Nonempty E] {A : E → E → ℝ} {κ : ℝ} {wstar π
   rw [hu] at h1
   linarith
 
-/-- **Lemma 6.2.** Let `K w ≥ -A w` on the cone `C`, and let `K wstar = -A wstar` at the Perron vector
+/-- **Lemma 6.4.** Let `K w ≥ -A w` on the cone `C`, and let `K wstar = -A wstar` at the Perron vector
 `wstar`. Then `wstar` is an Einstein metric with constant `κ`, and every Einstein metric `v` in `C`
 with the same constant is a multiple of `wstar`. (By Theorem 4.2 (iv) all Einstein metrics in the
 geodesic cone have the same constant.) -/

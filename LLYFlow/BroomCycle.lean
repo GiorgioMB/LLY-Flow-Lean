@@ -1,5 +1,5 @@
 /-
-  Theorem F, geometry, continued: the remaining cycle edges, and the conclusion that a solution of
+  Proposition 7.14 for `B_{g,q}`, geometry, continued: the remaining cycle edges, and the conclusion that a solution of
   `IsBroomMetric` is an Einstein metric.
 -/
 module

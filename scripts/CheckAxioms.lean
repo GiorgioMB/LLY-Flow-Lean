@@ -15,6 +15,6 @@ import LLYFlow
 #print axioms LLYFlow.transport_mono_paper
 #print axioms LLYFlow.transport_cone_paper
 #print axioms LLYFlow.cooperativity_paper
-#print axioms LLYFlow.theoremF_paper
+#print axioms LLYFlow.broom_einstein_paper
 #print axioms LLYFlow.W1_triangle
 #print axioms LLYFlow.isKernel_simpleWalk

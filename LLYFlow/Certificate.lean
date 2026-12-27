@@ -1,5 +1,5 @@
 /-
-  Lemma 8.1: the certificates checked by `verify_certificates.py` prove what the paper claims. For an
+  Lemma 1 of the supplement: the certificates checked by `verify_certificates.py` prove what it claims. For an
   edge `x y`, `c` is the objective of the limit-free formula, `l a b` are the multipliers, `L a b` is
   the length of the chosen walk `P_ab`, and `m` is the coefficient `μ_y`.
 -/
@@ -16,7 +16,7 @@ namespace LLYFlow
 variable {V : Type*} [Fintype V] [DecidableEq V] {G : SimpleGraph V}
 variable {w d p : V → V → ℝ} {x y : V} {k m : ℝ} {c : V → ℝ} {l L : V → V → ℝ}
 
-/-- **Lemma 8.1**, lower bound. It holds for every weighting, not only near the certified metric. -/
+/-- **Lemma 1 of the supplement**, lower bound. It holds for every weighting, not only near the certified metric. -/
 theorem certificate_lower_paper (hd : IsDist G w d) (hk : IsCurv d p x y k)
     (hc : ∀ f : V → ℝ, lap p f x - lap p f y = ∑ s, c s * f s)
     (hl : ∀ a b, 0 ≤ l a b) (hL : ∀ a b, l a b ≠ 0 → ∃ q : G.Walk a b, len w q = L a b)
@@ -61,7 +61,7 @@ theorem certificate_lower_paper (hd : IsDist G w d) (hk : IsCurv d p x y k)
   rw [← hfy]
   linarith
 
-/-- **Lemma 8.1.** If moreover a potential `f` is admissible at `w` and has the value of the lower
+/-- **Lemma 1 of the supplement.** If moreover a potential `f` is admissible at `w` and has the value of the lower
 bound, then this value is `𝒦(x, y)`. -/
 theorem certificate_paper (hd : IsDist G w d) (hk : IsCurv d p x y k)
     (hc : ∀ f : V → ℝ, lap p f x - lap p f y = ∑ s, c s * f s)

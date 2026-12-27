@@ -1,5 +1,5 @@
 /-
-  Theorem F, algebra: a solution of `IsBroomMetric` for every `g ≥ 6` and `q = 2, 3, 4`.
+  Proposition 7.14 for `B_{g,q}`, algebra: a solution of `IsBroomMetric` for every `g ≥ 6` and `q = 2, 3, 4`.
 
   The equations on the cycle hold for `a j = B (μ^{j-1} + μ^{g-j})` and `lam = (μ - 1)² / (2μ)`, for
   every `μ > 1`. The equations at the hub and the leaves then determine `η` and `ℓ`; the lengths are

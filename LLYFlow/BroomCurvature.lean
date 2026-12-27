@@ -1,5 +1,5 @@
 /-
-  Theorem F, geometry: if the edge lengths satisfy the equations and inequalities of
+  Proposition 7.14 for `B_{g,q}`, geometry: if the edge lengths satisfy the equations and inequalities of
   `IsBroomMetric`, they form an Einstein metric on `B_{g,q}` with `g = m + 1`. For each type of edge
   an explicit potential gives the upper bound for the curvature. The lower bound uses only the
   lengths of the neighbouring edges and, for the two cycle edges at `v_0`, the way around the cycle.

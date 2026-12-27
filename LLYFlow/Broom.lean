@@ -1,5 +1,5 @@
 /-
-  The graphs `B_{g,q}` of Theorem F: the cycle `v_0 … v_{g-1}`, a vertex `h` joined to `v_0`, and `q`
+  The graphs `B_{g,q}` of Section 7.6: the cycle `v_0 … v_{g-1}`, a vertex `h` joined to `v_0`, and `q`
   leaves at `h`. The edge `c_j` joins `v_{j-1}` to `v_j`, and `c_g` joins `v_{g-1}` to `v_0`.
 -/
 module

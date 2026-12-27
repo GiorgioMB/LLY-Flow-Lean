@@ -27,9 +27,9 @@ lake build
 | Lemma 2.8 (metric closure) | `closure_paper` | `Distance.lean` |
 | Inequality (3.1), behind Theorem 3.1 | `path_rate_paper` | `LimitFree.lean` |
 | Proposition 3.3 (discrete time) | `discrete_time_paper`, `discrete_geodesic_paper` | `Discrete.lean` |
-| Lemma 6.2 (one-sided comparison) | `one_sided_paper` | `Comparison.lean` |
-| Lemma 8.1 (certificates) | `certificate_lower_paper`, `certificate_paper` | `Certificate.lean` |
-| Theorem F for all `g ≥ 6`: existence, unbalanced | `theoremF_paper` | `TheoremF.lean` |
+| Lemma 6.4 (uniqueness from one irreducible linear piece) | `one_sided_paper` | `Comparison.lean` |
+| Lemma 1 of the supplement (certificates) | `certificate_lower_paper`, `certificate_paper` | `Certificate.lean` |
+| Proposition 7.14 for `B_{g,q}`, `g ≥ 6`, `q = 2, 3, 4`: an unbalanced Einstein metric exists | `broom_einstein_paper` | `BroomEinstein.lean` |
 
 ## How the statements relate to the paper
 
@@ -45,24 +45,24 @@ walk with transition probabilities `p`. The results hold for every random walk (
 simple random walk is one (`isKernel_simpleWalk`). In Proposition 3.3 the measures are arbitrary and
 the curvature is `1 - W₁ / d`.
 
-**Lemma 6.2.** `C` is the geodesic cone and `K` the curvature–length vector. The positive left
+**Lemma 6.4.** `C` is the geodesic cone and `K` the curvature–length vector. The positive left
 eigenvector of `A`, which the paper takes from the Perron–Frobenius theorem, and the equality of the
 two Einstein constants, which is Theorem 4.2 (iv), are hypotheses.
 
-**Theorem F.** `broom g q` is the graph `B_{g,q}` and `simpleWalk` its simple random walk. The theorem
-gives an Einstein metric for every `g ≥ 6` and `q = 2, 3, 4`, not only for `g ≤ 60`, and uses no
-certificates. The distance is `pathDist`, the infimum of the lengths of the walks. The cycle lengths are
+**Proposition 7.14.** `broom g q` is the graph `B_{g,q}`, the cycle `C_g` with a vertex `h` joined to one
+cycle vertex and `q` leaves at `h`, and `simpleWalk` is its simple random walk. The theorem covers every
+`g ≥ 6` and `q = 2, 3, 4`. The distance is `pathDist`, the infimum of the lengths of the walks. The cycle lengths are
 multiples of `μ^{j-1} + μ^{g-j}`, where `μ` is a root of one polynomial (`BroomMetric.lean`), and an
 explicit potential on each type of edge gives its curvature (`BroomCurvature.lean`, `BroomCycle.lean`).
 
 ## Not formalized
 
 The continuous-time statements: Theorem 3.1 beyond inequality (3.1), the order structure of the flow
-(Theorem 4.2), the dichotomy (Theorem 5.4) and global attraction (Proposition 6.3, Theorem 6.4). Also
+(Theorem 4.2), the dichotomy (Theorem 5.4) and global attraction (Proposition 6.5). Also
 Kantorovich duality, which gives the other inequality in Lemma 2.1; the existence of a shortest
-walk and of the minimum in (2.4). Of Theorem F, uniqueness and convergence are not formalized, nor
-are the cases `g = 4, 5`, whose certificates are checked by `verify_certificates.py` in the repository of
-the numerics.
+walk and of the minimum in (2.4); existence and uniqueness of Einstein metrics on general graphs
+(Theorem 6.2); the classification of unicyclic graphs (Theorem 7.3); and Proposition 7.14 beyond the
+family above, including the uniqueness of the metric.
 
 ## Layout
 
@@ -72,10 +72,10 @@ the numerics.
 | `LLYFlow/Distance.lean` | length of a walk, shortest-path distance, metric closure |
 | `LLYFlow/Discrete.lean` | Proposition 3.3 |
 | `LLYFlow/LimitFree.lean` | the Laplacian, the limit-free formula, Lemmas 2.1, 2.3, 2.6, 2.7 and (3.1) |
-| `LLYFlow/Comparison.lean` | Lemma 6.2 |
-| `LLYFlow/Certificate.lean` | Lemma 8.1 |
+| `LLYFlow/Comparison.lean` | Lemma 6.4 |
+| `LLYFlow/Certificate.lean` | Lemma 1 of the supplement |
 | `LLYFlow/PathDist.lean` | distance as an infimum over walks; Einstein metrics from potentials |
 | `LLYFlow/Broom.lean` | the graphs `B_{g,q}`, their edge lengths and Laplacians |
 | `LLYFlow/BroomCurvature.lean`, `BroomCycle.lean` | curvature of every edge of `B_{g,q}` |
 | `LLYFlow/BroomMetric.lean` | the lengths of the Einstein metric, from a root of a polynomial |
-| `LLYFlow/TheoremF.lean` | Theorem F for `g ≥ 6` |
+| `LLYFlow/BroomEinstein.lean` | Proposition 7.14 for `B_{g,q}` |
