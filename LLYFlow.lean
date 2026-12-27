@@ -23,3 +23,5 @@ public import LLYFlow.Orthant
 public import LLYFlow.FlowGlobal
 public import LLYFlow.FlowCurvature
 public import LLYFlow.FlowExistence
+public import LLYFlow.FlowOllivier
+public import LLYFlow.FlowNormalized

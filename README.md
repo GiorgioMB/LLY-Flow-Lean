@@ -30,6 +30,8 @@ lake build
 | Theorem A: the ratios `w_e / d_w(x, y)` do not increase | `no_surgery_paper` | `Flow.lean` |
 | Theorem A: a shortest path remains one | `no_surgery_geodesic_paper` | `Flow.lean` |
 | Theorem A: `κ ≤ 2` and `w_e(t) ≥ e^{-2t} w_e(0)` | `lly_le_two_paper`, `no_surgery_lower_paper` | `Flow.lean` |
+| Theorem 3.4, existence and uniqueness for Ollivier's curvature | `flow_exists_unique_ollivier_paper` | `FlowOllivier.lean` |
+| Theorem 3.4, existence and uniqueness for the normalized flows | `normalized_exists_unique_paper`, `normalized_exists_unique_ollivier_paper` | `FlowNormalized.lean` |
 | Theorem 3.4, the ratios for the normalized flow and for Ollivier's curvature | `no_surgery_normalized_paper`, `no_surgery_ollivier_paper` | `Flow.lean` |
 | Proposition 3.3 (discrete time) | `discrete_time_paper`, `discrete_geodesic_paper` | `Discrete.lean` |
 | Lemma 6.1 (zeros of the transport map) | `isNontrivialLumpable_zeroGraph` | `Lumpable.lean` |
@@ -68,6 +70,11 @@ difference quotients are bounded directly. The paper extends the maximal solutio
 local existence theorem for differential equations, so here the vector field is cut off outside a box, and
 the a priori bounds show that the solution stays inside the box (`Orthant.lean`).
 
+**Theorem 3.4.** For Ollivier's curvature the transition measures `ν w` satisfy the same condition as
+`p w`. A random walk `p w` at idleness `α` has the measures `lazyMeasure (p w) (1 - α)`, and
+`IsLipWalk.lazy` says that they satisfy it. `edgeSum G f` is the sum of `f` over the edges, so
+`edgeSum G w₀ = 1` says that the total length is one, and `normRate G κ` is `κ` minus the sum of `κ w`.
+
 **Theorem D.** `IsEinstein G p w κ` says that `w` is symmetric, positive on the edges and geodesic, and
 that `𝒦(x, y) = κ w(x, y)` on every edge. A partition of the vertices is a `Setoid V`, and
 `IsNontrivialLumpable G p s` says that its classes are connected, that the walk `p` from any two vertices
@@ -92,12 +99,12 @@ explicit potential on each type of edge gives its curvature (`BroomCurvature.lea
 
 ## Not formalized
 
-In continuous time: existence and uniqueness for the normalized flow and for Ollivier's curvature in
-Theorem 3.4, Corollary 3.5, the order structure of the flow (Theorem 4.2), the dichotomy (Theorem 5.4)
-and global attraction (Proposition 6.5). Also Kantorovich duality, which gives the other inequality in
-Lemma 2.1; the second half of Theorem D(i), that the edges within the classes collapse along the flow;
-the classification of unicyclic graphs (Theorem 7.3); and Proposition 7.14 beyond the family above,
-including the uniqueness of the metric.
+In continuous time: the example of a length-dependent random walk in Theorem 3.4, Corollary 3.5, the
+order structure of the flow (Theorem 4.2), the dichotomy (Theorem 5.4) and global attraction
+(Proposition 6.5). Also Kantorovich duality, which gives the other inequality in Lemma 2.1; the second
+half of Theorem D(i), that the edges within the classes collapse along the flow; the classification of
+unicyclic graphs (Theorem 7.3); and Proposition 7.14 beyond the family above, including the uniqueness
+of the metric.
 
 ## Layout
 
@@ -120,6 +127,7 @@ including the uniqueness of the metric.
 | `LLYFlow/FlowGlobal.lean` | the flow as such an equation; existence and uniqueness from a priori bounds |
 | `LLYFlow/FlowCurvature.lean` | Lipschitz estimates and a priori bounds for a general curvature |
 | `LLYFlow/FlowExistence.lean` | Theorem A, existence and uniqueness |
+| `LLYFlow/FlowOllivier.lean`, `FlowNormalized.lean` | the same for Ollivier's curvature and for the normalized flows |
 | `LLYFlow/Broom.lean` | the graphs `B_{g,q}`, their edge lengths and Laplacians |
 | `LLYFlow/BroomCurvature.lean`, `BroomCycle.lean` | curvature of every edge of `B_{g,q}` |
 | `LLYFlow/BroomMetric.lean` | the lengths of the Einstein metric, from a root of a polynomial |
@@ -127,7 +135,7 @@ including the uniqueness of the metric.
 
 ## AI disclosure
 
-`Flow.lean`, `Orthant.lean`, `FlowGlobal.lean`, `FlowCurvature.lean` and `FlowExistence.lean` were written by
-Claude Opus 5.6 (Anthropic), an AI model, from the proofs in the paper and at the direction of the author.
-Lean checks the proofs. That the definitions and statements say what the paper says has to be judged by
-reading them.
+`Flow.lean`, `Orthant.lean`, `FlowGlobal.lean`, `FlowCurvature.lean`, `FlowExistence.lean`,
+`FlowOllivier.lean` and `FlowNormalized.lean` were written by Claude Opus 5.6 (Anthropic), an AI model, from
+the proofs in the paper and at the direction of the author. Lean checks the proofs. That the definitions
+and statements say what the paper says has to be judged by reading them.

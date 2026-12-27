@@ -28,5 +28,8 @@ import LLYFlow
 #print axioms LLYFlow.lly_le_two_paper
 #print axioms LLYFlow.no_surgery_normalized_paper
 #print axioms LLYFlow.no_surgery_ollivier_paper
+#print axioms LLYFlow.flow_exists_unique_ollivier_paper
+#print axioms LLYFlow.normalized_exists_unique_paper
+#print axioms LLYFlow.normalized_exists_unique_ollivier_paper
 #print axioms LLYFlow.W1_triangle
 #print axioms LLYFlow.isKernel_simpleWalk
