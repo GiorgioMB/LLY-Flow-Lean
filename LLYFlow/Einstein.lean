@@ -66,7 +66,7 @@ theorem exists_isCurv {d : V → V → ℝ} (hself : ∀ a, d a a = 0) (hsymm : 
         ({f : V → ℝ | f x = 0} ∩ {f : V → ℝ | f y = d x y}) := by
       ext f
       rw [hA]
-      simp only [Admissible, Lip, Set.mem_inter_iff, Set.mem_iInter, Set.mem_setOf_eq]
+      simp only [Admissible, Lip, Set.mem_inter_iff, Set.mem_iInter, Set.mem_ofPred_eq]
     rw [h]
     refine IsClosed.inter (isClosed_iInter fun a => isClosed_iInter fun b => ?_)
       (IsClosed.inter ?_ ?_)
