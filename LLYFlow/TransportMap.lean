@@ -41,7 +41,8 @@ theorem lap_eq (hp : IsKernel p) (f : V → ℝ) (x : V) : lap p f x = ∑ z, p 
 
 /-- The mean of `f` at `y` minus the mean of `f` at `x`, after one step of the walk of idleness
 `1/2`. -/
-def gain (p : V → V → ℝ) (f : V → ℝ) (x y : V) : ℝ := mean p (1 / 2) f y - mean p (1 / 2) f x
+noncomputable def gain (p : V → V → ℝ) (f : V → ℝ) (x y : V) : ℝ :=
+  mean p (1 / 2) f y - mean p (1 / 2) f x
 
 theorem gain_def (f : V → ℝ) (x y : V) :
     gain p f x y = f y + 1 / 2 * lap p f y - (f x + 1 / 2 * lap p f x) := rfl

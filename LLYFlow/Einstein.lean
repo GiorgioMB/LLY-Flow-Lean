@@ -98,6 +98,7 @@ theorem transMap_eq (hp : IsKernel p) (hconn : G.Preconnected) (hs : ∀ x y, w 
   have hset : {f | Lip (pathDist G w) f} = {f | EdgeLip G w f} := Set.ext fun f =>
     ⟨fun hf a b e => Lip.edge hw hf e, fun hf => EdgeLip.lip hconn hf⟩
   rw [hset] at h
+  show sSup ((fun f => mean p (1 / 2) f y - mean p (1 / 2) f x) '' {f | EdgeLip G w f}) = _
   exact h.csSup_eq
 
 /-- An Einstein metric is an eigenvector of the transport map. -/

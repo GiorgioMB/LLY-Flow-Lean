@@ -144,10 +144,12 @@ theorem not_two_trees [Fintype G.edgeSet] (hcard : G.edgeFinset.card + 3 ≤ 2 *
   have c₂ := t₂.card_edgeFinset
   have hdis : Disjoint T₁.edgeFinset T₂.edgeFinset := by
     rw [Finset.disjoint_left]
-    refine Sym2.ind fun x y => ?_
-    intro e₁ e₂
-    rw [SimpleGraph.mem_edgeFinset, SimpleGraph.mem_edgeSet] at e₁ e₂
-    exact hd x y e₁ e₂
+    intro e
+    induction e using Sym2.ind with
+    | h x y =>
+      intro e₁ e₂
+      rw [SimpleGraph.mem_edgeFinset, SimpleGraph.mem_edgeSet] at e₁ e₂
+      exact hd x y e₁ e₂
   have hsub : T₁.edgeFinset ∪ T₂.edgeFinset ⊆ G.edgeFinset :=
     Finset.union_subset (SimpleGraph.edgeFinset_subset_edgeFinset.2 h₁)
       (SimpleGraph.edgeFinset_subset_edgeFinset.2 h₂)
