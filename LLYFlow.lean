@@ -27,3 +27,4 @@ public import LLYFlow.FlowOllivier
 public import LLYFlow.FlowNormalized
 public import LLYFlow.Unicyclic
 public import LLYFlow.UnicyclicExistence
+public import LLYFlow.UnicyclicPosition

@@ -34,5 +34,7 @@ import LLYFlow
 #print axioms LLYFlow.lumpable_unicyclic_paper
 #print axioms LLYFlow.unicyclic_exists_iff_paper
 #print axioms LLYFlow.unicyclic_unique_paper
+#print axioms LLYFlow.unicyclic_interior_paper
+#print axioms LLYFlow.unicyclic_tie_paper
 #print axioms LLYFlow.W1_triangle
 #print axioms LLYFlow.isKernel_simpleWalk
