@@ -12,3 +12,9 @@ public import LLYFlow.BroomCurvature
 public import LLYFlow.BroomCycle
 public import LLYFlow.BroomMetric
 public import LLYFlow.BroomEinstein
+public import LLYFlow.Eigenvector
+public import LLYFlow.TransportMap
+public import LLYFlow.Einstein
+public import LLYFlow.Lumpable
+public import LLYFlow.Existence
+public import LLYFlow.Uniqueness
