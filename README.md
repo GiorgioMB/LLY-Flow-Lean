@@ -26,6 +26,7 @@ lake build
 | Lemma 2.7 (cooperativity) | `cooperativity_paper` | `LimitFree.lean` |
 | Lemma 2.8 (metric closure) | `closure_paper` | `Distance.lean` |
 | Inequality (3.1), behind Theorem 3.1 | `path_rate_paper` | `LimitFree.lean` |
+| Theorem A, existence and uniqueness of the flow on `[0, ∞)` | `flow_exists_unique_simple_paper`; for length-dependent walks `flow_exists_unique_paper` | `FlowExistence.lean` |
 | Theorem A: the ratios `w_e / d_w(x, y)` do not increase | `no_surgery_paper` | `Flow.lean` |
 | Theorem A: a shortest path remains one | `no_surgery_geodesic_paper` | `Flow.lean` |
 | Theorem A: `κ ≤ 2` and `w_e(t) ≥ e^{-2t} w_e(0)` | `lly_le_two_paper`, `no_surgery_lower_paper` | `Flow.lean` |
@@ -55,10 +56,17 @@ the curvature is `1 - W₁ / d`.
 
 **Theorem A.** `IsFlow G κ w I` says that on the time interval `I` the lengths `w t` are symmetric and
 positive on the edges and solve `w' = -κ w`; at an end of `I` the derivative is one-sided. The curvature is
-`lly G p w`. The theorems hold for every solution, on every interval, and for a random walk that depends on
-the time and on the lengths in any way. The ratio is the largest of the functions `w_e / ℓ(q)`, where `q`
-runs over the paths from `x` to `y`. The paper differentiates it almost everywhere; here its difference
-quotients are bounded directly.
+`lly G p w`. `flow_exists_unique_paper` gives a solution on `[0, ∞)` for all initial lengths, and every
+solution with the same initial lengths agrees with it on the edges. The random walk `p w` may depend on the
+lengths. `IsLipWalk G p` says that it is Lipschitz in them on every box `[m, M]` with `0 < m`, which is the
+same as locally Lipschitz. The theorems `no_surgery_..._paper` hold for every solution, on every interval,
+and for a random walk that depends on the time and on the lengths in any way.
+
+The proof follows the paper, with two changes. The ratio is the largest of the functions `w_e / ℓ(q)`,
+where `q` runs over the paths from `x` to `y`. The paper differentiates it almost everywhere; here its
+difference quotients are bounded directly. The paper extends the maximal solution. Mathlib has only the
+local existence theorem for differential equations, so here the vector field is cut off outside a box, and
+the a priori bounds show that the solution stays inside the box (`Orthant.lean`).
 
 **Theorem D.** `IsEinstein G p w κ` says that `w` is symmetric, positive on the edges and geodesic, and
 that `𝒦(x, y) = κ w(x, y)` on every edge. A partition of the vertices is a `Setoid V`, and
@@ -84,12 +92,12 @@ explicit potential on each type of edge gives its curvature (`BroomCurvature.lea
 
 ## Not formalized
 
-In continuous time: existence and uniqueness of the flow in Theorem A, Corollary 3.5, the order
-structure of the flow (Theorem 4.2), the dichotomy (Theorem 5.4) and global attraction (Proposition
-6.5). Also Kantorovich duality, which gives the other inequality in Lemma 2.1; the second half of
-Theorem D(i), that the edges within the classes collapse along the flow; the classification of unicyclic
-graphs (Theorem 7.3); and Proposition 7.14 beyond the family above, including the uniqueness of the
-metric.
+In continuous time: existence and uniqueness for the normalized flow and for Ollivier's curvature in
+Theorem 3.4, Corollary 3.5, the order structure of the flow (Theorem 4.2), the dichotomy (Theorem 5.4)
+and global attraction (Proposition 6.5). Also Kantorovich duality, which gives the other inequality in
+Lemma 2.1; the second half of Theorem D(i), that the edges within the classes collapse along the flow;
+the classification of unicyclic graphs (Theorem 7.3); and Proposition 7.14 beyond the family above,
+including the uniqueness of the metric.
 
 ## Layout
 
@@ -108,6 +116,10 @@ metric.
 | `LLYFlow/Lumpable.lean` | lumpable partitions, Lemma 6.1 |
 | `LLYFlow/Existence.lean`, `Uniqueness.lean` | Theorem D(i) and D(ii) |
 | `LLYFlow/Flow.lean` | the flow in continuous time: Theorem A for a given solution |
+| `LLYFlow/Orthant.lean` | global solutions of differential equations in the positive orthant |
+| `LLYFlow/FlowGlobal.lean` | the flow as such an equation; existence and uniqueness from a priori bounds |
+| `LLYFlow/FlowCurvature.lean` | Lipschitz estimates and a priori bounds for a general curvature |
+| `LLYFlow/FlowExistence.lean` | Theorem A, existence and uniqueness |
 | `LLYFlow/Broom.lean` | the graphs `B_{g,q}`, their edge lengths and Laplacians |
 | `LLYFlow/BroomCurvature.lean`, `BroomCycle.lean` | curvature of every edge of `B_{g,q}` |
 | `LLYFlow/BroomMetric.lean` | the lengths of the Einstein metric, from a root of a polynomial |
@@ -115,6 +127,7 @@ metric.
 
 ## AI disclosure
 
-`Flow.lean` was written by Claude Opus 5.6 (Anthropic), an AI model, from the proofs in the paper and at the
-direction of the author. Lean checks the proofs. That the definitions and statements say what the paper says
-has to be judged by reading them.
+`Flow.lean`, `Orthant.lean`, `FlowGlobal.lean`, `FlowCurvature.lean` and `FlowExistence.lean` were written by
+Claude Opus 5.6 (Anthropic), an AI model, from the proofs in the paper and at the direction of the author.
+Lean checks the proofs. That the definitions and statements say what the paper says has to be judged by
+reading them.

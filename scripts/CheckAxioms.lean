@@ -20,6 +20,8 @@ import LLYFlow
 #print axioms LLYFlow.einstein_exists_paper
 #print axioms LLYFlow.einstein_unique_paper
 #print axioms LLYFlow.einstein_unique_sparse_paper
+#print axioms LLYFlow.flow_exists_unique_paper
+#print axioms LLYFlow.flow_exists_unique_simple_paper
 #print axioms LLYFlow.no_surgery_paper
 #print axioms LLYFlow.no_surgery_geodesic_paper
 #print axioms LLYFlow.no_surgery_lower_paper

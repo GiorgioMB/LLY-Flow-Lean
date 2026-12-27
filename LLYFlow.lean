@@ -19,3 +19,7 @@ public import LLYFlow.Lumpable
 public import LLYFlow.Existence
 public import LLYFlow.Uniqueness
 public import LLYFlow.Flow
+public import LLYFlow.Orthant
+public import LLYFlow.FlowGlobal
+public import LLYFlow.FlowCurvature
+public import LLYFlow.FlowExistence

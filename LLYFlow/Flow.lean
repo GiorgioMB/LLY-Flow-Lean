@@ -2,7 +2,7 @@
   The flow in continuous time: Theorem A for a given differentiable solution of `w' = -κ w`. For
   every edge the ratio of its length to the distance of its ends does not increase, so an edge that
   is a shortest path remains one. The random walk may depend on the time and on the lengths in any
-  way. Existence and uniqueness of the solution are not proved in this file.
+  way. Existence and uniqueness of the solution are proved in `FlowExistence.lean`.
 
   The ratio is the largest of the finitely many functions `w_e / ℓ(q)`, one for each path `q` from
   one end of the edge to the other. By (3.1) the derivative of such a function is at most zero
