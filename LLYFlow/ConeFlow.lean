@@ -15,8 +15,11 @@
 
   Convergence (Theorem 5.4). If the normalized solution `w` has an accumulation point `q` with
   positive coordinates, then the solution that starts at `q` comes back to it, so `q` is an
-  eigenvector. The paper uses a convergence theorem of Li and Münch here. It is not used in this
-  file.
+  eigenvector.
+
+  The recurrence argument is that of Li and Münch in the proof of their convergence theorem for
+  discrete-time nonlinear Markov chains (arXiv:2407.00314, Theorem 2), carried over to continuous
+  time.
 -/
 module
 
