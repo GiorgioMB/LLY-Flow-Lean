@@ -380,7 +380,8 @@ variable {w : ℝ → ι → ℝ} {m : ℝ}
 theorem IsLocal.iterate [Finite ι] (h : IsLocal T u κ r σ) {n : ℕ}
     (hn : ∀ W : ℝ → ι → ℝ, IsTraj T W → Invariant σ W → Pinched κ u W 0 1 (1 + r) →
       ∃ m : ℝ, 1 ≤ m ∧ Pinched κ u W n m (m + r / 2))
-    (hw : IsTraj T w) (hws : Invariant σ w) (hm : 0 < m) (hP : Pinched κ u w 0 m (m * (1 + r))) (k : ℕ) :
+    (hw : IsTraj T w) (hws : Invariant σ w) (hm : 0 < m) (hP : Pinched κ u w 0 m (m * (1 + r)))
+    (k : ℕ) :
     ∃ m' : ℝ, 0 < m' ∧ Pinched κ u w ((k : ℝ) * n) m' (m' * (1 + r / 2 ^ k)) := by
   induction k with
   | zero =>

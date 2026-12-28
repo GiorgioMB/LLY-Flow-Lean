@@ -342,12 +342,12 @@ noncomputable def cutScale (G : SimpleGraph V) [DecidableRel G.Adj] (s : ℝ) (y
 theorem cutScale_adj (s : ℝ) (y : V → V → ℝ) {a b : V} (e : G.Adj a b) :
     cutScale G s y a b = s * y a b := by
   unfold cutScale
-  exact if_pos e
+  exact ite_eq_left e
 
 theorem cutScale_not (s : ℝ) (y : V → V → ℝ) {a b : V} (e : ¬G.Adj a b) :
     cutScale G s y a b = 0 := by
   unfold cutScale
-  exact if_neg e
+  exact ite_eq_right e
 
 /-- The spectral gap at a positive eigenvector is positive. -/
 theorem exists_gap (hG : G.Connected) (hE : ∃ x y, G.Adj x y) (hs : ∀ a b, u a b = u b a)

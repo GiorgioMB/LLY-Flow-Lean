@@ -104,8 +104,8 @@ def targets (μ ν : V → ℝ) (m : ℝ) : Set (V ⊕ V ⊕ Unit → ℝ) :=
     ((⋂ y, {b | b (Sum.inr (Sum.inl y)) = ν y}) ∩ {b | b (Sum.inr (Sum.inr ())) ≤ m})
 
 theorem isClosed_targets : IsClosed (targets μ ν m) :=
-  IsClosed.inter (isClosed_iInter fun x => isClosed_eq (continuous_apply _) continuous_const)
-    (IsClosed.inter (isClosed_iInter fun y => isClosed_eq (continuous_apply _) continuous_const)
+  IsClosed.inter (isClosed_iInter fun _ => isClosed_eq (continuous_apply _) continuous_const)
+    (IsClosed.inter (isClosed_iInter fun _ => isClosed_eq (continuous_apply _) continuous_const)
       (isClosed_le (continuous_apply _) continuous_const))
 
 theorem convex_targets : Convex ℝ (targets μ ν m) := by
@@ -222,8 +222,8 @@ theorem exists_coupling_le (hself : ∀ x, d x x = 0) (hsymm : ∀ x y, d x y = 
         · exact le_rfl) (by simp))
     have h3 : ∑ q : V × V, (if q = (x, y) then (1 : ℝ) else 0) *
         (α q.1 + β q.2 + d q.1 q.2 * g) = α x + β y + d x y * g := by
-      rw [Finset.sum_eq_single (x, y) (fun q _ hq => by rw [if_neg hq, zero_mul])
-        fun hq => absurd (Finset.mem_univ _) hq, if_pos rfl, one_mul]
+      rw [Finset.sum_eq_single (x, y) (fun q _ hq => by rw [ite_eq_right hq, zero_mul])
+        fun hq => absurd (Finset.mem_univ _) hq, ite_eq_left rfl, one_mul]
     rw [h3] at h
     exact h
   rcases hg0.eq_or_lt with hg1 | hg1

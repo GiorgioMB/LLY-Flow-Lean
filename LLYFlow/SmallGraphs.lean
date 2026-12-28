@@ -142,14 +142,14 @@ theorem leaf_potential [DecidableEq V] (hconn : G.Preconnected) {w : V → V →
   · have hyl : y ≠ l := fun hy => e.ne (hx.trans hy.symm)
     rw [hx] at e
     have hy : y = a := (hl y).1 e
-    rw [if_pos hx, if_neg hyl, hy, hself, neg_zero, sub_zero, hx, h.symm l a]
+    rw [ite_eq_left hx, ite_eq_right hyl, hy, hself, neg_zero, sub_zero, hx, h.symm l a]
     exact (abs_of_pos (h.pos a l hal)).le
   · by_cases hy : y = l
     · rw [hy] at e
       have hxa : x = a := (hl x).1 e.symm
-      rw [if_neg hx, if_pos hy, hxa, hself, neg_zero, zero_sub, abs_neg, hy]
+      rw [ite_eq_right hx, ite_eq_left hy, hxa, hself, neg_zero, zero_sub, abs_neg, hy]
       exact (abs_of_pos (h.pos a l hal)).le
-    · rw [if_neg hx, if_neg hy]
+    · rw [ite_eq_right hx, ite_eq_right hy]
       have h1 := h.abs_dist_sub_le hconn a e
       have h2 : -pathDist G w a x - -pathDist G w a y =
           -(pathDist G w a x - pathDist G w a y) := by ring
@@ -179,10 +179,10 @@ theorem leaf_triangle_side (hconn : G.Preconnected)
         ring
       rw [h2, pathDist_comm hconn h.symm h.pos x y]
       exact h1
-    have fa : f a = 0 := by rw [hf a, if_neg hal.ne, neg_neg, pathDist_self h.pos a]
-    have fb : f b = w a b := by rw [hf b, if_neg hbl, neg_neg, h.edge a b hab]
-    have fc : f c = w a c := by rw [hf c, if_neg hcl, neg_neg, h.edge a c hac]
-    have fl : f l = -w a l := by rw [hf l, if_pos rfl]
+    have fa : f a = 0 := by rw [hf a, ite_eq_right hal.ne, neg_neg, pathDist_self h.pos a]
+    have fb : f b = w a b := by rw [hf b, ite_eq_right hbl, neg_neg, h.edge a b hab]
+    have fc : f c = w a c := by rw [hf c, ite_eq_right hcl, neg_neg, h.edge a c hac]
+    have fl : f l = -w a l := by rw [hf l, ite_eq_left rfl]
     have h1 := h.le_lap hconn (simpleWalk G) hab hLip fa fb
     rw [lap_three f ha hbc hbl hcl, lap_two f hb hac.ne, fa, fb, fc, fl] at h1
     linarith
@@ -209,10 +209,10 @@ theorem leaf_triangle_leaf (hconn : G.Preconnected)
     have hLip : Lip (pathDist G w) f := fun x y => by
       rw [hf x, hf y]
       exact leaf_potential hconn h hl x y
-    have fa : f a = 0 := by rw [hf a, if_neg hal.ne, pathDist_self h.pos a, neg_zero]
-    have fb : f b = -w a b := by rw [hf b, if_neg hbl, h.edge a b hab]
-    have fc : f c = -w a c := by rw [hf c, if_neg hcl, h.edge a c hac]
-    have fl : f l = w a l := by rw [hf l, if_pos rfl]
+    have fa : f a = 0 := by rw [hf a, ite_eq_right hal.ne, pathDist_self h.pos a, neg_zero]
+    have fb : f b = -w a b := by rw [hf b, ite_eq_right hbl, h.edge a b hab]
+    have fc : f c = -w a c := by rw [hf c, ite_eq_right hcl, h.edge a c hac]
+    have fl : f l = w a l := by rw [hf l, ite_eq_left rfl]
     have h1 := h.le_lap hconn (simpleWalk G) hal hLip fa fl
     rw [lap_three f ha hbc hbl hcl, lap_one f hl, fa, fb, fc, fl] at h1
     linarith
@@ -228,6 +228,7 @@ theorem leaf_triangle_leaf (hconn : G.Preconnected)
 theorem leaf_triangle_base (hconn : G.Preconnected) (hb : ∀ v, G.Adj b v ↔ v = a ∨ v = c)
     (hc : ∀ v, G.Adj c v ↔ v = a ∨ v = b) {w : V → V → ℝ} (h : IsGeodesic G w) :
     lly G (simpleWalk G) w b c * w b c = 3 / 2 * w b c := by
+  classical
   have hbc : G.Adj b c := (hb c).2 (Or.inr rfl)
   have hac : a ≠ c := ((hc a).2 (Or.inl rfl)).ne'
   have hab : a ≠ b := ((hb a).2 (Or.inl rfl)).ne'
