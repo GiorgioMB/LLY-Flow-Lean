@@ -86,3 +86,8 @@ import LLYFlow
 #print axioms LLYFlow.cycle_flow_paper
 #print axioms LLYFlow.unicyclic_rate_paper
 #print axioms LLYFlow.triangle_collapse_paper
+#print axioms LLYFlow.tree_rate_eigenvalue_paper
+#print axioms LLYFlow.balanced_rate_eigenvalue_paper
+#print axioms LLYFlow.exists_isEinstein
+#print axioms LLYFlow.isEinstein_unique
+#print axioms LLYFlow.geodesic_converges

@@ -1,6 +1,6 @@
 # LLY-Flow-Lean
 
-A Lean 4 formalization of the finite-dimensional core of
+A Lean 4 formalization of the main theorems of
 
 > Giorgio Micaletto. *The Lin–Lu–Yau Ricci flow without surgery.* 2026.
 
@@ -16,9 +16,9 @@ lake build
 
 | Paper | Lean | File |
 |---|---|---|
-| Lemma 2.1, for the dual problem | `idleness_paper` | `LimitFree.lean` |
-| Lemma 2.1, the lower bound for `W₁` | `idleness_le_W1_paper` | `LimitFree.lean` |
-| Lemma 2.3 (i), monotonicity | `transport_mono_paper` | `LimitFree.lean` |
+| Lemma 2.1: `W₁ = d - h 𝒦` for idleness `1 - h ≥ 1/2` | `idleness_W1_paper`; for the dual problem `idleness_paper`, the lower bound `idleness_le_W1_paper` | `Duality.lean`, `LimitFree.lean` |
+| The curvature `lly` is the limit that defines the Lin–Lu–Yau curvature | `lly_tendsto_paper`, `lly_eq_ollivier_paper` | `Duality.lean` |
+| Lemma 2.3 (i): the transport map is a minimum of finitely many linear functions | `transMap_linear_paper`; monotonicity `transport_mono_paper` | `FinitePlans.lean`, `LimitFree.lean` |
 | Lemma 2.3 (ii) | `transport_cone_paper` | `LimitFree.lean` |
 | Lemma 2.6 (superadditivity) | `superadditive_paper` | `LimitFree.lean` |
 | Lemma 2.7 (cooperativity) | `cooperativity_paper` | `LimitFree.lean` |
@@ -32,16 +32,28 @@ lake build
 | Theorem 3.4, existence and uniqueness for the normalized flows | `normalized_exists_unique_paper`, `normalized_exists_unique_ollivier_paper` | `FlowNormalized.lean` |
 | Theorem 3.4, the ratios for the normalized flow and for Ollivier's curvature | `no_surgery_normalized_paper`, `no_surgery_ollivier_paper` | `Flow.lean` |
 | Proposition 3.3 (discrete time) | `discrete_time_paper`, `discrete_geodesic_paper` | `Discrete.lean` |
+| Theorem B (Theorem 4.2), for every fixed random walk | `flow_homogeneous_paper`, `flow_order_paper`, `flow_strict_paper`, `hilbert_antitone_paper`, `thompson_antitone_paper`, `einstein_constant_paper` | `Order.lean` |
+| Corollary 4.3 | `hilbert_einstein_paper` | `Order.lean` |
+| Remark 4.6: Theorems B, C and D for Ollivier's curvature with idleness at least `1/2` | `ollivier_eq_paper`, `ollivier_of_solution_paper`, `solution_of_ollivier_paper`, `ollivier_einstein_paper`, `ollivier_order_paper`, `ollivier_hilbert_paper`, `ollivier_converges_paper`, `ollivier_degenerates_paper`, `ollivier_rate_paper` | `Ollivier.lean` |
+| Theorem C (Theorem 5.4), for every fixed random walk | `flow_converges_paper`, `flow_degenerates_paper` | `Convergence.lean` |
 | Lemma 6.1 (zeros of the transport map) | `isNontrivialLumpable_zeroGraph` | `Lumpable.lean` |
-| Theorem D(i), existence of an Einstein metric | `einstein_exists_paper` | `Existence.lean` |
-| Theorem D(ii), uniqueness | `einstein_unique_paper`, `einstein_unique_sparse_paper` | `Uniqueness.lean` |
+| Theorem D(i), existence of an Einstein metric | `einstein_exists_paper`; for every fixed random walk `exists_isEinstein` | `Existence.lean` |
+| Theorem D(i), the collapse of the edges within the classes | `collapse_paper` | `Convergence.lean` |
+| Theorem D(ii), uniqueness | `einstein_unique_paper`, `einstein_unique_sparse_paper`; for every fixed random walk `isEinstein_unique` | `Uniqueness.lean` |
+| Theorem D(iii) (Proposition 6.5), with the exponential rate | `attraction_rate_paper`; `einstein_multiple_paper`, `attraction_paper` | `Exponential.lean`, `Convergence.lean` |
 | Lemma 6.4 (uniqueness from one irreducible linear piece) | `one_sided_paper` | `Comparison.lean` |
 | Lemma 7.2 (lumpable partitions of trees and unicyclic graphs) | `lumpable_unicyclic_paper` | `UnicyclicExistence.lean` |
+| Corollary E (a) (Corollary 7.1): trees, the rate `λ₁ - λ₂` | `tree_rate_eigenvalue_paper`; `tree_rate_paper`, `tree_flow_paper` | `Spectrum.lean`, `Rates.lean`, `FlowExamples.lean` |
+| Corollary E (b) (Theorem 7.6): strictly balanced unicyclic graphs, the rate `λ₁ - λ₂`, girth at least 7 | `balanced_rate_eigenvalue_paper`; `balanced_rate_paper` | `Spectrum.lean`, `Rates.lean` |
+| Corollary E (c) (Theorem 7.11): the cycles `C₃`, `C₄`, and `C_g` with `g ≥ 5` without the explicit rates | `triangle_flow_paper`, `square_flow_paper`, `cycle_flow_paper` | `Complete.lean`, `SmallGraphs.lean`, `Cycles.lean` |
+| Corollary E (d) (Theorem 7.12): the triangle with a pendant leaf | `triangle_leaf_solution_paper`, `triangle_leaf_rate_paper` | `SmallGraphs.lean` |
 | Theorem F (i): a unicyclic graph carries an Einstein metric if and only if `(g, k) ≠ (3, 1)` | `unicyclic_exists_iff_paper` | `UnicyclicExistence.lean` |
 | Theorem F (ii), uniqueness | `unicyclic_unique_paper` | `UnicyclicExistence.lean` |
 | Theorem F (iii), the position of the metric in the geodesic cone | `unicyclic_interior_paper`, `unicyclic_tie_paper` | `UnicyclicPosition.lean` |
+| Theorem F (iii): exponential convergence on unicyclic graphs | `unicyclic_rate_paper`; `unicyclic_flow_paper` | `Cycles.lean`, `FlowExamples.lean` |
+| Theorem 7.3: the collapse of an edge for `(g, k) = (3, 1)` | `triangle_collapse_paper` | `Collapse.lean` |
 | Remark 5.6 (b): on a complete graph with `n` vertices, `κ = n / (n - 1)` for all lengths | `lly_complete_paper` | `Complete.lean` |
-| The flow on a complete graph is `e^{-n t / (n - 1)} w₀`; Theorem 7.11 (a), the cycle `C₃` | `complete_flow_paper`, `triangle_flow_paper` | `Complete.lean` |
+| The flow on a complete graph is `e^{-n t / (n - 1)} w₀` | `complete_flow_paper`, `triangle_flow_paper` | `Complete.lean` |
 | Lemma 7.4 (the tree formula on the geodesic cone) | `tree_formula_le_paper`, `tree_formula_iff_paper`, `tree_formula_bridge_paper` | `TreeFormula.lean` |
 | Corollary 7.5 (the balanced regime) | `balanced_off_cycle_paper`, `balanced_cycle_paper`, `unbalanced_cycle_paper`, `balanced_regime_paper` | `Balanced.lean` |
 | Lemma 7.10 (curvature of suns), for all edges of the cycle whose ends have the same degree | `leaf_curvature_paper`, `cycle_curvature_paper` | `Sun.lean` |
@@ -57,10 +69,13 @@ the lengths of the walks, if the graph is connected and the edges have positive 
 
 **`W₁`.** The infimum of the cost over couplings, as in
 [BF-OR-Lean](https://github.com/GiorgioMB/BF-OR-Lean). The triangle inequality is proved by gluing
-couplings (`W1_triangle`); no duality is used.
+couplings (`W1_triangle`). Kantorovich duality (`exists_coupling_le`) is proved by separating convex sets.
+It is used for Lemma 2.1, for Ollivier's curvature in Remark 4.6, and for the exponential rate in
+Theorem D(iii). All other results do without it.
 
 **Curvature.** `IsCurv d p x y k` says that `k` is the least value in the limit-free formula (2.4) for the
-walk with transition probabilities `p`. The results hold for every random walk (`IsKernel`); the
+walk with transition probabilities `p`, and `lly G p w` is this value divided by the distance. By
+`lly_tendsto_paper` it is the Lin–Lu–Yau curvature. The results hold for every random walk (`IsKernel`); the
 simple random walk is one (`isKernel_simpleWalk`). In Proposition 3.3 the measures are arbitrary and
 the curvature is `1 - W₁ / d`.
 
@@ -83,6 +98,13 @@ off outside a box, and the a priori bounds show that the solution stays inside t
 `IsLipWalk.lazy` says that they satisfy it. `edgeSum G f` is the sum of `f` over the edges, so
 `edgeSum G w₀ = 1` says that the total length is one, and `normRate G κ` is `κ` minus the sum of `κ w`.
 
+**Theorems B and C.** `IsSolution G p w` says that `w` solves the flow (1.1) on `[0, ∞)`. The statements are
+about pairs of solutions instead of the time-`t` maps. The abstract part is about the equation
+`w' = 2 (T(w) - w)` for a monotone, superadditive and homogeneous map `T` (`ConeFlow.lean`). The argument for
+convergence is that of Li and Münch in the proof of their convergence theorem (arXiv:2407.00314, Theorem 2),
+carried over to continuous time. For initial lengths outside the geodesic cone, the metric closure of the
+solution is compared with geodesic solutions (`Shadow.lean`).
+
 **Theorem D.** `IsEinstein G p w κ` says that `w` is symmetric, positive on the edges and geodesic, and
 that `𝒦(x, y) = κ w(x, y)` on every edge. A partition of the vertices is a `Setoid V`, and
 `IsNontrivialLumpable G p s` says that its classes are connected, that the walk `p` from any two vertices
@@ -94,6 +116,19 @@ The proof of existence differs from the paper and does not use the flow: the tra
 through its dual problem (`TransportMap.lean`), has an eigenvector on the simplex by compactness
 (`Eigenvector.lean`), and its zeros would define a partition. No fixed-point theorem and no
 Kantorovich duality are needed.
+
+**Theorem D(iii).** The proof of the rate follows the paper: a small deviation from the Einstein metric `u`
+evolves like a large one on a smaller scale, so by compactness the oscillation of `w / u` is halved after a fixed
+time (`Halving.lean`). The paper uses the cones of linearity of Lemma 2.4 (iii). Here it is proved that the
+transport map is linear on short segments that start at `u`, because finitely many transport plans suffice for
+all lengths: an optimal plan with the smallest support is determined by its support (`FinitePlans.lean`). The
+theorem gives one rate for all solutions.
+
+**Corollary E.** `IsTopPair G μ₁ μ₂` says that `μ₁` and `μ₂` are the two largest eigenvalues of `R_G`: `μ₁` is
+simple, `μ₂ < μ₁`, and no other eigenvalue is larger than `μ₂`. An eigenvector (`IsEigen`) is a symmetric function
+on the edges. The rates come from an energy estimate: the component of `e^{κ t} w` along `u` does not change, and the
+norm of the rest decays at the rate of the spectral gap. `square_flow_paper` is about one edge of `C₄`; by
+symmetry this covers all four.
 
 **Lemma 6.4.** `C` is the geodesic cone and `K` the curvature–length vector. The positive left
 eigenvector of `A`, which the paper takes from the Perron–Frobenius theorem, and the equality of the
@@ -137,11 +172,14 @@ explicit potential on each type of edge gives its curvature (`BroomCurvature.lea
 
 ## Not formalized
 
-In continuous time: the example of a length-dependent random walk in Theorem 3.4, Corollary 3.5, the
-order structure of the flow (Theorem 4.2), the dichotomy (Theorem 5.4), global attraction (Proposition
-6.5), and the statements on the flow in Theorem 7.3. Also Kantorovich duality, which gives the other
-inequality in Lemma 2.1; the second half of Theorem D(i), that the edges within the classes collapse
-along the flow; and Proposition 7.14 beyond the family above, including the uniqueness of the metric.
+- The explicit rates on the cycles `C_g`, `g ≥ 5` (Corollary E (c), Theorem 7.11 (c)). The convergence to the
+  uniform metric is formalized, and it is exponential by Theorem D(iii).
+- Theorem 7.3 for `(g, k) = (3, 1)`: that the remaining normalized lengths converge to positive limits.
+- Proposition 6.5 (iii), the rate for a general linear piece, and Lemma 2.4 (iii) beyond short segments.
+- Remark 4.6 for idleness below `1/2`, and the counterexamples in Remark 4.5.
+- The example of a length-dependent random walk in Theorem 3.4, Corollary 3.5, Proposition 4.1 for comparison
+  functions that are not solutions, and Corollary 7.8.
+- Proposition 7.14 beyond the family above, including the uniqueness of the metric.
 
 ## Layout
 
@@ -176,3 +214,12 @@ along the flow; and Proposition 7.14 beyond the family above, including the uniq
 | `LLYFlow/BroomCurvature.lean`, `BroomCycle.lean` | curvature of every edge of `B_{g,q}` |
 | `LLYFlow/BroomMetric.lean` | the lengths of the Einstein metric, from a root of a polynomial |
 | `LLYFlow/BroomEinstein.lean` | Proposition 7.14 for `B_{g,q}` |
+| `LLYFlow/ConeFlow.lean` | the flow of a monotone, superadditive, homogeneous map: order and convergence |
+| `LLYFlow/Order.lean` | Theorem B |
+| `LLYFlow/Shadow.lean`, `Dichotomy.lean`, `Convergence.lean` | Theorem C, the collapse in Theorem D(i), Theorem D(iii) without the rate |
+| `LLYFlow/Duality.lean` | Kantorovich duality, Lemma 2.1 for `W₁` |
+| `LLYFlow/FinitePlans.lean`, `Halving.lean`, `Exponential.lean` | Theorem D(iii) with the exponential rate |
+| `LLYFlow/Ollivier.lean` | Remark 4.6 |
+| `LLYFlow/FlowExamples.lean`, `Rates.lean`, `Spectrum.lean` | trees and unicyclic graphs, Corollary E (a) and (b) |
+| `LLYFlow/SmallGraphs.lean`, `Cycles.lean` | Corollary E (c) and (d) |
+| `LLYFlow/Collapse.lean` | the collapse in Theorem 7.3 |

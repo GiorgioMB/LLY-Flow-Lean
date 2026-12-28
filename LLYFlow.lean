@@ -47,3 +47,4 @@ public import LLYFlow.Exponential
 public import LLYFlow.Ollivier
 public import LLYFlow.Cycles
 public import LLYFlow.Collapse
+public import LLYFlow.Spectrum

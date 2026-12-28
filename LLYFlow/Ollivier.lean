@@ -64,7 +64,7 @@ theorem ollivier_eq_paper (hG : G.Connected) (hp : IsKernel p) (h0 : 0 < h) (h1 
 of Ollivier's curvature. -/
 theorem ollivier_of_solution_paper (hG : G.Connected) (hp : IsKernel p) (h0 : 0 < h)
     (h1 : 2 * h ≤ 1) (hw : IsSolution G p w) : IsOllivierSolution G p h fun t => w (h * t) :=
-  hw.scale_time h0 fun t ht x y e =>
+  hw.scale_time h0 fun t ht _ _ e =>
     have hm : h * t ∈ Set.Ici (0 : ℝ) := Set.mem_Ici.2 (mul_nonneg h0.le ht)
     ollivier_eq_paper hG hp h0 h1 ⟨hw.symm _ hm, hw.pos _ hm⟩ e.ne
 
