@@ -62,3 +62,5 @@ import LLYFlow
 #print axioms LLYFlow.collapse_paper
 #print axioms LLYFlow.einstein_multiple_paper
 #print axioms LLYFlow.attraction_paper
+#print axioms LLYFlow.unicyclic_flow_paper
+#print axioms LLYFlow.tree_flow_paper
