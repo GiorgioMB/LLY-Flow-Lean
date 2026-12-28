@@ -74,3 +74,12 @@ import LLYFlow
 #print axioms LLYFlow.triangle_leaf_rate_paper
 #print axioms LLYFlow.transMap_linear_paper
 #print axioms LLYFlow.attraction_rate_paper
+#print axioms LLYFlow.ollivier_eq_paper
+#print axioms LLYFlow.ollivier_of_solution_paper
+#print axioms LLYFlow.solution_of_ollivier_paper
+#print axioms LLYFlow.ollivier_einstein_paper
+#print axioms LLYFlow.ollivier_order_paper
+#print axioms LLYFlow.ollivier_hilbert_paper
+#print axioms LLYFlow.ollivier_converges_paper
+#print axioms LLYFlow.ollivier_degenerates_paper
+#print axioms LLYFlow.ollivier_rate_paper

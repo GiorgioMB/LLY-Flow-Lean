@@ -44,3 +44,4 @@ public import LLYFlow.SmallGraphs
 public import LLYFlow.Halving
 public import LLYFlow.FinitePlans
 public import LLYFlow.Exponential
+public import LLYFlow.Ollivier
