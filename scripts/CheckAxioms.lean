@@ -72,3 +72,5 @@ import LLYFlow
 #print axioms LLYFlow.square_flow_paper
 #print axioms LLYFlow.triangle_leaf_solution_paper
 #print axioms LLYFlow.triangle_leaf_rate_paper
+#print axioms LLYFlow.transMap_linear_paper
+#print axioms LLYFlow.attraction_rate_paper

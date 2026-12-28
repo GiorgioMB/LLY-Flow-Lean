@@ -42,3 +42,5 @@ public import LLYFlow.Rates
 public import LLYFlow.Duality
 public import LLYFlow.SmallGraphs
 public import LLYFlow.Halving
+public import LLYFlow.FinitePlans
+public import LLYFlow.Exponential
