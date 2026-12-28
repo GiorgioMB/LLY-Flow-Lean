@@ -32,3 +32,8 @@ public import LLYFlow.Complete
 public import LLYFlow.TreeFormula
 public import LLYFlow.Balanced
 public import LLYFlow.Sun
+public import LLYFlow.ConeFlow
+public import LLYFlow.Order
+public import LLYFlow.Shadow
+public import LLYFlow.Dichotomy
+public import LLYFlow.Convergence

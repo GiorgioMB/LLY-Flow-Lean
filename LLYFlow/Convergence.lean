@@ -4,8 +4,8 @@
 
   Let `d` be the metric closure of a solution `w`. By Lemma 5.3 (`Shadow.lean`), `d` stays within a
   factor close to one of a geodesic solution, from some time on. So the results for geodesic
-  solutions (`Dichotomy.lean`) carry over to `d`. The ratios `w_e / d_e` do not increase by Theorem A,
-  and so they converge. The proof does not use the convergence theorem of Li and Münch.
+  solutions (`Dichotomy.lean`) carry over to `d`. The ratios `w_e / d_e` do not increase by Theorem
+  A, and so they converge. The proof does not use the convergence theorem of Li and Münch.
 -/
 module
 
@@ -102,8 +102,8 @@ theorem exists_excess_le [Fintype (Edge G)] (hG : G.Connected) (hw : IsSolution 
   have h3 : sInf ((fun t => excess G (w t)) '' Set.Ici 0) ≤ excess G (w t) := h1
   linarith
 
-/-- **Lemma 5.3.** Let `v` be the geodesic solution that starts at the metric closure of `w(S)`. Then
-the metric closure of `w(t + S)` lies between `v(t)` and a multiple of `v(t)`. -/
+/-- **Lemma 5.3.** Let `v` be the geodesic solution that starts at the metric closure of `w(S)`.
+Then the metric closure of `w(t + S)` lies between `v(t)` and a multiple of `v(t)`. -/
 theorem exists_shadow [Fintype (Edge G)] (hG : G.Connected) (hp : IsKernel p)
     (hw : IsSolution G p w) {S : ℝ} (hS : 0 ≤ S) :
     ∃ v : ℝ → V → V → ℝ, IsSolution G p v ∧ IsGeodesic G (v 0) ∧
@@ -780,8 +780,8 @@ theorem tendsto_len_real {F : ℝ → V → V → ℝ} {v : V → V → ℝ}
 
 /-- **Theorem D (iii)** (Proposition 6.5 (i)). Suppose that the geodesic Einstein metrics are the
 multiples of `u`, and that `u` lies in the interior of the geodesic cone: every path that competes
-with an edge is longer than the edge. Then every Einstein metric is geodesic, and so it is a multiple
-of `u`. -/
+with an edge is longer than the edge. Then every Einstein metric is geodesic, and so it is a
+multiple of `u`. -/
 theorem einstein_multiple_paper (hG : G.Connected) {u : V → V → ℝ}
     (huniq : ∀ (v : V → V → ℝ) (κ' : ℝ), IsEinstein G p v κ' →
       ∃ c : ℝ, 0 < c ∧ ∀ x y, G.Adj x y → v x y = c * u x y)

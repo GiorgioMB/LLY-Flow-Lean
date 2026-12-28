@@ -50,3 +50,15 @@ import LLYFlow
 #print axioms LLYFlow.cycle_curvature_paper
 #print axioms LLYFlow.W1_triangle
 #print axioms LLYFlow.isKernel_simpleWalk
+#print axioms LLYFlow.flow_order_paper
+#print axioms LLYFlow.flow_strict_paper
+#print axioms LLYFlow.flow_homogeneous_paper
+#print axioms LLYFlow.hilbert_antitone_paper
+#print axioms LLYFlow.thompson_antitone_paper
+#print axioms LLYFlow.hilbert_einstein_paper
+#print axioms LLYFlow.einstein_constant_paper
+#print axioms LLYFlow.flow_converges_paper
+#print axioms LLYFlow.flow_degenerates_paper
+#print axioms LLYFlow.collapse_paper
+#print axioms LLYFlow.einstein_multiple_paper
+#print axioms LLYFlow.attraction_paper
