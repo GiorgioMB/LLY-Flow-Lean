@@ -83,3 +83,6 @@ import LLYFlow
 #print axioms LLYFlow.ollivier_converges_paper
 #print axioms LLYFlow.ollivier_degenerates_paper
 #print axioms LLYFlow.ollivier_rate_paper
+#print axioms LLYFlow.cycle_flow_paper
+#print axioms LLYFlow.unicyclic_rate_paper
+#print axioms LLYFlow.triangle_collapse_paper
