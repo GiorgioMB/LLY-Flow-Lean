@@ -40,3 +40,4 @@ public import LLYFlow.Convergence
 public import LLYFlow.FlowExamples
 public import LLYFlow.Rates
 public import LLYFlow.Duality
+public import LLYFlow.SmallGraphs

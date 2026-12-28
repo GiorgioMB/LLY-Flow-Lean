@@ -1,0 +1,459 @@
+/-
+  The flow on two small graphs: Theorem 7.11 (b), the four-cycle, and Theorem 7.12, the triangle
+  with a pendant leaf (Corollary E (c) and (d)).
+
+  In the geodesic cone the curvature of these graphs is linear in the lengths. The sums below are
+  coordinates in which the linear equations decouple, so each of them is an exponential function.
+-/
+module
+
+public import LLYFlow.Rates
+public import LLYFlow.Sun
+
+@[expose] public section
+
+set_option linter.unusedSectionVars false
+
+open Filter Topology
+
+namespace LLYFlow
+
+variable {V : Type*} [Fintype V] {G : SimpleGraph V}
+
+/-- The solution of `x' = C x`. -/
+theorem eq_exp_of_deriv {x : ℝ → ℝ} {C s t : ℝ} (hst : s ≤ t)
+    (h : ∀ r ∈ Set.Icc s t, HasDerivWithinAt x (C * x r) (Set.Icc s t) r) :
+    x t = Real.exp (C * (t - s)) * x s := by
+  have h1 := exp_mul_le (x' := fun r => C * x r) (C := C) hst h fun r _ => le_rfl
+  have h2 := exp_mul_le (x := fun r => -x r) (x' := fun r => -(C * x r)) (C := C) hst
+    (fun r hr => (h r hr).fun_neg) fun r _ => by
+      show C * -x r ≤ -(C * x r)
+      rw [mul_neg]
+  have h3 : Real.exp (C * (t - s)) * -x s ≤ -x t := h2
+  linarith
+
+variable [DecidableRel G.Adj]
+
+/-- The derivative of the length of an edge, on an interval that starts at `0`. -/
+theorem IsSolution.deriv_Icc {w : ℝ → V → V → ℝ} (hw : IsSolution G (simpleWalk G) w) {t r : ℝ}
+    (hr : r ∈ Set.Icc 0 t) {a b : V} (e : G.Adj a b) :
+    HasDerivWithinAt (fun s => w s a b) (-(lly G (simpleWalk G) (w r) a b * w r a b))
+      (Set.Icc 0 t) r := by
+  have h1 : HasDerivWithinAt (fun s => w s a b) (-lly G (simpleWalk G) (w r) a b * w r a b)
+      (Set.Ici 0) r := hw.deriv r (Set.mem_Ici.2 hr.1) a b e
+  rw [neg_mul] at h1
+  exact h1.mono fun z hz => Set.mem_Ici.2 hz.1
+
+section square
+
+variable {a b c d : V}
+
+theorem starLen_two {x y z : V} (h : ∀ v, G.Adj x v ↔ v = y ∨ v = z) (hyz : y ≠ z)
+    (w : V → V → ℝ) : starLen G w x = w x y + w x z := by
+  classical
+  have h1 : G.neighborFinset x = {y, z} := Finset.ext fun v => by
+    rw [SimpleGraph.mem_neighborFinset, h v, Finset.mem_insert, Finset.mem_singleton]
+  unfold starLen
+  rw [h1, Finset.sum_pair hyz]
+
+/-- The curvature of an edge of the four-cycle `a b c d` in the geodesic cone. -/
+theorem square_curvature (hG : IsUnicyclic G) (hac : a ≠ c) (hbd : b ≠ d)
+    (ha : ∀ v, G.Adj a v ↔ v = b ∨ v = d) (hb : ∀ v, G.Adj b v ↔ v = a ∨ v = c)
+    (hc : ∀ v, G.Adj c v ↔ v = b ∨ v = d) (hd : ∀ v, G.Adj d v ↔ v = a ∨ v = c)
+    {w : V → V → ℝ} (h : IsGeodesic G w) :
+    lly G (simpleWalk G) w a b * w a b = (3 * w a b - w c d) / 2 := by
+  have hab : G.Adj a b := (ha b).2 (Or.inl rfl)
+  have hbc : G.Adj b c := (hb c).2 (Or.inr rfl)
+  have hcd : G.Adj c d := (hc d).2 (Or.inr rfl)
+  have hda : G.Adj d a := (hd a).2 (Or.inl rfl)
+  have c1 : OnCycle G a b := onCycle_of_square hab hbc hcd hda hac hbd
+  have c2 : OnCycle G b c := onCycle_of_square hbc hcd hda hab hbd hac.symm
+  have c4 : OnCycle G d a := onCycle_of_square hda hab hbc hcd hbd.symm hac
+  have h1 := cycle_curvature_paper hG h c4 c1 c2 hbd.symm hac
+    ((degree_eq_two ha hbd).trans (degree_eq_two hb hac).symm)
+  rw [h.edge d c hcd.symm, starLen_two ha hbd w, starLen_two hb hac w, degree_eq_two ha hbd] at h1
+  rw [h1, h.symm d c, h.symm d a, h.symm b a]
+  push_cast
+  ring
+
+/-- **Theorem 7.11 (b)** (Corollary E (c)). Let `G` be the four-cycle `a b c d`, and let the initial
+lengths lie in the geodesic cone. With `s = w(a, b) + w(c, d)` and `δ = w(a, b) - w(c, d)` at the
+time `0`, the length of the edge `a b` is `(e^{-t} s + e^{-2t} δ) / 2`. By symmetry this covers all
+four edges. So the sums over the two pairs of opposite edges decay like `e^{-t}`, their ratio is
+conserved, and the normalized lengths converge at the rate `1`. -/
+theorem square_flow_paper (hG : IsUnicyclic G) (hac : a ≠ c) (hbd : b ≠ d)
+    (ha : ∀ v, G.Adj a v ↔ v = b ∨ v = d) (hb : ∀ v, G.Adj b v ↔ v = a ∨ v = c)
+    (hc : ∀ v, G.Adj c v ↔ v = b ∨ v = d) (hd : ∀ v, G.Adj d v ↔ v = a ∨ v = c)
+    {w : ℝ → V → V → ℝ} (hw : IsSolution G (simpleWalk G) w) (h0 : IsGeodesic G (w 0)) {t : ℝ}
+    (ht : 0 ≤ t) :
+    w t a b + w t c d = Real.exp (-t) * (w 0 a b + w 0 c d) ∧
+      w t a b = (Real.exp (-t) * (w 0 a b + w 0 c d) +
+        Real.exp (-2 * t) * (w 0 a b - w 0 c d)) / 2 := by
+  have hab : G.Adj a b := (ha b).2 (Or.inl rfl)
+  have hcd : G.Adj c d := (hc d).2 (Or.inr rfl)
+  have key : ∀ r : ℝ, r ∈ Set.Icc 0 t →
+      HasDerivWithinAt (fun s => w s a b) (-((3 * w r a b - w r c d) / 2)) (Set.Icc 0 t) r ∧
+      HasDerivWithinAt (fun s => w s c d) (-((3 * w r c d - w r a b) / 2)) (Set.Icc 0 t) r :=
+    fun r hr => by
+      have hg := hw.geodesic hG.connected h0 hr.1
+      have h1 := hw.deriv_Icc hr hab
+      have h2 := hw.deriv_Icc hr hcd
+      rw [square_curvature hG hac hbd ha hb hc hd hg] at h1
+      rw [square_curvature hG hac.symm hbd.symm (fun v => (hc v).trans or_comm)
+        (fun v => (hd v).trans or_comm) (fun v => (ha v).trans or_comm)
+        (fun v => (hb v).trans or_comm) hg] at h2
+      exact ⟨h1, h2⟩
+  have hs := eq_exp_of_deriv (x := fun s => w s a b + w s c d) (C := -1) ht fun r hr => by
+    have h1 := (key r hr).1.fun_add (key r hr).2
+    have h2 : -((3 * w r a b - w r c d) / 2) + -((3 * w r c d - w r a b) / 2) =
+        -1 * (w r a b + w r c d) := by ring
+    rw [h2] at h1
+    exact h1
+  have hδ := eq_exp_of_deriv (x := fun s => w s a b - w s c d) (C := -2) ht fun r hr => by
+    have h1 := (key r hr).1.fun_sub (key r hr).2
+    have h2 : -((3 * w r a b - w r c d) / 2) - -((3 * w r c d - w r a b) / 2) =
+        -2 * (w r a b - w r c d) := by ring
+    rw [h2] at h1
+    exact h1
+  have e1 : (-1 : ℝ) * (t - 0) = -t := by ring
+  have e2 : (-2 : ℝ) * (t - 0) = -2 * t := by ring
+  rw [e1] at hs
+  rw [e2] at hδ
+  have hs' : w t a b + w t c d = Real.exp (-t) * (w 0 a b + w 0 c d) := hs
+  have hδ' : w t a b - w t c d = Real.exp (-2 * t) * (w 0 a b - w 0 c d) := hδ
+  exact ⟨hs', by linarith⟩
+
+end square
+
+section triangle
+
+variable {a b c l : V}
+
+/-- A potential on a graph with a leaf `l` at `a`. -/
+theorem leaf_potential [DecidableEq V] (hconn : G.Preconnected) {w : V → V → ℝ}
+    (h : IsGeodesic G w) (hl : ∀ v, G.Adj l v ↔ v = a) :
+    Lip (pathDist G w) fun s => if s = l then w a l else -pathDist G w a s := by
+  have hal : G.Adj a l := ((hl a).2 rfl).symm
+  have hself := pathDist_self h.pos a
+  refine EdgeLip.lip hconn fun x y e => ?_
+  show |(if x = l then w a l else -pathDist G w a x) -
+    (if y = l then w a l else -pathDist G w a y)| ≤ w x y
+  by_cases hx : x = l
+  · have hyl : y ≠ l := fun hy => e.ne (hx.trans hy.symm)
+    rw [hx] at e
+    have hy : y = a := (hl y).1 e
+    rw [if_pos hx, if_neg hyl, hy, hself, neg_zero, sub_zero, hx, h.symm l a]
+    exact (abs_of_pos (h.pos a l hal)).le
+  · by_cases hy : y = l
+    · rw [hy] at e
+      have hxa : x = a := (hl x).1 e.symm
+      rw [if_neg hx, if_pos hy, hxa, hself, neg_zero, zero_sub, abs_neg, hy]
+      exact (abs_of_pos (h.pos a l hal)).le
+    · rw [if_neg hx, if_neg hy]
+      have h1 := h.abs_dist_sub_le hconn a e
+      have h2 : -pathDist G w a x - -pathDist G w a y =
+          -(pathDist G w a x - pathDist G w a y) := by ring
+      rw [h2, abs_neg]
+      exact h1
+
+/-- **Theorem 7.12 (a)**, the edges at the vertex `a` that carries the leaf `l`. -/
+theorem leaf_triangle_side (hconn : G.Preconnected)
+    (ha : ∀ v, G.Adj a v ↔ v = b ∨ v = c ∨ v = l) (hb : ∀ v, G.Adj b v ↔ v = a ∨ v = c)
+    (hl : ∀ v, G.Adj l v ↔ v = a) (hbc : b ≠ c) (hbl : b ≠ l) (hcl : c ≠ l) {w : V → V → ℝ}
+    (h : IsGeodesic G w) :
+    lly G (simpleWalk G) w a b * w a b = 4 / 3 * w a b - w a c / 6 - w a l / 3 := by
+  classical
+  have hab : G.Adj a b := (ha b).2 (Or.inl rfl)
+  have hac : G.Adj a c := (ha c).2 (Or.inr (Or.inl rfl))
+  have hal : G.Adj a l := (ha l).2 (Or.inr (Or.inr rfl))
+  refine le_antisymm ?_ ?_
+  · -- the potential that is attained
+    have hF := leaf_potential hconn h hl
+    obtain ⟨f, hf⟩ : ∃ f : V → ℝ, ∀ s, f s = -(if s = l then w a l else -pathDist G w a s) :=
+      ⟨_, fun _ => rfl⟩
+    have hLip : Lip (pathDist G w) f := fun x y => by
+      have h1 := hF y x
+      have h2 : f x - f y = (if y = l then w a l else -pathDist G w a y) -
+          (if x = l then w a l else -pathDist G w a x) := by
+        rw [hf x, hf y]
+        ring
+      rw [h2, pathDist_comm hconn h.symm h.pos x y]
+      exact h1
+    have fa : f a = 0 := by rw [hf a, if_neg hal.ne, neg_neg, pathDist_self h.pos a]
+    have fb : f b = w a b := by rw [hf b, if_neg hbl, neg_neg, h.edge a b hab]
+    have fc : f c = w a c := by rw [hf c, if_neg hcl, neg_neg, h.edge a c hac]
+    have fl : f l = -w a l := by rw [hf l, if_pos rfl]
+    have h1 := h.le_lap hconn (simpleWalk G) hab hLip fa fb
+    rw [lap_three f ha hbc hbl hcl, lap_two f hb hac.ne, fa, fb, fc, fl] at h1
+    linarith
+  · obtain ⟨f, hf, fa, fb, hk⟩ := h.exists_potential hconn (simpleWalk G) hab
+    rw [lap_three f ha hbc hbl hcl, lap_two f hb hac.ne, fa, fb] at hk
+    have h1 := (abs_le.1 (hf a c)).1
+    have h2 := (abs_le.1 (hf a l)).2
+    rw [h.edge a c hac, fa] at h1
+    rw [h.edge a l hal, fa] at h2
+    linarith
+
+/-- **Theorem 7.12 (a)**, the edge at the leaf. -/
+theorem leaf_triangle_leaf (hconn : G.Preconnected)
+    (ha : ∀ v, G.Adj a v ↔ v = b ∨ v = c ∨ v = l) (hl : ∀ v, G.Adj l v ↔ v = a) (hbc : b ≠ c)
+    (hbl : b ≠ l) (hcl : c ≠ l) {w : V → V → ℝ} (h : IsGeodesic G w) :
+    lly G (simpleWalk G) w a l * w a l = 4 / 3 * w a l - (w a b + w a c) / 3 := by
+  classical
+  have hab : G.Adj a b := (ha b).2 (Or.inl rfl)
+  have hac : G.Adj a c := (ha c).2 (Or.inr (Or.inl rfl))
+  have hal : G.Adj a l := (ha l).2 (Or.inr (Or.inr rfl))
+  refine le_antisymm ?_ ?_
+  · obtain ⟨f, hf⟩ : ∃ f : V → ℝ, ∀ s, f s = if s = l then w a l else -pathDist G w a s :=
+      ⟨_, fun _ => rfl⟩
+    have hLip : Lip (pathDist G w) f := fun x y => by
+      rw [hf x, hf y]
+      exact leaf_potential hconn h hl x y
+    have fa : f a = 0 := by rw [hf a, if_neg hal.ne, pathDist_self h.pos a, neg_zero]
+    have fb : f b = -w a b := by rw [hf b, if_neg hbl, h.edge a b hab]
+    have fc : f c = -w a c := by rw [hf c, if_neg hcl, h.edge a c hac]
+    have fl : f l = w a l := by rw [hf l, if_pos rfl]
+    have h1 := h.le_lap hconn (simpleWalk G) hal hLip fa fl
+    rw [lap_three f ha hbc hbl hcl, lap_one f hl, fa, fb, fc, fl] at h1
+    linarith
+  · obtain ⟨f, hf, fa, fl, hk⟩ := h.exists_potential hconn (simpleWalk G) hal
+    rw [lap_three f ha hbc hbl hcl, lap_one f hl, fa, fl] at hk
+    have h1 := (abs_le.1 (hf a b)).2
+    have h2 := (abs_le.1 (hf a c)).2
+    rw [h.edge a b hab, fa] at h1
+    rw [h.edge a c hac, fa] at h2
+    linarith
+
+/-- **Theorem 7.12 (a)**, the edge opposite the leaf. -/
+theorem leaf_triangle_base (hconn : G.Preconnected) (hb : ∀ v, G.Adj b v ↔ v = a ∨ v = c)
+    (hc : ∀ v, G.Adj c v ↔ v = a ∨ v = b) {w : V → V → ℝ} (h : IsGeodesic G w) :
+    lly G (simpleWalk G) w b c * w b c = 3 / 2 * w b c := by
+  have hbc : G.Adj b c := (hb c).2 (Or.inr rfl)
+  have hac : a ≠ c := ((hc a).2 (Or.inl rfl)).ne'
+  have hab : a ≠ b := ((hb a).2 (Or.inl rfl)).ne'
+  obtain ⟨f, -, fb, fc, hk⟩ := h.exists_potential hconn (simpleWalk G) hbc
+  rw [lap_two f hb hac, lap_two f hc hab, fb, fc] at hk
+  linarith
+
+/-- **Theorem 7.12 (b)**, the solution. Let `G` be the triangle `a b c` with a leaf `l` at `a`, and
+let the initial lengths lie in the geodesic cone. Four linear combinations of the lengths are
+exponential functions, and they determine the lengths. -/
+theorem triangle_leaf_solution_paper (hG : G.Connected)
+    (ha : ∀ v, G.Adj a v ↔ v = b ∨ v = c ∨ v = l) (hb : ∀ v, G.Adj b v ↔ v = a ∨ v = c)
+    (hc : ∀ v, G.Adj c v ↔ v = a ∨ v = b) (hl : ∀ v, G.Adj l v ↔ v = a) (hbl : b ≠ l)
+    (hcl : c ≠ l) {w : ℝ → V → V → ℝ} (hw : IsSolution G (simpleWalk G) w)
+    (h0 : IsGeodesic G (w 0)) {t : ℝ} (ht : 0 ≤ t) :
+    w t b c = Real.exp (-(3 / 2) * t) * w 0 b c ∧
+    w t a b - w t a c = Real.exp (-(3 / 2) * t) * (w 0 a b - w 0 a c) ∧
+    w t a b + w t a c + (Real.sqrt 33 - 1) / 4 * w t a l =
+      Real.exp (-((15 - Real.sqrt 33) / 12) * t) *
+        (w 0 a b + w 0 a c + (Real.sqrt 33 - 1) / 4 * w 0 a l) ∧
+    w t a b + w t a c - (Real.sqrt 33 + 1) / 4 * w t a l =
+      Real.exp (-((15 + Real.sqrt 33) / 12) * t) *
+        (w 0 a b + w 0 a c - (Real.sqrt 33 + 1) / 4 * w 0 a l) := by
+  have hconn := hG.preconnected
+  have hab : G.Adj a b := (ha b).2 (Or.inl rfl)
+  have hac : G.Adj a c := (ha c).2 (Or.inr (Or.inl rfl))
+  have hal : G.Adj a l := (ha l).2 (Or.inr (Or.inr rfl))
+  have ebc : G.Adj b c := (hb c).2 (Or.inr rfl)
+  have ha' : ∀ v, G.Adj a v ↔ v = c ∨ v = b ∨ v = l := fun v => (ha v).trans or_left_comm
+  obtain ⟨s, hs⟩ : ∃ s : ℝ, s = Real.sqrt 33 := ⟨_, rfl⟩
+  have hss : s * s = 33 := by
+    rw [hs]
+    exact Real.mul_self_sqrt (by norm_num)
+  rw [← hs]
+  have key : ∀ r : ℝ, r ∈ Set.Icc 0 t →
+      HasDerivWithinAt (fun s => w s b c) (-(3 / 2 * w r b c)) (Set.Icc 0 t) r ∧
+      HasDerivWithinAt (fun s => w s a b) (-(4 / 3 * w r a b - w r a c / 6 - w r a l / 3))
+        (Set.Icc 0 t) r ∧
+      HasDerivWithinAt (fun s => w s a c) (-(4 / 3 * w r a c - w r a b / 6 - w r a l / 3))
+        (Set.Icc 0 t) r ∧
+      HasDerivWithinAt (fun s => w s a l) (-(4 / 3 * w r a l - (w r a b + w r a c) / 3))
+        (Set.Icc 0 t) r := fun r hr => by
+    have hg := hw.geodesic hG h0 hr.1
+    have h1 := hw.deriv_Icc hr ebc
+    have h2 := hw.deriv_Icc hr hab
+    have h3 := hw.deriv_Icc hr hac
+    have h4 := hw.deriv_Icc hr hal
+    rw [leaf_triangle_base hconn hb hc hg] at h1
+    rw [leaf_triangle_side hconn ha hb hl ebc.ne hbl hcl hg] at h2
+    rw [leaf_triangle_side hconn ha' hc hl ebc.ne' hcl hbl hg] at h3
+    rw [leaf_triangle_leaf hconn ha hl ebc.ne hbl hcl hg] at h4
+    exact ⟨h1, h2, h3, h4⟩
+  have e0 : ∀ C : ℝ, C * (t - 0) = C * t := fun C => by rw [sub_zero]
+  refine ⟨?_, ?_, ?_, ?_⟩
+  · have h1 := eq_exp_of_deriv (x := fun s => w s b c) (C := -(3 / 2)) ht fun r hr => by
+      have h2 := (key r hr).1
+      have h3 : -(3 / 2 * w r b c) = -(3 / 2) * w r b c := by ring
+      rw [h3] at h2
+      exact h2
+    rw [e0] at h1
+    exact h1
+  · have h1 := eq_exp_of_deriv (x := fun s => w s a b - w s a c) (C := -(3 / 2)) ht
+      fun r hr => by
+        obtain ⟨-, h2, h3, -⟩ := key r hr
+        have h4 := h2.fun_sub h3
+        have h5 : -(4 / 3 * w r a b - w r a c / 6 - w r a l / 3) -
+            -(4 / 3 * w r a c - w r a b / 6 - w r a l / 3) =
+              -(3 / 2) * (w r a b - w r a c) := by ring
+        rw [h5] at h4
+        exact h4
+    rw [e0] at h1
+    exact h1
+  · have h1 := eq_exp_of_deriv (x := fun z => w z a b + w z a c + (s - 1) / 4 * w z a l)
+      (C := -((15 - s) / 12)) ht fun r hr => by
+        obtain ⟨-, h2, h3, h4⟩ := key r hr
+        have h5 := (h2.fun_add h3).fun_add (h4.const_mul ((s - 1) / 4))
+        have h6 : -(4 / 3 * w r a b - w r a c / 6 - w r a l / 3) +
+            -(4 / 3 * w r a c - w r a b / 6 - w r a l / 3) +
+              (s - 1) / 4 * -(4 / 3 * w r a l - (w r a b + w r a c) / 3) =
+            -((15 - s) / 12) * (w r a b + w r a c + (s - 1) / 4 * w r a l) := by
+          linear_combination (-(w r a l) / 48) * hss
+        rw [h6] at h5
+        exact h5
+    rw [e0] at h1
+    exact h1
+  · have h1 := eq_exp_of_deriv (x := fun z => w z a b + w z a c - (s + 1) / 4 * w z a l)
+      (C := -((15 + s) / 12)) ht fun r hr => by
+        obtain ⟨-, h2, h3, h4⟩ := key r hr
+        have h5 := (h2.fun_add h3).fun_sub (h4.const_mul ((s + 1) / 4))
+        have h6 : -(4 / 3 * w r a b - w r a c / 6 - w r a l / 3) +
+            -(4 / 3 * w r a c - w r a b / 6 - w r a l / 3) -
+              (s + 1) / 4 * -(4 / 3 * w r a l - (w r a b + w r a c) / 3) =
+            -((15 + s) / 12) * (w r a b + w r a c - (s + 1) / 4 * w r a l) := by
+          linear_combination (-(w r a l) / 48) * hss
+        rw [h6] at h5
+        exact h5
+    rw [e0] at h1
+    exact h1
+
+/-- **Theorem 7.12 (b)** (Corollary E (d)), the limit and the rate. With `λ = (15 - √33) / 12` and
+`ρ = (√33 - 1) / 4`, the lengths of the edges `a b`, `a c`, `a l`, `b c`, multiplied by `e^{λ t}`,
+converge to `c`, `c`, `ρ c`, `0` for some `c > 0`, with errors `O(e^{-γ t})`, `γ = (3 + √33) / 12`.
+So the normalized lengths converge to `(1, 1, ρ, 0) / (2 + ρ)` at the rate `γ`: the edge opposite
+the leaf collapses. -/
+theorem triangle_leaf_rate_paper (hG : G.Connected)
+    (ha : ∀ v, G.Adj a v ↔ v = b ∨ v = c ∨ v = l) (hb : ∀ v, G.Adj b v ↔ v = a ∨ v = c)
+    (hc : ∀ v, G.Adj c v ↔ v = a ∨ v = b) (hl : ∀ v, G.Adj l v ↔ v = a) (hbl : b ≠ l)
+    (hcl : c ≠ l) {w : ℝ → V → V → ℝ} (hw : IsSolution G (simpleWalk G) w)
+    (h0 : IsGeodesic G (w 0)) :
+    ∃ m C : ℝ, 0 < m ∧ ∀ t : ℝ, 0 ≤ t →
+      |Real.exp ((15 - Real.sqrt 33) / 12 * t) * w t a b - m| ≤
+        C * Real.exp (-((3 + Real.sqrt 33) / 12) * t) ∧
+      |Real.exp ((15 - Real.sqrt 33) / 12 * t) * w t a c - m| ≤
+        C * Real.exp (-((3 + Real.sqrt 33) / 12) * t) ∧
+      |Real.exp ((15 - Real.sqrt 33) / 12 * t) * w t a l - (Real.sqrt 33 - 1) / 4 * m| ≤
+        C * Real.exp (-((3 + Real.sqrt 33) / 12) * t) ∧
+      |Real.exp ((15 - Real.sqrt 33) / 12 * t) * w t b c| ≤
+        C * Real.exp (-((3 + Real.sqrt 33) / 12) * t) := by
+  have hsol := fun (t : ℝ) (ht : 0 ≤ t) =>
+    triangle_leaf_solution_paper hG ha hb hc hl hbl hcl hw h0 ht
+  obtain ⟨s, hs⟩ : ∃ s : ℝ, s = Real.sqrt 33 := ⟨_, rfl⟩
+  have hss : s * s = 33 := by
+    rw [hs]
+    exact Real.mul_self_sqrt (by norm_num)
+  have hs0 : 0 ≤ s := by
+    rw [hs]
+    exact Real.sqrt_nonneg _
+  have hs3 : 3 ≤ s := by
+    by_contra h
+    have h1 := mul_nonneg hs0 (sub_pos.2 (not_le.1 h)).le
+    linarith
+  have hs11 : 3 * s ≤ s * s := mul_le_mul_of_nonneg_right hs3 hs0
+  rw [← hs]
+  simp only [← hs] at hsol
+  obtain ⟨P, hP⟩ : ∃ P : ℝ, P = w 0 a b + w 0 a c + (s - 1) / 4 * w 0 a l := ⟨_, rfl⟩
+  obtain ⟨Q, hQ⟩ : ∃ Q : ℝ, Q = w 0 a b + w 0 a c - (s + 1) / 4 * w 0 a l := ⟨_, rfl⟩
+  obtain ⟨D, hD⟩ : ∃ D : ℝ, D = w 0 a b - w 0 a c := ⟨_, rfl⟩
+  have hP0 : 0 < P := by
+    have h1 := h0.pos a b ((ha b).2 (Or.inl rfl))
+    have h2 := h0.pos a c ((ha c).2 (Or.inr (Or.inl rfl)))
+    have h3 := h0.pos a l ((ha l).2 (Or.inr (Or.inr rfl)))
+    have h4 : 0 ≤ (s - 1) / 4 * w 0 a l := mul_nonneg (by linarith) h3.le
+    rw [hP]
+    linarith
+  refine ⟨P * (s + 33) / 132, |Q| + |D| + |w 0 b c|, by
+    have h1 := mul_pos hP0 (show 0 < s + 33 by linarith)
+    linarith, fun t ht => ?_⟩
+  obtain ⟨h1, h2, h3, h4⟩ := hsol t ht
+  obtain ⟨E, hE⟩ : ∃ E : ℝ, E = Real.exp ((15 - s) / 12 * t) := ⟨_, rfl⟩
+  obtain ⟨E₁, hE₁⟩ : ∃ E₁ : ℝ, E₁ = Real.exp (-(s / 6) * t) := ⟨_, rfl⟩
+  obtain ⟨E₂, hE₂⟩ : ∃ E₂ : ℝ, E₂ = Real.exp (-((3 + s) / 12) * t) := ⟨_, rfl⟩
+  rw [← hE, ← hE₂]
+  have m1 : E * Real.exp (-((15 - s) / 12) * t) = 1 := by
+    have h5 : (15 - s) / 12 * t + -((15 - s) / 12) * t = 0 := by ring
+    rw [hE, ← Real.exp_add, h5, Real.exp_zero]
+  have m2 : E * Real.exp (-((15 + s) / 12) * t) = E₁ := by
+    have h5 : (15 - s) / 12 * t + -((15 + s) / 12) * t = -(s / 6) * t := by ring
+    rw [hE, ← Real.exp_add, h5, hE₁]
+  have m3 : E * Real.exp (-(3 / 2) * t) = E₂ := by
+    have h5 : (15 - s) / 12 * t + -(3 / 2) * t = -((3 + s) / 12) * t := by ring
+    rw [hE, ← Real.exp_add, h5, hE₂]
+  have hE₁0 : 0 < E₁ := by
+    rw [hE₁]
+    exact Real.exp_pos _
+  have hE₂0 : 0 < E₂ := by
+    rw [hE₂]
+    exact Real.exp_pos _
+  have hle : E₁ ≤ E₂ := by
+    have h5 : (3 + s) / 12 * t ≤ s / 6 * t := mul_le_mul_of_nonneg_right (by linarith) ht
+    rw [hE₁, hE₂]
+    exact Real.exp_le_exp.2 (by linarith)
+  -- the four combinations of the rescaled lengths
+  have e1 : E * w t a b + E * w t a c + (s - 1) / 4 * (E * w t a l) = P := by
+    have h5 : E * (w t a b + w t a c + (s - 1) / 4 * w t a l) = P := by
+      rw [h3, ← mul_assoc, m1, one_mul, hP]
+    linarith
+  have e2 : E * w t a b + E * w t a c - (s + 1) / 4 * (E * w t a l) = Q * E₁ := by
+    have h5 : E * (w t a b + w t a c - (s + 1) / 4 * w t a l) = Q * E₁ := by
+      rw [h4, ← mul_assoc, m2, ← hQ, mul_comm]
+    linarith
+  have e3 : E * w t a b - E * w t a c = D * E₂ := by
+    have h5 : E * (w t a b - w t a c) = D * E₂ := by
+      rw [h2, ← mul_assoc, m3, ← hD, mul_comm]
+    linarith
+  have e4 : E * w t b c = w 0 b c * E₂ := by
+    rw [h1, ← mul_assoc, m3, mul_comm]
+  have f1 : E * w t a b - P * (s + 33) / 132 = (33 - s) / 132 * (Q * E₁) + 1 / 2 * (D * E₂) := by
+    linear_combination (s / 132 + 1 / 4) * e1 + (1 / 4 - s / 132) * e2 + 1 / 2 * e3 +
+      (-(E * w t a l) / 264) * hss
+  have f2 : E * w t a c - P * (s + 33) / 132 =
+      (33 - s) / 132 * (Q * E₁) + -(1 / 2) * (D * E₂) := by
+    linear_combination (s / 132 + 1 / 4) * e1 + (1 / 4 - s / 132) * e2 + -(1 / 2) * e3 +
+      (-(E * w t a l) / 264) * hss
+  have f3 : E * w t a l - (s - 1) / 4 * (P * (s + 33) / 132) = -(2 * s / 33) * (Q * E₁) := by
+    linear_combination (2 * s / 33) * e1 - (2 * s / 33) * e2 +
+      (-P / 528 - E * w t a l / 33) * hss
+  -- the size of the error terms
+  have q1 : |Q * E₁| ≤ |Q| * E₂ := by
+    rw [abs_mul, abs_of_pos hE₁0]
+    exact mul_le_mul_of_nonneg_left hle (abs_nonneg Q)
+  have q2 : |D * E₂| = |D| * E₂ := by rw [abs_mul, abs_of_pos hE₂0]
+  have q3 : |w 0 b c * E₂| = |w 0 b c| * E₂ := by rw [abs_mul, abs_of_pos hE₂0]
+  have small : ∀ k z : ℝ, |k| ≤ 1 → |k * z| ≤ |z| := fun k z hk => by
+    rw [abs_mul]
+    exact mul_le_of_le_one_left (abs_nonneg z) hk
+  have k1 : |(33 - s) / 132| ≤ 1 := abs_le.2 ⟨by linarith, by linarith⟩
+  have k2 : |(1 / 2 : ℝ)| ≤ 1 := abs_le.2 ⟨by norm_num, by norm_num⟩
+  have k3 : |(-(1 / 2) : ℝ)| ≤ 1 := abs_le.2 ⟨by norm_num, by norm_num⟩
+  have k4 : |(-(2 * s / 33) : ℝ)| ≤ 1 := abs_le.2 ⟨by linarith, by linarith⟩
+  have n1 := mul_nonneg (abs_nonneg Q) hE₂0.le
+  have n2 := mul_nonneg (abs_nonneg D) hE₂0.le
+  have n3 := mul_nonneg (abs_nonneg (w 0 b c)) hE₂0.le
+  have hC : (|Q| + |D| + |w 0 b c|) * E₂ = |Q| * E₂ + |D| * E₂ + |w 0 b c| * E₂ := by ring
+  rw [f1, f2, f3, e4, hC]
+  have r1 := small _ (Q * E₁) k1
+  have r2 := small _ (D * E₂) k2
+  have r3 := small _ (D * E₂) k3
+  have r4 := small _ (Q * E₁) k4
+  refine ⟨?_, ?_, ?_, ?_⟩
+  · have h5 := abs_add_le ((33 - s) / 132 * (Q * E₁)) (1 / 2 * (D * E₂))
+    linarith
+  · have h5 := abs_add_le ((33 - s) / 132 * (Q * E₁)) (-(1 / 2) * (D * E₂))
+    linarith
+  · linarith
+  · linarith
+
+end triangle
+
+end LLYFlow
