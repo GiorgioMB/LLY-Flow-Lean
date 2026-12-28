@@ -139,9 +139,12 @@ theorem isCompact_unitSet (u : V → V → ℝ) : IsCompact (unitSet G u) := by
     Set.mem_univ_pi.2 fun a => Set.mem_univ_pi.2 fun b => ?_
   by_cases e : G.Adj a b
   · have h1 := mul_self_le_edgeInner y e
-    rw [hy.2.2.2] at h1
-    exact abs_le.1 (abs_le_of_sq_le_sq (by rw [one_pow, sq]; exact h1) zero_le_one)
-  · rw [hy.2.1 a b e]
+    have h2 : edgeInner G y y = 1 := hy.2.2.2
+    rw [h2] at h1
+    have h3 : |y a b| ≤ 1 := abs_le_of_sq_le_sq (by rw [one_pow, sq]; exact h1) zero_le_one
+    exact abs_le.1 h3
+  · have h1 : y a b = 0 := hy.2.1 a b e
+    rw [h1]
     exact ⟨by norm_num, zero_le_one⟩
 
 theorem continuous_form : Continuous fun y : V → V → ℝ => edgeInner G y (treeRate G y) := by
@@ -258,7 +261,7 @@ theorem exists_second_eigenvalue (hG : G.Connected) (hs : ∀ a b, u a b = u b a
     have hNPQ : N = Q - m * P := by
       have h1 := edgeInner_lin (G := G) 1 m (treeRate G y) y z
       have h2 : edgeInner G (fun a b => 1 * treeRate G y a b - m * y a b) z =
-          edgeInner G z z := by rw [← hzfun]
+          edgeInner G z z := congrArg (fun f => edgeInner G f z) hzfun.symm
       rw [h2, edgeInner_comm (treeRate G y) z, ← hN, ← hP, ← hQ, one_mul] at h1
       exact h1
     have hC : 0 ≤ W - m * N := by
@@ -511,7 +514,7 @@ theorem IsStrictlyBalanced.absurd_of_rest (hb : IsStrictlyBalanced G u) (hG : Is
     rw [SimpleGraph.Walk.support_cons, List.mem_cons, not_or] at hyq
     rw [len_cons] at hrest
     simp only [SimpleGraph.Walk.edges_cons] at hq
-    simp only [SimpleGraph.Walk.length_cons] at hlen
+    rw [SimpleGraph.Walk.length_cons] at hlen
     have c4 : OnCycle G y' p := hq y' p List.mem_cons_self
     have hyp : y ≠ p := fun h => hyq.2 (by
       rw [h]
@@ -528,7 +531,7 @@ theorem IsStrictlyBalanced.absurd_of_rest (hb : IsStrictlyBalanced G u) (hG : Is
       rw [SimpleGraph.Walk.support_cons, List.mem_cons, not_or, List.nodup_cons] at hqn
       rw [len_cons] at hrest
       simp only [SimpleGraph.Walk.edges_cons] at hq
-      simp only [SimpleGraph.Walk.length_cons] at hlen
+      rw [SimpleGraph.Walk.length_cons] at hlen
       have c5 : OnCycle G p r := hq p r (List.mem_cons_of_mem _ List.mem_cons_self)
       have hy'r : y' ≠ r := fun h => hqn.1.2 (by
         rw [h]
@@ -544,7 +547,7 @@ theorem IsStrictlyBalanced.absurd_of_rest (hb : IsStrictlyBalanced G u) (hG : Is
       | @cons _ z _ e₆ q₃ =>
         rw [len_cons] at hrest
         simp only [SimpleGraph.Walk.edges_cons] at hq
-        simp only [SimpleGraph.Walk.length_cons] at hlen
+        rw [SimpleGraph.Walk.length_cons] at hlen
         have c6 : OnCycle G r z :=
           hq r z (List.mem_cons_of_mem _ (List.mem_cons_of_mem _ List.mem_cons_self))
         cases q₃ with
@@ -553,7 +556,7 @@ theorem IsStrictlyBalanced.absurd_of_rest (hb : IsStrictlyBalanced G u) (hG : Is
           have h1 := hb y' p r a c4 c5 c6 hy'r hpa
           linarith
         | cons e₇ q₄ =>
-          simp only [SimpleGraph.Walk.length_cons] at hlen
+          rw [SimpleGraph.Walk.length_cons] at hlen
           omega
 
 /-- **Theorem 7.6**: a unicyclic graph with a strictly balanced geodesic length function has girth
@@ -591,7 +594,8 @@ theorem IsStrictlyBalanced.seven_le_girth (hb : IsStrictlyBalanced G u) (hG : Is
           List.nodup_cons, SimpleGraph.Walk.support_cons, List.nodup_cons, List.mem_cons,
           not_or] at hnod
         simp only [SimpleGraph.Walk.edges_cons] at hon
-        simp only [SimpleGraph.Walk.length_cons] at hclen
+        rw [SimpleGraph.Walk.length_cons, SimpleGraph.Walk.length_cons,
+          SimpleGraph.Walk.length_cons] at hclen
         exact hb.absurd_of_rest hG hu q (hon a x List.mem_cons_self)
           (hon x y (List.mem_cons_of_mem _ List.mem_cons_self))
           (hon y y' (List.mem_cons_of_mem _ (List.mem_cons_of_mem _ List.mem_cons_self)))
