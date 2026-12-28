@@ -269,7 +269,7 @@ theorem dual_le_W1 {μ ν : V → ℝ} (hne : ∃ π, IsCoupling μ ν π) {f : 
   linarith [mul_sub (π x y) (f y) (f x), mul_comm (d x y) (π x y)]
 
 /-- **Lemma 2.1**, one inequality for `W₁`: `d(x, y) - h 𝒦(x, y) ≤ W₁`. The other one is Kantorovich
-duality applied to `idleness_paper`, which is not formalized. -/
+duality applied to `idleness_paper`; see `idleness_W1_paper` in `Duality.lean`. -/
 theorem idleness_le_W1_paper (hp : IsKernel p) (hself : ∀ a, d a a = 0)
     (hsymm : ∀ a b, d a b = d b a) (htri : ∀ a b c, d a c ≤ d a b + d b c) (h0 : 0 ≤ h)
     (h1 : 2 * h ≤ 1) (hk : IsCurv d p x y k) :

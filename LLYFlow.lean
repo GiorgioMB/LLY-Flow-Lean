@@ -39,3 +39,4 @@ public import LLYFlow.Dichotomy
 public import LLYFlow.Convergence
 public import LLYFlow.FlowExamples
 public import LLYFlow.Rates
+public import LLYFlow.Duality

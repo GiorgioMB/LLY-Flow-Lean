@@ -66,3 +66,6 @@ import LLYFlow
 #print axioms LLYFlow.tree_flow_paper
 #print axioms LLYFlow.tree_rate_paper
 #print axioms LLYFlow.balanced_rate_paper
+#print axioms LLYFlow.idleness_W1_paper
+#print axioms LLYFlow.lly_eq_ollivier_paper
+#print axioms LLYFlow.lly_tendsto_paper
