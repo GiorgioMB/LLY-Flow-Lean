@@ -9,8 +9,8 @@ It has no `sorry` and declares no axioms. CI builds it and checks that the theor
 
 **To compare the formalization with the paper, start with [`LLYFlow/Theorems.lean`](LLYFlow/Theorems.lean).** It
 states Theorems A to D, Corollary E and Theorem F in the form of Section 1.3 of the paper, with one Lean theorem for
-each, and it lists the definitions that a reader has to check. Only the explicit rates on the cycles `C_g`, `g ≥ 5`,
-in Corollary E (c) are missing.
+each and two for Theorem A, and it lists the definitions that a reader has to check. Only the explicit rates on the
+cycles `C_g`, `g ≥ 5`, in Corollary E (c) are missing.
 
 ```bash
 lake exe cache get
@@ -21,7 +21,7 @@ lake build
 
 | Paper | Lean | File |
 |---|---|---|
-| Theorems A to D, Corollary E (without the explicit rates on `C_g`, `g ≥ 5`) and Theorem F, in the form of Section 1.3 | `theoremA`, `theoremB`, `theoremC`, `theoremD`, `corollaryE`, `theoremF` | `Theorems.lean` |
+| Theorems A to D, Corollary E (without the explicit rates on `C_g`, `g ≥ 5`) and Theorem F, in the form of Section 1.3 | `theoremA`, `theoremA_general` (the other flows), `theoremB`, `theoremC`, `theoremD`, `corollaryE`, `theoremF` | `Theorems.lean` |
 | Lemma 2.1: `W₁ = d - h 𝒦` for idleness `1 - h ≥ 1/2` | `idleness_W1_paper`; for the dual problem `idleness_paper`, the lower bound `idleness_le_W1_paper` | `Duality.lean`, `LimitFree.lean` |
 | The curvature `lly` is the limit that defines the Lin–Lu–Yau curvature | `lly_tendsto_paper`, `lly_eq_ollivier_paper` | `Duality.lean` |
 | Section 2.2: the transport map is the transport distance, `T_w(x, y) = W₁(μ_x, μ_y)` for idleness `1/2`, also for lengths that may be zero | `transMap_eq_W1_paper` | `Duality.lean` |
