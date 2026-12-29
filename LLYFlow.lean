@@ -30,6 +30,7 @@ public import LLYFlow.UnicyclicExistence
 public import LLYFlow.UnicyclicPosition
 public import LLYFlow.Complete
 public import LLYFlow.TreeFormula
+public import LLYFlow.FlowWalks
 public import LLYFlow.Balanced
 public import LLYFlow.Sun
 public import LLYFlow.ConeFlow
