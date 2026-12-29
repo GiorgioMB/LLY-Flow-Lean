@@ -1,0 +1,292 @@
+/-
+  Theorems A to D, Corollary E and Theorem F of the paper (Section 1.3), with one Lean statement for
+  each. The proofs combine the theorems of the other files.
+
+  How to compare the statements with the paper:
+
+  * Lengths are functions on all pairs of vertices, and only their values on the edges matter. So
+    "unique" and "multiple of" mean equality on the edges.
+  * "Every trajectory" is every solution `w` of the flow on `[0, ∞)`, and `w₀` is `w 0`.
+  * `hE` says that `G` has at least one edge, as Section 2.1 assumes.
+  * "Converges projectively to `q` at the rate `γ`" is `d_H(w(t), q) = O(e^{-γ t})`, where `d_H` is
+    Hilbert's projective metric `hilbertDist`.
+  * `lly` is defined by formula (2.4). By `lly_tendsto_paper` (`Duality.lean`) it is the limit that
+    defines the Lin–Lu–Yau curvature.
+
+  A reader has to check the following definitions. The file is given in brackets.
+
+  * lengths and distance: `IsLength` [FlowGlobal], `len` [Distance], `pathDist` [PathDist],
+    `Edge` [Existence], `onEdges`, `edgeSum` [FlowNormalized]
+  * random walks: `IsKernel`, `simpleWalk`, `lazyMeasure` [LimitFree], `EdgeBox` [FlowGlobal],
+    `IsLipWalk` [FlowExistence]
+  * curvature: `Lip`, `lap`, `Admissible`, `IsCurv` [LimitFree], `lly` [Flow], `IsCoupling`, `cost`,
+    `W1` [Transport], `curvature` [Discrete]
+  * the flow: `IsFlow` [Flow], `IsSolution` [Order], `normRate` [FlowNormalized]
+  * the geodesic cone and Einstein metrics: `IsGeodesic` [TreeFormula], `EdgeEinstein` [PathDist],
+    `IsEinstein` [Einstein], `IsEinsteinMetric` [UnicyclicExistence]
+  * metrics on the lengths: `maxRatio`, `hilbertDist`, `thompsonDist` [Order]
+  * partitions of the vertices: `IsNontrivialLumpable` [Lumpable]
+  * the Ricci matrix `R_G`: `starLen`, `treeRate` [TreeFormula], `IsEigen`, `IsTopPair` [Spectrum]
+  * unicyclic graphs: `OnCycle`, `IsUnicyclic`, `decorated` [Unicyclic], `symLen`, `cycleEdges`,
+    `cycleLen` [Balanced], `IsStrictlyBalanced` [Rates]
+-/
+module
+
+public import LLYFlow.Complete
+public import LLYFlow.SmallGraphs
+public import LLYFlow.Spectrum
+
+@[expose] public section
+
+set_option linter.unusedSectionVars false
+
+open Filter Topology
+
+namespace LLYFlow
+
+/-- **Theorem A** (no surgery). Let `G` be a finite connected simple graph, `p` a random walk and
+`w₀` initial lengths. The flow (1.1) has a unique solution `w` on `[0, ∞)` with `w 0 = w₀`. For
+every edge `x y` the ratio `w(x, y) / d_w(x, y)` is at least one and does not increase. So an edge
+that is geodesic at some time remains geodesic, and `w` stays in the geodesic cone if it starts
+there. Moreover `w(t) ≥ e^{-2t} w(0)` and `κ ≤ 2` on every edge.
+
+The last part is about random walks `P w` that depend on the lengths and are locally Lipschitz in
+them; a fixed random walk is a constant `P` (`IsKernel.isLipWalk`). For the Lin–Lu–Yau curvature and
+for Ollivier's curvature at any idleness `α`, the flow, and also the normalized flow started at
+total length one, has a unique solution on `[0, ∞)`, and its ratios do not increase. -/
+theorem theoremA {V : Type*} [Fintype V] [DecidableEq V] {G : SimpleGraph V} (hG : G.Connected)
+    {p : V → V → ℝ} (hp : IsKernel p) {w₀ : V → V → ℝ} (h₀ : IsLength G w₀) :
+    (∃ w : ℝ → V → V → ℝ, w 0 = w₀ ∧ IsSolution G p w ∧
+      -- every solution with the same initial lengths agrees with `w` on the edges
+      (∀ v : ℝ → V → V → ℝ, IsSolution G p v → (∀ x y, G.Adj x y → v 0 x y = w₀ x y) →
+        ∀ t : ℝ, 0 ≤ t → ∀ x y, G.Adj x y → v t x y = w t x y) ∧
+      -- the ratios are at least one and do not increase; a geodesic edge remains geodesic
+      (∀ x y, G.Adj x y →
+        (∀ t : ℝ, 0 ≤ t → 1 ≤ w t x y / pathDist G (w t) x y) ∧
+        AntitoneOn (fun t => w t x y / pathDist G (w t) x y) (Set.Ici 0) ∧
+        ∀ s t : ℝ, 0 ≤ s → s ≤ t → w s x y = pathDist G (w s) x y →
+          w t x y = pathDist G (w t) x y) ∧
+      -- the geodesic cone is invariant
+      (IsGeodesic G w₀ → ∀ t : ℝ, 0 ≤ t → IsGeodesic G (w t)) ∧
+      -- the lower bound for the lengths, and the upper bound for the curvature
+      ∀ t : ℝ, 0 ≤ t → ∀ x y, G.Adj x y →
+        Real.exp (-2 * t) * w 0 x y ≤ w t x y ∧ lly G p (w t) x y ≤ 2) ∧
+    -- the other flows
+    ∀ P : (V → V → ℝ) → V → V → ℝ, IsLipWalk G P → ∀ κ ρ : (V → V → ℝ) → V → V → ℝ,
+      -- `κ` is the Lin–Lu–Yau curvature, or Ollivier's curvature at the idleness `α`
+      ((κ = fun w => lly G (P w) w) ∨ ∃ α : ℝ, 0 ≤ α ∧ α ≤ 1 ∧
+        κ = fun w => curvature (pathDist G w) (lazyMeasure (P w) (1 - α))) →
+      -- `ρ` is the rate of the flow, or of the normalized flow started at total length one
+      (ρ = κ ∨ ρ = normRate G κ ∧ edgeSum G w₀ = 1) →
+      ∃ w : ℝ → V → V → ℝ, w 0 = w₀ ∧ IsFlow G (fun t => ρ (w t)) w (Set.Ici 0) ∧
+        (∀ v : ℝ → V → V → ℝ, IsFlow G (fun t => ρ (v t)) v (Set.Ici 0) →
+          (∀ x y, G.Adj x y → v 0 x y = w₀ x y) →
+          ∀ t : ℝ, 0 ≤ t → ∀ x y, G.Adj x y → v t x y = w t x y) ∧
+        ∀ x y, G.Adj x y → AntitoneOn (fun t => w t x y / pathDist G (w t) x y) (Set.Ici 0) := by
+  sorry
+
+/-- **Theorem B** (order structure). Let `p` be a random walk. The time-`t` map `Φ_t` of the flow on
+the geodesic cone is positively homogeneous, preserves the order, strictly in each coordinate, and
+does not increase Hilbert's projective metric or Thompson's metric. All geodesic Einstein metrics
+have the same constant, and the distance of a geodesic solution to one of them, in Hilbert's metric,
+does not increase.
+
+`Φ_t` is not a separate definition: by Theorem A, `u t = Φ_t (u 0)` for a solution `u` that starts
+in the cone. -/
+theorem theoremB {V : Type*} [Fintype V] {G : SimpleGraph V} (hG : G.Connected)
+    (hE : ∃ x y, G.Adj x y) {p : V → V → ℝ} (hp : IsKernel p) :
+    (∀ u v : ℝ → V → V → ℝ, IsSolution G p u → IsSolution G p v → IsGeodesic G (u 0) →
+      IsGeodesic G (v 0) →
+      -- `Φ_t (c u) = c Φ_t (u)`
+      (∀ c : ℝ, 0 < c → (∀ x y, G.Adj x y → v 0 x y = c * u 0 x y) →
+        ∀ t : ℝ, 0 ≤ t → ∀ x y, G.Adj x y → v t x y = c * u t x y) ∧
+      -- `u ≤ v` implies `Φ_t (u) ≤ Φ_t (v)`, with `<` on every edge where `u < v`
+      ((∀ x y, G.Adj x y → u 0 x y ≤ v 0 x y) → ∀ t : ℝ, 0 ≤ t → ∀ x y, G.Adj x y →
+        u t x y ≤ v t x y ∧ (u 0 x y < v 0 x y → u t x y < v t x y)) ∧
+      -- the two metrics
+      ∀ t : ℝ, 0 ≤ t →
+        hilbertDist G (u t) (v t) ≤ hilbertDist G (u 0) (v 0) ∧
+        thompsonDist G (u t) (v t) ≤ thompsonDist G (u 0) (v 0)) ∧
+    -- one Einstein constant
+    (∀ (u v : V → V → ℝ) (κ₁ κ₂ : ℝ), IsEinstein G p u κ₁ → IsEinstein G p v κ₂ → κ₁ = κ₂) ∧
+    -- the distance to an Einstein metric `q`
+    ∀ (q : V → V → ℝ) (κ : ℝ), IsEinstein G p q κ → ∀ w : ℝ → V → V → ℝ, IsSolution G p w →
+      IsGeodesic G (w 0) → AntitoneOn (fun t => hilbertDist G (w t) q) (Set.Ici 0) := by
+  sorry
+
+/-- **Theorem C** (convergence dichotomy). Let `w` be a solution of the flow (1.1), for any initial
+lengths.
+
+(i) If there is an Einstein metric, geodesic or not, with the constant `κ`, then `e^{κ t} w(t)`
+converges to an Einstein metric `q`, which is geodesic if `w 0` is. The curvature of every edge
+converges to `κ`.
+
+(ii) If there is no Einstein metric, the smallest normalized length tends to zero. -/
+theorem theoremC {V : Type*} [Fintype V] {G : SimpleGraph V} (hG : G.Connected)
+    (hE : ∃ x y, G.Adj x y) {p : V → V → ℝ} (hp : IsKernel p) {w : ℝ → V → V → ℝ}
+    (hw : IsSolution G p w) :
+    -- (i)
+    (∀ (u : V → V → ℝ) (κ : ℝ), IsEinsteinMetric G p u κ →
+      ∃ q : V → V → ℝ, IsEinsteinMetric G p q κ ∧
+        (∀ x y, G.Adj x y → Tendsto (fun t => Real.exp (κ * t) * w t x y) atTop (𝓝 (q x y))) ∧
+        (IsGeodesic G (w 0) → IsGeodesic G q) ∧
+        ∀ x y, G.Adj x y → Tendsto (fun t => lly G p (w t) x y) atTop (𝓝 κ)) ∧
+    -- (ii)
+    ((¬∃ (u : V → V → ℝ) (κ : ℝ), IsEinsteinMetric G p u κ) →
+      Tendsto (fun t => ⨅ e : Edge G, w t e.1.1 e.1.2 / edgeSum G (w t)) atTop (𝓝 0)) := by
+  sorry
+
+/-- **Theorem D** (existence, uniqueness and global attraction). Let `p` be a random walk.
+
+(i) If there is no Einstein metric, there is a nontrivial connected lumpable partition. More
+precisely, for every solution there are such a partition `s` and times `t k → ∞` along which the
+normalized length of an edge tends to zero if and only if its ends lie in the same class.
+
+(ii) If there is no such partition, and `G` does not contain two edge-disjoint spanning trees, for
+instance because `|E| ≤ 2 |V| - 3`, then all geodesic Einstein metrics are positive multiples of
+each other.
+
+(iii) Suppose that all geodesic Einstein metrics are positive multiples of one of them, `q`, and
+that `q` lies in the interior of the geodesic cone: every path that competes with an edge is longer
+than the edge. Then `q` is, up to scaling, the only Einstein metric, geodesic or not. Every solution
+is geodesic from some time on and converges projectively to `q`, exponentially: its distance to `q`
+in Hilbert's projective metric is `O(e^{-γ t})`, with one `γ > 0` for all solutions. -/
+theorem theoremD {V : Type*} [Fintype V] {G : SimpleGraph V} (hG : G.Connected)
+    (hE : ∃ x y, G.Adj x y) {p : V → V → ℝ} (hp : IsKernel p) :
+    -- (i)
+    ((¬∃ (u : V → V → ℝ) (κ : ℝ), IsEinsteinMetric G p u κ) →
+      (∃ s : Setoid V, IsNontrivialLumpable G p s) ∧
+      ∀ w : ℝ → V → V → ℝ, IsSolution G p w →
+        ∃ (s : Setoid V) (t : ℕ → ℝ), IsNontrivialLumpable G p s ∧ (∀ k, 0 ≤ t k) ∧
+          Tendsto t atTop atTop ∧ ∀ x y, G.Adj x y →
+            (Tendsto (fun k => w (t k) x y / edgeSum G (w (t k))) atTop (𝓝 0) ↔ s x y)) ∧
+    -- (ii)
+    ((¬∃ s : Setoid V, IsNontrivialLumpable G p s) →
+      ((¬∃ T₁ T₂ : SimpleGraph V, T₁ ≤ G ∧ T₂ ≤ G ∧ T₁.IsTree ∧ T₂.IsTree ∧
+          ∀ x y, T₁.Adj x y → ¬T₂.Adj x y) ∨
+        Nat.card G.edgeSet + 3 ≤ 2 * Fintype.card V) →
+      ∀ (u v : V → V → ℝ) (κ₁ κ₂ : ℝ), IsEinstein G p u κ₁ → IsEinstein G p v κ₂ →
+        ∃ c : ℝ, 0 < c ∧ ∀ x y, G.Adj x y → v x y = c * u x y) ∧
+    -- (iii)
+    ∀ (q : V → V → ℝ) (κ : ℝ), IsEinstein G p q κ →
+      (∀ (v : V → V → ℝ) (κ' : ℝ), IsEinstein G p v κ' →
+        ∃ c : ℝ, 0 < c ∧ ∀ x y, G.Adj x y → v x y = c * q x y) →
+      -- `q` lies in the interior of the geodesic cone
+      (∀ x y, G.Adj x y → ∀ P : G.Walk x y, P.IsPath → P.length ≠ 1 → q x y < len q P) →
+      (∀ (v : V → V → ℝ) (κ' : ℝ), IsEinsteinMetric G p v κ' →
+        ∃ c : ℝ, 0 < c ∧ ∀ x y, G.Adj x y → v x y = c * q x y) ∧
+      ∃ γ : ℝ, 0 < γ ∧ ∀ w : ℝ → V → V → ℝ, IsSolution G p w →
+        (∃ T : ℝ, 0 ≤ T ∧ ∀ t : ℝ, T ≤ t → IsGeodesic G (w t)) ∧
+        (fun t => hilbertDist G (w t) q) =O[atTop] fun t => Real.exp (-γ * t) := by
+  sorry
+
+/-- **Corollary E** (explicit dynamics), for the simple random walk.
+
+(a) On a tree with at least two edges, every solution converges projectively to the Perron vector
+`u` of `R_G`, the positive eigenvector, at the rate `μ₁ - μ₂`. Here `μ₁ > μ₂` are the two largest
+eigenvalues of `R_G`.
+
+(b) On a unicyclic graph let the Perron vector `u` of `R_G` be strictly balanced: any three
+consecutive edges of the cycle are together shorter than half of the cycle. Then the girth is at
+least seven, and every solution converges projectively to `u` at the rate `μ₁ - μ₂`.
+
+(c) The cycle `C_g` is described as in Theorem F, as a unicyclic graph of girth `g` in which no
+vertex of the cycle has degree three or more (`decorated G = 0`). On `C₃` every length function is
+an Einstein metric, and the normalized lengths are constant. On `C₄`, with the vertices `a b c d` in
+cyclic order, let `s₁` and `s₂` be the sums of the initial lengths of the two pairs of opposite
+edges. The normalized lengths of a geodesic solution converge to `(s₁, s₂, s₁, s₂) / (2 (s₁ + s₂))`.
+On `C_g` with `g ≥ 5` every solution converges projectively to the uniform metric. By Theorem F
+(iii) this convergence is exponential; the explicit rates of the paper are not formalized.
+
+(d) On the triangle `a b c` with a leaf `l` at `a`, let `ρ = (√33 - 1) / 4` and
+`γ = (3 + √33) / 12`. The normalized lengths of a geodesic solution on the edges `b c`, `a b`,
+`a c`, `a l` converge to `0`, `1 / (2 + ρ)`, `1 / (2 + ρ)`, `ρ / (2 + ρ)`, with errors
+`O(e^{-γ t})`.
+
+In (a) and (b), convergence at the rate `γ` means `d_H(w(t), u) = O(e^{-γ t})` for Hilbert's
+projective metric. -/
+theorem corollaryE {V : Type*} [Fintype V] {G : SimpleGraph V} [DecidableRel G.Adj] :
+    -- (a) trees
+    (G.IsTree → 2 ≤ Nat.card G.edgeSet →
+      ∃ (u : V → V → ℝ) (μ₁ μ₂ : ℝ), IsTopPair G μ₁ μ₂ ∧ IsEigen G μ₁ u ∧
+        (∀ x y, G.Adj x y → 0 < u x y) ∧
+        ∀ w : ℝ → V → V → ℝ, IsSolution G (simpleWalk G) w →
+          (fun t => hilbertDist G (w t) u) =O[atTop] fun t => Real.exp (-(μ₁ - μ₂) * t)) ∧
+    -- (b) balanced unicyclic graphs
+    (IsUnicyclic G → ∀ (u : V → V → ℝ) (μ₁ : ℝ), IsEigen G μ₁ u →
+      (∀ x y, G.Adj x y → 0 < u x y) → IsStrictlyBalanced G u →
+      7 ≤ G.girth ∧ ∃ μ₂ : ℝ, IsTopPair G μ₁ μ₂ ∧
+        ∀ w : ℝ → V → V → ℝ, IsSolution G (simpleWalk G) w →
+          (fun t => hilbertDist G (w t) u) =O[atTop] fun t => Real.exp (-(μ₁ - μ₂) * t)) ∧
+    -- (c) the cycle `C₃`
+    (IsUnicyclic G → decorated G = 0 → G.girth = 3 →
+      (∀ w₀ : V → V → ℝ, IsLength G w₀ → IsEinsteinMetric G (simpleWalk G) w₀ (3 / 2)) ∧
+      ∀ w : ℝ → V → V → ℝ, IsSolution G (simpleWalk G) w → ∀ t : ℝ, 0 ≤ t →
+        ∀ x y, G.Adj x y → w t x y / edgeSum G (w t) = w 0 x y / edgeSum G (w 0)) ∧
+    -- (c) the cycle `C₄`
+    (IsUnicyclic G → decorated G = 0 → ∀ a b c d : V, G.Adj a b → G.Adj b c → G.Adj c d →
+      G.Adj d a → a ≠ c → b ≠ d →
+      ∀ w : ℝ → V → V → ℝ, IsSolution G (simpleWalk G) w → IsGeodesic G (w 0) →
+        ∀ s₁ s₂ : ℝ, s₁ = w 0 a b + w 0 c d → s₂ = w 0 b c + w 0 d a →
+          Tendsto (fun t => w t a b / edgeSum G (w t)) atTop (𝓝 (s₁ / (2 * (s₁ + s₂)))) ∧
+          Tendsto (fun t => w t b c / edgeSum G (w t)) atTop (𝓝 (s₂ / (2 * (s₁ + s₂)))) ∧
+          Tendsto (fun t => w t c d / edgeSum G (w t)) atTop (𝓝 (s₁ / (2 * (s₁ + s₂)))) ∧
+          Tendsto (fun t => w t d a / edgeSum G (w t)) atTop (𝓝 (s₂ / (2 * (s₁ + s₂))))) ∧
+    -- (c) the cycles `C_g` with `g ≥ 5`
+    (IsUnicyclic G → decorated G = 0 → 5 ≤ G.girth →
+      ∀ w : ℝ → V → V → ℝ, IsSolution G (simpleWalk G) w → ∀ x y, G.Adj x y →
+        Tendsto (fun t => w t x y / edgeSum G (w t)) atTop
+          (𝓝 (1 / (Nat.card G.edgeSet : ℝ)))) ∧
+    -- (d) the triangle `a b c` with a leaf `l` at `a`
+    (G.Connected → ∀ a b c l : V, (∀ v, G.Adj a v ↔ v = b ∨ v = c ∨ v = l) →
+      (∀ v, G.Adj b v ↔ v = a ∨ v = c) → (∀ v, G.Adj c v ↔ v = a ∨ v = b) →
+      (∀ v, G.Adj l v ↔ v = a) → b ≠ l → c ≠ l →
+      ∀ w : ℝ → V → V → ℝ, IsSolution G (simpleWalk G) w → IsGeodesic G (w 0) →
+        ∀ ρ γ : ℝ, ρ = (Real.sqrt 33 - 1) / 4 → γ = (3 + Real.sqrt 33) / 12 →
+          ((fun t => w t b c / edgeSum G (w t)) =O[atTop] fun t => Real.exp (-γ * t)) ∧
+          ((fun t => w t a b / edgeSum G (w t) - 1 / (2 + ρ)) =O[atTop]
+            fun t => Real.exp (-γ * t)) ∧
+          ((fun t => w t a c / edgeSum G (w t) - 1 / (2 + ρ)) =O[atTop]
+            fun t => Real.exp (-γ * t)) ∧
+          (fun t => w t a l / edgeSum G (w t) - ρ / (2 + ρ)) =O[atTop]
+            fun t => Real.exp (-γ * t)) := by
+  sorry
+
+/-- **Theorem F** (unicyclic graphs), for the simple random walk on a unicyclic graph `G` of girth
+`g = G.girth`. Let `k = decorated G` be the number of vertices of the cycle of degree at least
+three.
+
+(i) There is an Einstein metric if and only if `(g, k) ≠ (3, 1)`.
+
+(ii) If moreover `G` is not `C₃` or `C₄`, that is, `(g, k)` is not `(3, 0)` or `(4, 0)`, then all
+geodesic Einstein metrics are positive multiples of a single one, `q`.
+
+(iii) If moreover `(g, k) ≠ (3, 2)`, then `q` lies in the interior of the geodesic cone, and the
+conclusions of Theorem D (iii) hold. If `(g, k) = (3, 2)`, let `x`, `y` be the vertices of the
+triangle of degree at least three and `z` the third one: then `q(x, y) = q(x, z) + q(z, y)`. -/
+theorem theoremF {V : Type*} [Fintype V] {G : SimpleGraph V} [DecidableRel G.Adj]
+    (hG : IsUnicyclic G) :
+    -- (i)
+    ((∃ (u : V → V → ℝ) (κ : ℝ), IsEinsteinMetric G (simpleWalk G) u κ) ↔
+      ¬(G.girth = 3 ∧ decorated G = 1)) ∧
+    -- (ii)
+    (¬(G.girth = 3 ∧ decorated G = 1) → ¬(G.girth = 3 ∧ decorated G = 0) →
+      ¬(G.girth = 4 ∧ decorated G = 0) →
+      ∃ (q : V → V → ℝ) (κ : ℝ), IsEinstein G (simpleWalk G) q κ ∧
+        (∀ (v : V → V → ℝ) (κ' : ℝ), IsEinstein G (simpleWalk G) v κ' →
+          ∃ c : ℝ, 0 < c ∧ ∀ x y, G.Adj x y → v x y = c * q x y) ∧
+        -- (iii), if `(g, k) ≠ (3, 2)`
+        (¬(G.girth = 3 ∧ decorated G = 2) →
+          (∀ x y, G.Adj x y → ∀ P : G.Walk x y, P.IsPath → P.length ≠ 1 → q x y < len q P) ∧
+          (∀ (v : V → V → ℝ) (κ' : ℝ), IsEinsteinMetric G (simpleWalk G) v κ' →
+            ∃ c : ℝ, 0 < c ∧ ∀ x y, G.Adj x y → v x y = c * q x y) ∧
+          ∃ γ : ℝ, 0 < γ ∧ ∀ w : ℝ → V → V → ℝ, IsSolution G (simpleWalk G) w →
+            (∃ T : ℝ, 0 ≤ T ∧ ∀ t : ℝ, T ≤ t → IsGeodesic G (w t)) ∧
+            (fun t => hilbertDist G (w t) q) =O[atTop] fun t => Real.exp (-γ * t)) ∧
+        -- (iii), if `(g, k) = (3, 2)`
+        (G.girth = 3 ∧ decorated G = 2 →
+          ∃ x y z, G.Adj x y ∧ G.Adj x z ∧ G.Adj z y ∧ 3 ≤ G.degree x ∧ 3 ≤ G.degree y ∧
+            G.degree z = 2 ∧ q x y = q x z + q z y)) := by
+  sorry
+
+end LLYFlow
