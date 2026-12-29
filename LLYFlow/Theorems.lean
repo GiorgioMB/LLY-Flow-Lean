@@ -1,6 +1,7 @@
 /-
   Theorems A to D, Corollary E and Theorem F of the paper (Section 1.3), with one Lean statement for
-  each. The proofs combine the theorems of the other files.
+  each, and two for Theorem A: its last sentence, on the other flows, is `theoremA_general`. The
+  proofs combine the theorems of the other files.
 
   How to compare the statements with the paper:
 
@@ -50,13 +51,10 @@ every edge `x y` the ratio `w(x, y) / d_w(x, y)` is at least one and does not in
 that is geodesic at some time remains geodesic, and `w` stays in the geodesic cone if it starts
 there. Moreover `w(t) ≥ e^{-2t} w(0)` and `κ ≤ 2` on every edge.
 
-The last part is about random walks `P w` that depend on the lengths and are locally Lipschitz in
-them; a fixed random walk is a constant `P` (`IsKernel.isLipWalk`). For the Lin–Lu–Yau curvature and
-for Ollivier's curvature at any idleness `α`, the flow, and also the normalized flow started at
-total length one, has a unique solution on `[0, ∞)`, and its ratios do not increase. -/
-theorem theoremA {V : Type*} [Fintype V] [DecidableEq V] {G : SimpleGraph V} (hG : G.Connected)
+The last sentence of Theorem A in the paper, on the other flows, is `theoremA_general`. -/
+theorem theoremA {V : Type*} [Fintype V] {G : SimpleGraph V} (hG : G.Connected)
     {p : V → V → ℝ} (hp : IsKernel p) {w₀ : V → V → ℝ} (h₀ : IsLength G w₀) :
-    (∃ w : ℝ → V → V → ℝ, w 0 = w₀ ∧ IsSolution G p w ∧
+    ∃ w : ℝ → V → V → ℝ, w 0 = w₀ ∧ IsSolution G p w ∧
       -- every solution with the same initial lengths agrees with `w` on the edges
       (∀ v : ℝ → V → V → ℝ, IsSolution G p v → (∀ x y, G.Adj x y → v 0 x y = w₀ x y) →
         ∀ t : ℝ, 0 ≤ t → ∀ x y, G.Adj x y → v t x y = w t x y) ∧
@@ -70,60 +68,69 @@ theorem theoremA {V : Type*} [Fintype V] [DecidableEq V] {G : SimpleGraph V} (hG
       (IsGeodesic G w₀ → ∀ t : ℝ, 0 ≤ t → IsGeodesic G (w t)) ∧
       -- the lower bound for the lengths, and the upper bound for the curvature
       ∀ t : ℝ, 0 ≤ t → ∀ x y, G.Adj x y →
-        Real.exp (-2 * t) * w 0 x y ≤ w t x y ∧ lly G p (w t) x y ≤ 2) ∧
-    -- the other flows
-    ∀ P : (V → V → ℝ) → V → V → ℝ, IsLipWalk G P → ∀ κ ρ : (V → V → ℝ) → V → V → ℝ,
-      -- `κ` is the Lin–Lu–Yau curvature, or Ollivier's curvature at the idleness `α`
-      ((κ = fun w => lly G (P w) w) ∨ ∃ α : ℝ, 0 ≤ α ∧ α ≤ 1 ∧
-        κ = fun w => curvature (pathDist G w) (lazyMeasure (P w) (1 - α))) →
-      -- `ρ` is the rate of the flow, or of the normalized flow started at total length one
-      (ρ = κ ∨ ρ = normRate G κ ∧ edgeSum G w₀ = 1) →
-      ∃ w : ℝ → V → V → ℝ, w 0 = w₀ ∧ IsFlow G (fun t => ρ (w t)) w (Set.Ici 0) ∧
-        (∀ v : ℝ → V → V → ℝ, IsFlow G (fun t => ρ (v t)) v (Set.Ici 0) →
-          (∀ x y, G.Adj x y → v 0 x y = w₀ x y) →
-          ∀ t : ℝ, 0 ≤ t → ∀ x y, G.Adj x y → v t x y = w t x y) ∧
-        ∀ x y, G.Adj x y → AntitoneOn (fun t => w t x y / pathDist G (w t) x y) (Set.Ici 0) := by
+        Real.exp (-2 * t) * w 0 x y ≤ w t x y ∧ lly G p (w t) x y ≤ 2 := by
   have hI : (Set.Ici (0 : ℝ)).OrdConnected := Set.ordConnected_Ici
-  refine ⟨?_, fun P hP κ ρ hκ hρ => ?_⟩
-  · obtain ⟨w, hw0, hw, huniq⟩ := flow_exists_unique_paper (p := fun _ => p) hG hp.isLipWalk h₀
-    refine ⟨w, hw0, hw, huniq, fun x y e => ⟨fun t ht => ?_,
-      no_surgery_paper (p := fun _ => p) hG hI hw e, fun s t hs hst =>
-        no_surgery_geodesic_paper (p := fun _ => p) hG hI hw e hs (hs.trans hst) hst⟩,
-      fun h t ht => IsSolution.geodesic hG hw (by rw [hw0]; exact h) ht,
-      fun t ht x y e => ⟨?_, lly_le_two_paper hG hp (hw.symm t ht) (hw.pos t ht) e.ne⟩⟩
-    · have hpos := hw.pos t ht
-      rw [one_le_div ((isDist_pathDist hG.preconnected hpos).pos hpos e.ne)]
-      exact pathDist_le_edge hpos e
-    · have h1 := no_surgery_lower_paper (p := fun _ => p) hG hI (fun _ _ => hp) hw e
-        Set.self_mem_Ici ht ht
-      rw [sub_zero] at h1
-      exact h1
-  · rcases hκ with rfl | ⟨α, h0, h1, rfl⟩
-    · rcases hρ with rfl | ⟨rfl, hs⟩
-      · obtain ⟨w, hw0, hw, huniq⟩ := flow_exists_unique_paper hG hP h₀
-        exact ⟨w, hw0, hw, huniq, fun x y e =>
-          no_surgery_paper (p := fun t => P (w t)) hG hI hw e⟩
-      · obtain ⟨w, hw0, hw, huniq⟩ := normalized_exists_unique_paper hG hP h₀ hs
-        exact ⟨w, hw0, hw, huniq, fun x y e =>
-          no_surgery_normalized_paper (p := fun t => P (w t))
-            (c := fun t => edgeSum G fun a b => lly G (P (w t)) (w t) a b * w t a b) hG hI hw e⟩
-    · -- the measures of idleness `α`
-      have hν : IsLipWalk G fun w => lazyMeasure (P w) (1 - α) :=
-        hP.lazy (sub_nonneg.2 h1) (sub_le_self 1 h0)
-      have hprob : ∀ u, IsLength G u → ∀ x, IsProb (lazyMeasure (P u) (1 - α) x) := fun u hu x =>
-        ⟨(hν.kernel u hu).nonneg x, (hν.kernel u hu).sum_eq_one x⟩
-      rcases hρ with rfl | ⟨rfl, hs⟩
-      · obtain ⟨w, hw0, hw, huniq⟩ := flow_exists_unique_ollivier_paper hG hν h₀
-        exact ⟨w, hw0, hw, huniq, fun x y e =>
-          no_surgery_ollivier_paper (ν := fun t => lazyMeasure (P (w t)) (1 - α))
-            (c := fun _ => 0) hG hI (fun t ht => hprob _ (hw.isLength ht))
-            (by simpa only [sub_zero] using hw) e⟩
-      · obtain ⟨w, hw0, hw, huniq⟩ := normalized_exists_unique_ollivier_paper hG hν h₀ hs
-        exact ⟨w, hw0, hw, huniq, fun x y e =>
-          no_surgery_ollivier_paper (ν := fun t => lazyMeasure (P (w t)) (1 - α))
-            (c := fun t => edgeSum G fun a b =>
-              curvature (pathDist G (w t)) (lazyMeasure (P (w t)) (1 - α)) a b * w t a b)
-            hG hI (fun t ht => hprob _ (hw.isLength ht)) hw e⟩
+  obtain ⟨w, hw0, hw, huniq⟩ := flow_exists_unique_paper (p := fun _ => p) hG hp.isLipWalk h₀
+  refine ⟨w, hw0, hw, huniq, fun x y e => ⟨fun t ht => ?_,
+    no_surgery_paper (p := fun _ => p) hG hI hw e, fun s t hs hst =>
+      no_surgery_geodesic_paper (p := fun _ => p) hG hI hw e hs (hs.trans hst) hst⟩,
+    fun h t ht => IsSolution.geodesic hG hw (by rw [hw0]; exact h) ht,
+    fun t ht x y e => ⟨?_, lly_le_two_paper hG hp (hw.symm t ht) (hw.pos t ht) e.ne⟩⟩
+  · have hpos := hw.pos t ht
+    rw [one_le_div ((isDist_pathDist hG.preconnected hpos).pos hpos e.ne)]
+    exact pathDist_le_edge hpos e
+  · have h1 := no_surgery_lower_paper (p := fun _ => p) hG hI (fun _ _ => hp) hw e
+      Set.self_mem_Ici ht ht
+    rw [sub_zero] at h1
+    exact h1
+
+/-- **Theorem A**, the last sentence, on the other flows (Theorem 3.4). The random walk `P w` may
+depend on the lengths `w` and is locally Lipschitz in them; a fixed random walk is a constant `P`
+(`IsKernel.isLipWalk`). For the Lin–Lu–Yau curvature and for Ollivier's curvature at any idleness
+`α`, the flow, and also the normalized flow started at total length one, has a unique solution on
+`[0, ∞)`, and its ratios do not increase. -/
+theorem theoremA_general {V : Type*} [Fintype V] [DecidableEq V] {G : SimpleGraph V}
+    (hG : G.Connected) {P : (V → V → ℝ) → V → V → ℝ} (hP : IsLipWalk G P) {w₀ : V → V → ℝ}
+    (h₀ : IsLength G w₀) {κ ρ : (V → V → ℝ) → V → V → ℝ}
+    -- `κ` is the Lin–Lu–Yau curvature, or Ollivier's curvature at the idleness `α`
+    (hκ : (κ = fun w => lly G (P w) w) ∨ ∃ α : ℝ, 0 ≤ α ∧ α ≤ 1 ∧
+      κ = fun w => curvature (pathDist G w) (lazyMeasure (P w) (1 - α)))
+    -- `ρ` is the rate of the flow, or of the normalized flow started at total length one
+    (hρ : ρ = κ ∨ ρ = normRate G κ ∧ edgeSum G w₀ = 1) :
+    ∃ w : ℝ → V → V → ℝ, w 0 = w₀ ∧ IsFlow G (fun t => ρ (w t)) w (Set.Ici 0) ∧
+      -- every solution with the same initial lengths agrees with `w` on the edges
+      (∀ v : ℝ → V → V → ℝ, IsFlow G (fun t => ρ (v t)) v (Set.Ici 0) →
+        (∀ x y, G.Adj x y → v 0 x y = w₀ x y) →
+        ∀ t : ℝ, 0 ≤ t → ∀ x y, G.Adj x y → v t x y = w t x y) ∧
+      -- the ratios do not increase
+      ∀ x y, G.Adj x y → AntitoneOn (fun t => w t x y / pathDist G (w t) x y) (Set.Ici 0) := by
+  have hI : (Set.Ici (0 : ℝ)).OrdConnected := Set.ordConnected_Ici
+  rcases hκ with rfl | ⟨α, h0, h1, rfl⟩
+  · rcases hρ with rfl | ⟨rfl, hs⟩
+    · obtain ⟨w, hw0, hw, huniq⟩ := flow_exists_unique_paper hG hP h₀
+      exact ⟨w, hw0, hw, huniq, fun x y e =>
+        no_surgery_paper (p := fun t => P (w t)) hG hI hw e⟩
+    · obtain ⟨w, hw0, hw, huniq⟩ := normalized_exists_unique_paper hG hP h₀ hs
+      exact ⟨w, hw0, hw, huniq, fun x y e =>
+        no_surgery_normalized_paper (p := fun t => P (w t))
+          (c := fun t => edgeSum G fun a b => lly G (P (w t)) (w t) a b * w t a b) hG hI hw e⟩
+  · -- the measures of idleness `α`
+    have hν : IsLipWalk G fun w => lazyMeasure (P w) (1 - α) :=
+      hP.lazy (sub_nonneg.2 h1) (sub_le_self 1 h0)
+    have hprob : ∀ u, IsLength G u → ∀ x, IsProb (lazyMeasure (P u) (1 - α) x) := fun u hu x =>
+      ⟨(hν.kernel u hu).nonneg x, (hν.kernel u hu).sum_eq_one x⟩
+    rcases hρ with rfl | ⟨rfl, hs⟩
+    · obtain ⟨w, hw0, hw, huniq⟩ := flow_exists_unique_ollivier_paper hG hν h₀
+      exact ⟨w, hw0, hw, huniq, fun x y e =>
+        no_surgery_ollivier_paper (ν := fun t => lazyMeasure (P (w t)) (1 - α))
+          (c := fun _ => 0) hG hI (fun t ht => hprob _ (hw.isLength ht))
+          (by simpa only [sub_zero] using hw) e⟩
+    · obtain ⟨w, hw0, hw, huniq⟩ := normalized_exists_unique_ollivier_paper hG hν h₀ hs
+      exact ⟨w, hw0, hw, huniq, fun x y e =>
+        no_surgery_ollivier_paper (ν := fun t => lazyMeasure (P (w t)) (1 - α))
+          (c := fun t => edgeSum G fun a b =>
+            curvature (pathDist G (w t)) (lazyMeasure (P (w t)) (1 - α)) a b * w t a b)
+          hG hI (fun t ht => hprob _ (hw.isLength ht)) hw e⟩
 
 /-- **Theorem B** (order structure). Let `p` be a random walk. The time-`t` map `Φ_t` of the flow on
 the geodesic cone is positively homogeneous, preserves the order, strictly in each coordinate, and

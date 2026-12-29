@@ -3,6 +3,7 @@ import LLYFlow
 /-! Printed by CI; `scripts/check_axioms.py` checks the output. One line per main result. -/
 
 #print axioms LLYFlow.theoremA
+#print axioms LLYFlow.theoremA_general
 #print axioms LLYFlow.theoremB
 #print axioms LLYFlow.theoremC
 #print axioms LLYFlow.theoremD
