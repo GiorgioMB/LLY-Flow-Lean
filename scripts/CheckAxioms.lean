@@ -2,6 +2,12 @@ import LLYFlow
 
 /-! Printed by CI; `scripts/check_axioms.py` checks the output. One line per main result. -/
 
+#print axioms LLYFlow.theoremA
+#print axioms LLYFlow.theoremB
+#print axioms LLYFlow.theoremC
+#print axioms LLYFlow.theoremD
+#print axioms LLYFlow.corollaryE
+#print axioms LLYFlow.theoremF
 #print axioms LLYFlow.certificate_lower_paper
 #print axioms LLYFlow.certificate_paper
 #print axioms LLYFlow.one_sided_paper
