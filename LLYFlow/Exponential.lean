@@ -5,6 +5,9 @@
   geodesic cone. Near `u` all length functions are geodesic, and the transport map is linear on the
   segments that start at `u`. So the halving argument of `Halving.lean` applies, and it gives one
   rate for all solutions.
+
+  The last section turns limits and rates of `e^{κ t} w(t)` into the form of the paper: limits of
+  the normalized lengths, and rates in Hilbert's projective metric.
 -/
 module
 
@@ -238,5 +241,143 @@ theorem attraction_rate_paper (hG : G.Connected) (hp : IsKernel p) (hE : ∃ x y
       ≤ 2 * c * r * u e₁.1.1 e₁.1.2 * (Real.exp (γ * T) * Real.exp (-γ * t)) :=
         mul_le_mul_of_nonneg_right h5 (mul_pos (Real.exp_pos _) (Real.exp_pos _)).le
     _ = 2 * c * r * u e₁.1.1 e₁.1.2 * Real.exp (γ * T) * Real.exp (-γ * t) := by ring
+
+section projective
+
+variable {w : ℝ → V → V → ℝ} {q : V → V → ℝ} {κ : ℝ}
+
+theorem edgeSum_smul (c : ℝ) (f : V → V → ℝ) :
+    edgeSum G (fun a b => c * f a b) = c * edgeSum G f := by
+  have h1 : ∀ x y, onEdges G (fun a b => c * f a b) x y = c * onEdges G f x y := fun x y => by
+    by_cases e : G.Adj x y
+    · rw [onEdges_adj e, onEdges_adj e]
+    · rw [onEdges_not e, onEdges_not e, mul_zero]
+  have h2 : ∑ x, ∑ y, onEdges G (fun a b => c * f a b) x y = c * ∑ x, ∑ y, onEdges G f x y := by
+    rw [Finset.mul_sum]
+    refine Finset.sum_congr rfl fun x _ => ?_
+    rw [Finset.mul_sum]
+    exact Finset.sum_congr rfl fun y _ => h1 x y
+  unfold edgeSum
+  rw [h2, mul_div_assoc]
+
+theorem edgeSum_pos (hE : ∃ x y, G.Adj x y) {f : V → V → ℝ} (h : ∀ x y, G.Adj x y → 0 < f x y) :
+    0 < edgeSum G f := by
+  obtain ⟨x, y, e⟩ := hE
+  have h1 : f x y ≤ 2 * edgeSum G f := le_two_mul_edgeSum (fun a b e' => (h a b e').le) e
+  have h2 := h x y e
+  linarith
+
+theorem tendsto_edgeSum {F : ℝ → V → V → ℝ} {f : V → V → ℝ} {l : Filter ℝ}
+    (h : ∀ x y, G.Adj x y → Tendsto (fun t => F t x y) l (𝓝 (f x y))) :
+    Tendsto (fun t => edgeSum G (F t)) l (𝓝 (edgeSum G f)) := by
+  have h1 : ∀ x y, Tendsto (fun t => onEdges G (F t) x y) l (𝓝 (onEdges G f x y)) :=
+    fun x y => by
+      by_cases e : G.Adj x y
+      · rw [onEdges_adj e]
+        exact (h x y e).congr fun t => (onEdges_adj e).symm
+      · rw [onEdges_not e]
+        exact tendsto_const_nhds.congr fun t => (onEdges_not e).symm
+  have h2 : Tendsto (fun t => ∑ x, ∑ y, onEdges G (F t) x y) l (𝓝 (∑ x, ∑ y, onEdges G f x y)) :=
+    tendsto_finsetSum _ fun x _ => tendsto_finsetSum _ fun y _ => h1 x y
+  exact h2.div_const 2
+
+/-- If `e^{κ t} w(t)` converges to `q` on the edges, then the normalized lengths of `w(t)` converge
+to those of `q`. -/
+theorem tendsto_normalized (hq : edgeSum G q ≠ 0)
+    (h : ∀ x y, G.Adj x y → Tendsto (fun t => Real.exp (κ * t) * w t x y) atTop (𝓝 (q x y)))
+    {x y : V} (e : G.Adj x y) :
+    Tendsto (fun t => w t x y / edgeSum G (w t)) atTop (𝓝 (q x y / edgeSum G q)) := by
+  have h1 : Tendsto (fun t => edgeSum G fun a b => Real.exp (κ * t) * w t a b) atTop
+      (𝓝 (edgeSum G q)) := tendsto_edgeSum h
+  refine ((h x y e).div h1 hq).congr fun t => ?_
+  show Real.exp (κ * t) * w t x y / edgeSum G (fun a b => Real.exp (κ * t) * w t a b) =
+    w t x y / edgeSum G (w t)
+  rw [edgeSum_smul, mul_div_mul_left _ _ (Real.exp_pos _).ne']
+
+/-- If the lengths `a u` and `v` differ by at most `ε v` on every edge, with `ε ≤ 1/2`, then the
+distance of `u` and `v` in Hilbert's projective metric is at most `4 ε`. -/
+theorem abs_hilbertDist_le (hE : ∃ x y, G.Adj x y) {u v : V → V → ℝ}
+    (hu : ∀ x y, G.Adj x y → 0 < u x y) (hv : ∀ x y, G.Adj x y → 0 < v x y) {a ε : ℝ}
+    (ha : 0 < a) (h0 : 0 ≤ ε) (h1 : ε ≤ 1 / 2)
+    (h : ∀ x y, G.Adj x y → |a * u x y - v x y| ≤ ε * v x y) : |hilbertDist G u v| ≤ 4 * ε := by
+  have hA := maxRatio_pos hE hu hv
+  have hB := maxRatio_pos hE hv hu
+  have hε : 0 < 1 - ε := by linarith
+  -- the largest ratios `u / v` and `v / u`
+  have h2 : maxRatio G u v ≤ (1 + ε) / a := maxRatio_le hE fun x y e => by
+    have h3 := (abs_le.1 (h x y e)).2
+    rw [div_le_div_iff₀ (hv x y e) ha]
+    linarith
+  have h4 : maxRatio G v u ≤ a / (1 - ε) := maxRatio_le hE fun x y e => by
+    have h3 := (abs_le.1 (h x y e)).1
+    rw [div_le_div_iff₀ (hu x y e) hε]
+    linarith
+  -- their product lies between `1` and `1 + 4 ε`
+  have h5 : 1 ≤ maxRatio G u v * maxRatio G v u := by
+    obtain ⟨x, y, e⟩ := hE
+    have h6 : u x y / v x y * (v x y / u x y) = 1 := by
+      rw [div_mul_div_comm, mul_comm (v x y) (u x y), div_self (mul_pos (hu x y e) (hv x y e)).ne']
+    rw [← h6]
+    exact mul_le_mul (div_le_maxRatio u v e) (div_le_maxRatio v u e)
+      (div_pos (hv x y e) (hu x y e)).le hA.le
+  have h7 : maxRatio G u v * maxRatio G v u ≤ 1 + 4 * ε := by
+    have h8 := (le_div_iff₀ ha).1 h2
+    have h9 := mul_le_mul_of_nonneg_left ((le_div_iff₀ hε).1 h4) hA.le
+    have h10 := mul_le_mul_of_nonneg_left h1 h0
+    refine le_of_mul_le_mul_right ?_ hε
+    linarith
+  have h8 : hilbertDist G u v = Real.log (maxRatio G u v * maxRatio G v u) :=
+    (Real.log_mul hA.ne' hB.ne').symm
+  rw [h8, abs_of_nonneg (Real.log_nonneg h5)]
+  exact (Real.log_le_sub_one_of_pos (mul_pos hA hB)).trans (by linarith)
+
+/-- If `e^{κ t} w(t) = c q + O(e^{-γ t})` on the edges, with `c > 0` and `γ > 0`, then the distance
+of `w(t)` to `q` in Hilbert's projective metric is `O(e^{-γ t})`. -/
+theorem hilbertDist_isBigO (hE : ∃ x y, G.Adj x y)
+    (hw : ∀ t : ℝ, 0 ≤ t → ∀ x y, G.Adj x y → 0 < w t x y) (hq : ∀ x y, G.Adj x y → 0 < q x y)
+    {γ c T C : ℝ} (hγ : 0 < γ) (hc : 0 < c)
+    (h : ∀ t : ℝ, T ≤ t → ∀ x y, G.Adj x y →
+      |Real.exp (κ * t) * w t x y - c * q x y| ≤ C * Real.exp (-γ * t)) :
+    (fun t => hilbertDist G (w t) q) =O[atTop] fun t => Real.exp (-γ * t) := by
+  obtain ⟨m, hm, hmq⟩ := exists_pos_le fun x y e => (hq x y e).le
+  have hcq : ∀ x y, G.Adj x y → 0 < c * q x y := fun x y e => mul_pos hc (hq x y e)
+  have hcm := mul_pos hc hm
+  have hC : 0 ≤ C := by
+    obtain ⟨x, y, e⟩ := hE
+    exact nonneg_of_mul_nonneg_left ((abs_nonneg _).trans (h T le_rfl x y e)) (Real.exp_pos _)
+  -- the error relative to `c q` is at most `K e^{-γ t}`
+  obtain ⟨K, hK⟩ : ∃ K : ℝ, K = C / (c * m) := ⟨_, rfl⟩
+  have hK0 : 0 ≤ K := by
+    rw [hK]
+    exact div_nonneg hC hcm.le
+  have hKm : K * (c * m) = C := by
+    rw [hK]
+    exact div_mul_cancel₀ _ hcm.ne'
+  have hlim : Tendsto (fun t : ℝ => K * Real.exp (-(γ * t))) atTop (𝓝 0) := by
+    have h1 := (Real.tendsto_exp_neg_atTop_nhds_zero.comp
+      (tendsto_id.const_mul_atTop hγ)).const_mul K
+    rw [mul_zero] at h1
+    exact h1
+  refine Asymptotics.IsBigO.of_bound (4 * K) ?_
+  filter_upwards [eventually_ge_atTop T, eventually_ge_atTop (0 : ℝ),
+    hlim.eventually_lt_const (show (0 : ℝ) < 1 / 2 by norm_num)] with t ht ht0 hs
+  have hs' : K * Real.exp (-γ * t) ≤ 1 / 2 := by
+    rw [neg_mul]
+    exact hs.le
+  have he := mul_nonneg hK0 (Real.exp_pos (-γ * t)).le
+  have h1 := abs_hilbertDist_le hE (hw t ht0) hcq (Real.exp_pos (κ * t)) he hs' fun x y e => by
+    have h2 : m ≤ q x y := hmq x y e (hq x y e).ne'
+    calc |Real.exp (κ * t) * w t x y - c * q x y| ≤ C * Real.exp (-γ * t) := h t ht x y e
+      _ = K * Real.exp (-γ * t) * (c * m) := by
+          rw [← hKm]
+          ring
+      _ ≤ K * Real.exp (-γ * t) * (c * q x y) :=
+          mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left h2 hc.le) he
+  rw [hilbertDist_smul_right hE (hw t ht0) hq hc] at h1
+  show ‖hilbertDist G (w t) q‖ ≤ 4 * K * ‖Real.exp (-γ * t)‖
+  rw [Real.norm_eq_abs, Real.norm_eq_abs, abs_of_pos (Real.exp_pos (-γ * t)), mul_assoc]
+  exact h1
+
+end projective
 
 end LLYFlow
