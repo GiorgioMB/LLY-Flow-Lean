@@ -85,10 +85,11 @@ theorem theoremA {V : Type*} [Fintype V] {G : SimpleGraph V} (hG : G.Connected)
     exact h1
 
 /-- **Theorem A**, the last sentence, on the other flows (Theorem 3.4). The random walk `P w` may
-depend on the lengths `w` and is locally Lipschitz in them; a fixed random walk is a constant `P`
-(`IsKernel.isLipWalk`). For the Lin–Lu–Yau curvature and for Ollivier's curvature at any idleness
-`α`, the flow, and also the normalized flow started at total length one, has a unique solution on
-`[0, ∞)`, and its ratios do not increase. -/
+depend on the lengths `w` and is locally Lipschitz in them. A fixed random walk is a constant `P`
+(`IsKernel.isLipWalk`). An example that is not constant has transition probabilities proportional
+to `γ(w_xy)` (`isLipWalk_gammaWalk_paper`). For the Lin–Lu–Yau curvature and for Ollivier's
+curvature at any idleness `α`, the flow, and also the normalized flow started at total length one,
+has a unique solution on `[0, ∞)`, and its ratios do not increase. -/
 theorem theoremA_general {V : Type*} [Fintype V] [DecidableEq V] {G : SimpleGraph V}
     (hG : G.Connected) {P : (V → V → ℝ) → V → V → ℝ} (hP : IsLipWalk G P) {w₀ : V → V → ℝ}
     (h₀ : IsLength G w₀) {κ ρ : (V → V → ℝ) → V → V → ℝ}
