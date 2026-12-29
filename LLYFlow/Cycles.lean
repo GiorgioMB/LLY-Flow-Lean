@@ -9,6 +9,7 @@
   `e^{-κ t}` this shows that `u` is constant.
 
   The second theorem is the exponential rate on unicyclic graphs (Theorems F (iii) and D (iii)).
+  The last one says that `C₃` is the complete graph with three vertices.
 -/
 module
 
@@ -165,5 +166,38 @@ theorem unicyclic_rate_paper (hG : IsUnicyclic G) (h3 : ¬(G.girth = 3 ∧ decor
     (isKernel_of_connected hG.connected hE) hE hu (fun v κ' hv => (huniq v κ' hv).2)
     fun x y e q hq hq1 => unicyclic_interior_paper hG h3 hu e q hq hq1
   exact ⟨u, κ, γ, hu, hγ, hrate⟩
+
+/-- The cycle `C₃` is the complete graph with three vertices. -/
+theorem cycle_three (hG : IsUnicyclic G) (h0 : decorated G = 0) (h3 : G.girth = 3) :
+    (∀ a b, a ≠ b → G.Adj a b) ∧ Fintype.card V = 3 := by
+  classical
+  obtain ⟨hdeg, -⟩ := cycle_structure hG h0
+  obtain ⟨x, y, z, hxy, hxz, hzy⟩ := exists_triangle_of_girth h3
+  have hx := adj_iff_of_degree_two (hdeg x) hxy hxz hzy.ne'
+  have hy := adj_iff_of_degree_two (hdeg y) hxy.symm hzy.symm hxz.ne
+  have hz := adj_iff_of_degree_two (hdeg z) hxz.symm hzy hxy.ne
+  -- there are no other vertices
+  have hall : ∀ v, v = x ∨ v = y ∨ v = z :=
+    forall_of_closed (S := fun v => v = x ∨ v = y ∨ v = z) hG.connected (Or.inl rfl)
+      fun a b ha e => by
+        rcases ha with h | h | h
+        · rw [h] at e
+          exact Or.inr ((hx b).1 e)
+        · rw [h] at e
+          exact ((hy b).1 e).imp_right Or.inr
+        · rw [h] at e
+          exact ((hz b).1 e).imp_right Or.inl
+  refine ⟨fun a b hab => ?_, ?_⟩
+  · rcases hall a with h | h | h
+    · rw [h] at hab ⊢
+      exact (hx b).2 ((hall b).resolve_left hab.symm)
+    · rw [h] at hab ⊢
+      exact (hy b).2 ((hall b).imp_right fun h' => h'.resolve_left hab.symm)
+    · rw [h] at hab ⊢
+      exact (hz b).2 ((hall b).imp_right fun h' => h'.resolve_right hab.symm)
+  · rw [← Finset.card_univ]
+    refine Finset.card_eq_three.2 ⟨x, y, z, hxy.ne, hxz.ne, hzy.ne', Finset.ext fun v => ?_⟩
+    rw [Finset.mem_insert, Finset.mem_insert, Finset.mem_singleton]
+    exact ⟨fun _ => hall v, fun _ => Finset.mem_univ v⟩
 
 end LLYFlow

@@ -7,6 +7,11 @@ A Lean 4 formalization of the main theorems of
 It has no `sorry` and declares no axioms. CI builds it and checks that the theorems below depend only on
 `propext`, `Classical.choice`, and `Quot.sound`.
 
+**To compare the formalization with the paper, start with [`LLYFlow/Theorems.lean`](LLYFlow/Theorems.lean).** It
+states Theorems A to D, Corollary E and Theorem F in the form of Section 1.3 of the paper, with one Lean theorem for
+each, and it lists the definitions that a reader has to check. Only the explicit rates on the cycles `C_g`, `g ≥ 5`,
+in Corollary E (c) are missing.
+
 ```bash
 lake exe cache get
 lake build
@@ -16,6 +21,7 @@ lake build
 
 | Paper | Lean | File |
 |---|---|---|
+| Theorems A to D, Corollary E (without the explicit rates on `C_g`, `g ≥ 5`) and Theorem F, in the form of Section 1.3 | `theoremA`, `theoremB`, `theoremC`, `theoremD`, `corollaryE`, `theoremF` | `Theorems.lean` |
 | Lemma 2.1: `W₁ = d - h 𝒦` for idleness `1 - h ≥ 1/2` | `idleness_W1_paper`; for the dual problem `idleness_paper`, the lower bound `idleness_le_W1_paper` | `Duality.lean`, `LimitFree.lean` |
 | The curvature `lly` is the limit that defines the Lin–Lu–Yau curvature | `lly_tendsto_paper`, `lly_eq_ollivier_paper` | `Duality.lean` |
 | Section 2.2: the transport map is the transport distance, `T_w(x, y) = W₁(μ_x, μ_y)` for idleness `1/2`, also for lengths that may be zero | `transMap_eq_W1_paper` | `Duality.lean` |
@@ -139,6 +145,11 @@ transport map is linear on short segments that start at `u`, because finitely ma
 all lengths: an optimal plan with the smallest support is determined by its support (`FinitePlans.lean`). The
 theorem gives one rate for all solutions.
 
+**Rates.** The theorems on rates in the other files bound `|e^{κ t} w(t) - c u|` on the edges. `Theorems.lean` states
+them as the paper does: `O(e^{-γ t})` for the distance of `w(t)` to `u` in Hilbert's projective metric, and in
+Corollary E (d), where an edge collapses, for the normalized lengths. The links are `hilbertDist_isBigO`
+(`Exponential.lean`) and `triangle_leaf_normalized` (`SmallGraphs.lean`).
+
 **Corollary E.** `IsTopPair G μ₁ μ₂` says that `μ₁` and `μ₂` are the two largest eigenvalues of `R_G`: `μ₁` is
 simple, `μ₂ < μ₁`, and no other eigenvalue is larger than `μ₂`. An eigenvector (`IsEigen`) is a symmetric function
 on the edges. The rates come from an energy estimate: the component of `e^{κ t} w` along `u` does not change, and the
@@ -208,6 +219,7 @@ explicit potential on each type of edge gives its curvature (`BroomCurvature.lea
 
 | File | Contents |
 |---|---|
+| `LLYFlow/Theorems.lean` | Theorems A to D, Corollary E and Theorem F in the form of the paper; the definitions to check |
 | `LLYFlow/Transport.lean` | couplings, cost, `W₁`, gluing, the triangle inequality |
 | `LLYFlow/Distance.lean` | length of a walk, shortest-path distance, metric closure |
 | `LLYFlow/Discrete.lean` | Proposition 3.3 |

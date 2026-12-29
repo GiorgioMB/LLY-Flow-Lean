@@ -4,6 +4,9 @@
 
   In the geodesic cone the curvature of these graphs is linear in the lengths. The sums below are
   coordinates in which the linear equations decouple, so each of them is an exponential function.
+
+  The last section computes the total length of both graphs and derives the limits of the normalized
+  lengths, as they are stated in the paper.
 -/
 module
 
@@ -456,5 +459,248 @@ theorem triangle_leaf_rate_paper (hG : G.Connected)
   · linarith
 
 end triangle
+
+section normalized
+
+variable {a b c d l : V}
+
+/-- The total length is half of the sum of the numbers `S_x`. -/
+theorem edgeSum_eq_starLen (f : V → V → ℝ) : edgeSum G f = (∑ x, starLen G f x) / 2 := by
+  have h1 : ∀ x, ∑ y, onEdges G f x y = starLen G f x := fun x => by
+    have h2 : ∑ y ∈ G.neighborFinset x, onEdges G f x y = ∑ y, onEdges G f x y :=
+      Finset.sum_subset (Finset.subset_univ _) fun y _ hy =>
+        onEdges_not fun e => hy ((G.mem_neighborFinset x y).2 e)
+    rw [← h2]
+    exact Finset.sum_congr rfl fun y hy => onEdges_adj ((G.mem_neighborFinset x y).1 hy)
+  unfold edgeSum
+  rw [Finset.sum_congr rfl fun x _ => h1 x]
+
+/-- If every vertex has degree two, the total length of the uniform metric is `|V|`. -/
+theorem edgeSum_one (hdeg : ∀ x, G.degree x = 2) : edgeSum G (fun _ _ => 1) = Fintype.card V := by
+  have h1 : ∀ x, starLen G (fun _ _ => 1) x = 2 := fun x => by
+    unfold starLen
+    rw [Finset.sum_const, G.card_neighborFinset_eq_degree, hdeg x, nsmul_eq_mul, mul_one]
+    norm_num
+  rw [edgeSum_eq_starLen, Finset.sum_congr rfl fun x _ => h1 x, Finset.sum_const,
+    Finset.card_univ, nsmul_eq_mul]
+  ring
+
+theorem starLen_one {x y : V} (h : ∀ v, G.Adj x v ↔ v = y) (w : V → V → ℝ) :
+    starLen G w x = w x y := by
+  classical
+  have h1 : G.neighborFinset x = {y} := Finset.ext fun v => by
+    rw [SimpleGraph.mem_neighborFinset, h v, Finset.mem_singleton]
+  unfold starLen
+  rw [h1, Finset.sum_singleton]
+
+theorem starLen_three {x y z t : V} (h : ∀ v, G.Adj x v ↔ v = y ∨ v = z ∨ v = t) (hyz : y ≠ z)
+    (hyt : y ≠ t) (hzt : z ≠ t) (w : V → V → ℝ) : starLen G w x = w x y + w x z + w x t := by
+  classical
+  have h1 : G.neighborFinset x = {y, z, t} := Finset.ext fun v => by
+    rw [SimpleGraph.mem_neighborFinset, h v, Finset.mem_insert, Finset.mem_insert,
+      Finset.mem_singleton]
+  have h2 : y ∉ ({z, t} : Finset V) := by simp [hyz, hyt]
+  unfold starLen
+  rw [h1, Finset.sum_insert h2, Finset.sum_pair hzt]
+  ring
+
+/-- The sum over the vertices of a graph with four vertices. -/
+theorem sum_four (hall : ∀ v, v = a ∨ v = b ∨ v = c ∨ v = d) (hab : a ≠ b) (hac : a ≠ c)
+    (had : a ≠ d) (hbc : b ≠ c) (hbd : b ≠ d) (hcd : c ≠ d) (g : V → ℝ) :
+    ∑ x, g x = g a + g b + g c + g d := by
+  classical
+  have h1 : (Finset.univ : Finset V) = {a, b, c, d} := Finset.ext fun v => by
+    rw [Finset.mem_insert, Finset.mem_insert, Finset.mem_insert, Finset.mem_singleton]
+    exact ⟨fun _ => hall v, fun _ => Finset.mem_univ v⟩
+  have h2 : a ∉ ({b, c, d} : Finset V) := by simp [hab, hac, had]
+  have h3 : b ∉ ({c, d} : Finset V) := by simp [hbc, hbd]
+  rw [h1, Finset.sum_insert h2, Finset.sum_insert h3, Finset.sum_pair hcd]
+  ring
+
+/-- The total length of the four-cycle `a b c d`. -/
+theorem edgeSum_square (hG : G.Connected) (hac : a ≠ c) (hbd : b ≠ d)
+    (ha : ∀ v, G.Adj a v ↔ v = b ∨ v = d) (hb : ∀ v, G.Adj b v ↔ v = a ∨ v = c)
+    (hc : ∀ v, G.Adj c v ↔ v = b ∨ v = d) (hd : ∀ v, G.Adj d v ↔ v = a ∨ v = c)
+    {f : V → V → ℝ} (hf : ∀ x y, f x y = f y x) :
+    edgeSum G f = f a b + f b c + f c d + f d a := by
+  have hab : G.Adj a b := (ha b).2 (Or.inl rfl)
+  have hbc : G.Adj b c := (hb c).2 (Or.inr rfl)
+  have hcd : G.Adj c d := (hc d).2 (Or.inr rfl)
+  have had : G.Adj a d := (ha d).2 (Or.inr rfl)
+  have hall : ∀ v, v = a ∨ v = b ∨ v = c ∨ v = d :=
+    forall_of_closed (S := fun v => v = a ∨ v = b ∨ v = c ∨ v = d) hG (Or.inl rfl)
+      fun u v hu e => by
+        rcases hu with h | h | h | h
+        · rw [h] at e
+          exact Or.inr (((ha v).1 e).imp_right Or.inr)
+        · rw [h] at e
+          exact ((hb v).1 e).imp_right fun h' => Or.inr (Or.inl h')
+        · rw [h] at e
+          exact Or.inr (((hc v).1 e).imp_right Or.inr)
+        · rw [h] at e
+          exact ((hd v).1 e).imp_right fun h' => Or.inr (Or.inl h')
+  rw [edgeSum_eq_starLen, sum_four hall hab.ne hac had.ne hbc.ne hbd hcd.ne, starLen_two ha hbd f,
+    starLen_two hb hac f, starLen_two hc hbd f, starLen_two hd hac f]
+  linarith [hf b a, hf c b, hf d c, hf a d]
+
+/-- The total length of the triangle `a b c` with a leaf `l` at `a`. -/
+theorem edgeSum_leaf (hG : G.Connected) (ha : ∀ v, G.Adj a v ↔ v = b ∨ v = c ∨ v = l)
+    (hb : ∀ v, G.Adj b v ↔ v = a ∨ v = c) (hc : ∀ v, G.Adj c v ↔ v = a ∨ v = b)
+    (hl : ∀ v, G.Adj l v ↔ v = a) (hbl : b ≠ l) (hcl : c ≠ l) {f : V → V → ℝ}
+    (hf : ∀ x y, f x y = f y x) : edgeSum G f = f a b + f a c + f a l + f b c := by
+  have hab : G.Adj a b := (ha b).2 (Or.inl rfl)
+  have hac : G.Adj a c := (ha c).2 (Or.inr (Or.inl rfl))
+  have hal : G.Adj a l := (ha l).2 (Or.inr (Or.inr rfl))
+  have hbc : G.Adj b c := (hb c).2 (Or.inr rfl)
+  have hall : ∀ v, v = a ∨ v = b ∨ v = c ∨ v = l :=
+    forall_of_closed (S := fun v => v = a ∨ v = b ∨ v = c ∨ v = l) hG (Or.inl rfl)
+      fun u v hu e => by
+        rcases hu with h | h | h | h
+        · rw [h] at e
+          exact Or.inr ((ha v).1 e)
+        · rw [h] at e
+          exact ((hb v).1 e).imp_right fun h' => Or.inr (Or.inl h')
+        · rw [h] at e
+          exact ((hc v).1 e).imp_right Or.inl
+        · rw [h] at e
+          exact Or.inl ((hl v).1 e)
+  rw [edgeSum_eq_starLen, sum_four hall hab.ne hac.ne hal.ne hbc.ne hbl hcl,
+    starLen_three ha hbc.ne hbl hcl f, starLen_two hb hac.ne f, starLen_two hc hab.ne f,
+    starLen_one hl f]
+  linarith [hf b a, hf c a, hf c b, hf l a]
+
+/-- On the four-cycle `a b c d` let `s₁` and `s₂` be the sums of the initial lengths of the two
+pairs of opposite edges. The normalized length of the edge `a b` converges to `s₁ / (2 (s₁ + s₂))`.
+By symmetry this covers all four edges. -/
+theorem square_normalized (hG : IsUnicyclic G) (hac : a ≠ c) (hbd : b ≠ d)
+    (ha : ∀ v, G.Adj a v ↔ v = b ∨ v = d) (hb : ∀ v, G.Adj b v ↔ v = a ∨ v = c)
+    (hc : ∀ v, G.Adj c v ↔ v = b ∨ v = d) (hd : ∀ v, G.Adj d v ↔ v = a ∨ v = c)
+    {w : ℝ → V → V → ℝ} (hw : IsSolution G (simpleWalk G) w) (h0 : IsGeodesic G (w 0)) {s₁ s₂ : ℝ}
+    (h₁ : s₁ = w 0 a b + w 0 c d) (h₂ : s₂ = w 0 b c + w 0 d a) :
+    Tendsto (fun t => w t a b / edgeSum G (w t)) atTop (𝓝 (s₁ / (2 * (s₁ + s₂)))) := by
+  obtain ⟨S, hS⟩ : ∃ S : ℝ, S = s₁ + s₂ := ⟨_, rfl⟩
+  obtain ⟨δ, hδ⟩ : ∃ δ : ℝ, δ = w 0 a b - w 0 c d := ⟨_, rfl⟩
+  rw [← hS]
+  have h1 := (Real.tendsto_exp_neg_atTop_nhds_zero.mul_const (δ / (2 * S))).const_add
+    (s₁ / (2 * S))
+  rw [zero_mul, add_zero] at h1
+  refine h1.congr' ?_
+  filter_upwards [eventually_ge_atTop (0 : ℝ)] with t ht
+  obtain ⟨e1, e2⟩ := square_flow_paper hG hac hbd ha hb hc hd hw h0 ht
+  obtain ⟨e3, -⟩ := square_flow_paper hG hbd hac.symm (fun v => (hb v).trans or_comm) hc
+    (fun v => (hd v).trans or_comm) ha hw h0 ht
+  have e4 : edgeSum G (w t) = Real.exp (-t) * S := by
+    rw [edgeSum_square hG.connected hac hbd ha hb hc hd (hw.symm t (Set.mem_Ici.2 ht)), hS, h₁, h₂]
+    linarith
+  have e5 : Real.exp (-2 * t) = Real.exp (-t) * Real.exp (-t) := by
+    rw [← Real.exp_add]
+    congr 1
+    ring
+  have e6 : w t a b = Real.exp (-t) * ((s₁ + Real.exp (-t) * δ) / 2) := by
+    rw [e2, e5, ← h₁, ← hδ]
+    ring
+  rw [e4, e6, mul_div_mul_left _ _ (Real.exp_pos _).ne']
+  ring
+
+/-- If `E x = α + O(e^{-γ t})` and `E s = σ + O(e^{-γ t})` with `E`, `σ` and `γ` positive, then
+`x / s = α / σ + O(e^{-γ t})`. -/
+theorem div_isBigO {E x s : ℝ → ℝ} {α σ γ A B : ℝ} (hγ : 0 < γ) (hσ : 0 < σ) (hE : ∀ t, 0 < E t)
+    (hx : ∀ t : ℝ, 0 ≤ t → |E t * x t - α| ≤ A * Real.exp (-γ * t))
+    (hs : ∀ t : ℝ, 0 ≤ t → |E t * s t - σ| ≤ B * Real.exp (-γ * t)) :
+    (fun t => x t / s t - α / σ) =O[atTop] fun t => Real.exp (-γ * t) := by
+  have hlim : Tendsto (fun t : ℝ => B * Real.exp (-(γ * t))) atTop (𝓝 0) := by
+    have h1 := (Real.tendsto_exp_neg_atTop_nhds_zero.comp
+      (tendsto_id.const_mul_atTop hγ)).const_mul B
+    rw [mul_zero] at h1
+    exact h1
+  refine Asymptotics.IsBigO.of_bound ((A * σ + |α| * B) * (2 / σ / σ)) ?_
+  filter_upwards [eventually_ge_atTop (0 : ℝ), hlim.eventually_lt_const (half_pos hσ)] with t ht h0
+  obtain ⟨e, he⟩ : ∃ e : ℝ, e = Real.exp (-γ * t) := ⟨_, rfl⟩
+  obtain ⟨X, hX⟩ : ∃ X : ℝ, X = E t * x t := ⟨_, rfl⟩
+  obtain ⟨Y, hY⟩ : ∃ Y : ℝ, Y = E t * s t := ⟨_, rfl⟩
+  have he0 : 0 < e := by
+    rw [he]
+    exact Real.exp_pos _
+  have h1 := abs_le.1 (hx t ht)
+  have h2 := abs_le.1 (hs t ht)
+  rw [← he, ← hX] at h1
+  rw [← he, ← hY] at h2
+  rw [← neg_mul, ← he] at h0
+  have hY0 : σ / 2 < Y := by linarith [h2.1]
+  have hY1 : 0 < Y := by linarith
+  -- the numerator of the difference
+  have h3 : |X * σ - Y * α| ≤ (A * σ + |α| * B) * e := by
+    have h4 : |(X - α) * σ| ≤ A * e * σ := by
+      rw [abs_mul, abs_of_pos hσ]
+      exact mul_le_mul_of_nonneg_right (abs_le.2 h1) hσ.le
+    have h5 : |(Y - σ) * α| ≤ B * e * |α| := by
+      rw [abs_mul]
+      exact mul_le_mul_of_nonneg_right (abs_le.2 h2) (abs_nonneg α)
+    have h6 := abs_le.1 h4
+    have h7 := abs_le.1 h5
+    exact abs_le.2 ⟨by linarith [h6.1, h7.2], by linarith [h6.2, h7.1]⟩
+  have h4 : x t / s t - α / σ = (X * σ - Y * α) / (Y * σ) := by
+    rw [← div_sub_div _ _ hY1.ne' hσ.ne', hX, hY, mul_div_mul_left _ _ (hE t).ne']
+  have h5 : 1 ≤ 2 / σ / σ * (Y * σ) := by
+    rw [mul_comm Y σ, ← mul_assoc, div_mul_cancel₀ _ hσ.ne', div_mul_eq_mul_div, le_div_iff₀ hσ]
+    linarith
+  show ‖x t / s t - α / σ‖ ≤ (A * σ + |α| * B) * (2 / σ / σ) * ‖Real.exp (-γ * t)‖
+  rw [Real.norm_eq_abs, Real.norm_eq_abs, ← he, abs_of_pos he0, h4, abs_div,
+    abs_of_pos (mul_pos hY1 hσ), div_le_iff₀ (mul_pos hY1 hσ)]
+  calc |X * σ - Y * α| ≤ (A * σ + |α| * B) * e * 1 := by
+        rw [mul_one]
+        exact h3
+    _ ≤ (A * σ + |α| * B) * e * (2 / σ / σ * (Y * σ)) :=
+        mul_le_mul_of_nonneg_left h5 ((abs_nonneg _).trans h3)
+    _ = (A * σ + |α| * B) * (2 / σ / σ) * e * (Y * σ) := by ring
+
+/-- **Theorem 7.12 (b)** (Corollary E (d)) for the normalized lengths. -/
+theorem triangle_leaf_normalized (hG : G.Connected)
+    (ha : ∀ v, G.Adj a v ↔ v = b ∨ v = c ∨ v = l) (hb : ∀ v, G.Adj b v ↔ v = a ∨ v = c)
+    (hc : ∀ v, G.Adj c v ↔ v = a ∨ v = b) (hl : ∀ v, G.Adj l v ↔ v = a) (hbl : b ≠ l)
+    (hcl : c ≠ l) {w : ℝ → V → V → ℝ} (hw : IsSolution G (simpleWalk G) w)
+    (h0 : IsGeodesic G (w 0)) {ρ γ : ℝ} (hρ : ρ = (Real.sqrt 33 - 1) / 4)
+    (hγ : γ = (3 + Real.sqrt 33) / 12) :
+    ((fun t => w t b c / edgeSum G (w t)) =O[atTop] fun t => Real.exp (-γ * t)) ∧
+      ((fun t => w t a b / edgeSum G (w t) - 1 / (2 + ρ)) =O[atTop] fun t => Real.exp (-γ * t)) ∧
+      ((fun t => w t a c / edgeSum G (w t) - 1 / (2 + ρ)) =O[atTop] fun t => Real.exp (-γ * t)) ∧
+      (fun t => w t a l / edgeSum G (w t) - ρ / (2 + ρ)) =O[atTop] fun t => Real.exp (-γ * t) := by
+  obtain ⟨m, C, hm, hrate⟩ := triangle_leaf_rate_paper hG ha hb hc hl hbl hcl hw h0
+  rw [← hρ, ← hγ] at hrate
+  have hs : 1 ≤ Real.sqrt 33 := Real.one_le_sqrt.2 (by norm_num)
+  have hγ0 : 0 < γ := by
+    rw [hγ]
+    linarith
+  have hρ0 : 0 < 2 + ρ := by
+    rw [hρ]
+    linarith
+  have hσ := mul_pos hρ0 hm
+  have hE : ∀ t : ℝ, 0 < Real.exp ((15 - Real.sqrt 33) / 12 * t) := fun t => Real.exp_pos _
+  -- the total length
+  have hsum : ∀ t : ℝ, 0 ≤ t → |Real.exp ((15 - Real.sqrt 33) / 12 * t) * edgeSum G (w t) -
+      (2 + ρ) * m| ≤ 4 * C * Real.exp (-γ * t) := fun t ht => by
+    obtain ⟨h1, h2, h3, h4⟩ := hrate t ht
+    have k1 := abs_le.1 h1
+    have k2 := abs_le.1 h2
+    have k3 := abs_le.1 h3
+    have k4 := abs_le.1 h4
+    rw [edgeSum_leaf hG ha hb hc hl hbl hcl (hw.symm t (Set.mem_Ici.2 ht))]
+    exact abs_le.2 ⟨by linarith [k1.1, k2.1, k3.1, k4.1], by linarith [k1.2, k2.2, k3.2, k4.2]⟩
+  have e1 : m / ((2 + ρ) * m) = 1 / (2 + ρ) := by
+    rw [← mul_div_mul_right 1 (2 + ρ) hm.ne', one_mul]
+  have e2 : ρ * m / ((2 + ρ) * m) = ρ / (2 + ρ) := mul_div_mul_right _ _ hm.ne'
+  have h1 := div_isBigO hγ0 hσ hE (fun t ht => (hrate t ht).1) hsum
+  have h2 := div_isBigO hγ0 hσ hE (fun t ht => (hrate t ht).2.1) hsum
+  have h3 := div_isBigO hγ0 hσ hE (fun t ht => (hrate t ht).2.2.1) hsum
+  have h4 := div_isBigO (α := 0) (x := fun t => w t b c) hγ0 hσ hE
+    (fun t ht => by
+      rw [sub_zero]
+      exact (hrate t ht).2.2.2) hsum
+  rw [e1] at h1 h2
+  rw [e2] at h3
+  simp only [zero_div, sub_zero] at h4
+  exact ⟨h4, h1, h2, h3⟩
+
+end normalized
 
 end LLYFlow
