@@ -182,4 +182,126 @@ theorem ollivier_rate_paper (hG : G.Connected) (hp : IsKernel p) (hE : ∃ x y, 
   rw [time_change h0 w, h4, h5] at h3
   exact h3
 
+/-- **Theorem B** for Ollivier's curvature: the flow is positively homogeneous. -/
+theorem ollivier_homogeneous_paper (hG : G.Connected) (hp : IsKernel p) (h0 : 0 < h)
+    (h1 : 2 * h ≤ 1) (hw : IsOllivierSolution G p h w) {c : ℝ} (hc : 0 < c) :
+    IsOllivierSolution G p h fun t a b => c * w t a b := by
+  have h2 := ollivier_of_solution_paper hG hp h0 h1
+    (flow_homogeneous_paper hG hp (solution_of_ollivier_paper hG hp h0 h1 hw) hc)
+  have h3 : (fun t a b => c * w (h⁻¹ * (h * t)) a b) = fun t a b => c * w t a b :=
+    funext fun t => by rw [time_change h0 w t]
+  have h4 : IsOllivierSolution G p h fun t a b => c * w (h⁻¹ * (h * t)) a b := h2
+  rw [h3] at h4
+  exact h4
+
+/-- **Theorem B** for Ollivier's curvature: strict inequalities are preserved, with a rate. -/
+theorem ollivier_strict_paper (hG : G.Connected) (hp : IsKernel p) (h0 : 0 < h)
+    (h1 : 2 * h ≤ 1) (hu : IsOllivierSolution G p h u) (hv : IsOllivierSolution G p h v)
+    (hu0 : IsGeodesic G (u 0)) (hv0 : IsGeodesic G (v 0)) {s t : ℝ} (hs : 0 ≤ s) (hst : s ≤ t)
+    (hb : ∀ x y, G.Adj x y → u s x y ≤ v s x y) {x y : V} (e : G.Adj x y) :
+    Real.exp (-2 * h * (t - s)) * (v s x y - u s x y) ≤ v t x y - u t x y := by
+  have h2 := flow_strict_paper hG hp (solution_of_ollivier_paper hG hp h0 h1 hu)
+    (solution_of_ollivier_paper hG hp h0 h1 hv) (geodesic_zero h hu0) (geodesic_zero h hv0)
+    (mul_nonneg h0.le hs) (mul_le_mul_of_nonneg_left hst h0.le) (fun x y e => by
+      show u (h⁻¹ * (h * s)) x y ≤ v (h⁻¹ * (h * s)) x y
+      rw [time_change h0 u, time_change h0 v]
+      exact hb x y e) e
+  have h3 : Real.exp (-2 * (h * t - h * s)) *
+      (v (h⁻¹ * (h * s)) x y - u (h⁻¹ * (h * s)) x y) ≤
+      v (h⁻¹ * (h * t)) x y - u (h⁻¹ * (h * t)) x y := h2
+  have h4 : -2 * (h * t - h * s) = -2 * h * (t - s) := by ring
+  rw [h4, time_change h0 v s, time_change h0 u s, time_change h0 v t, time_change h0 u t] at h3
+  exact h3
+
+/-- **Theorem B** for Ollivier's curvature: Thompson's metric does not increase. -/
+theorem ollivier_thompson_paper (hG : G.Connected) (hp : IsKernel p) (hE : ∃ x y, G.Adj x y)
+    (h0 : 0 < h) (h1 : 2 * h ≤ 1) (hu : IsOllivierSolution G p h u)
+    (hv : IsOllivierSolution G p h v) (hu0 : IsGeodesic G (u 0)) (hv0 : IsGeodesic G (v 0)) :
+    AntitoneOn (fun t => thompsonDist G (u t) (v t)) (Set.Ici 0) := fun s hs t ht hst => by
+  have h2 := thompson_antitone_paper hG hp hE (solution_of_ollivier_paper hG hp h0 h1 hu)
+    (solution_of_ollivier_paper hG hp h0 h1 hv) (geodesic_zero h hu0) (geodesic_zero h hv0)
+    (Set.mem_Ici.2 (mul_nonneg h0.le (Set.mem_Ici.1 hs)))
+    (Set.mem_Ici.2 (mul_nonneg h0.le (Set.mem_Ici.1 ht))) (mul_le_mul_of_nonneg_left hst h0.le)
+  have h3 : thompsonDist G (u (h⁻¹ * (h * t))) (v (h⁻¹ * (h * t))) ≤
+      thompsonDist G (u (h⁻¹ * (h * s))) (v (h⁻¹ * (h * s))) := h2
+  rw [time_change h0 u t, time_change h0 v t, time_change h0 u s, time_change h0 v s] at h3
+  exact h3
+
+/-- **Theorem B** for Ollivier's curvature: the distance to an Einstein metric in Hilbert's metric
+does not increase. -/
+theorem ollivier_hilbert_einstein_paper (hG : G.Connected) (hp : IsKernel p)
+    (hE : ∃ x y, G.Adj x y) (h0 : 0 < h) (h1 : 2 * h ≤ 1) (hu : IsOllivierSolution G p h u)
+    (hu0 : IsGeodesic G (u 0)) {v : V → V → ℝ} {κ : ℝ} (hv : IsEinstein G p v κ) :
+    AntitoneOn (fun t => hilbertDist G (u t) v) (Set.Ici 0) := fun s hs t ht hst => by
+  have h2 := hilbert_einstein_paper hG hp hE (solution_of_ollivier_paper hG hp h0 h1 hu)
+    (geodesic_zero h hu0) hv (Set.mem_Ici.2 (mul_nonneg h0.le (Set.mem_Ici.1 hs)))
+    (Set.mem_Ici.2 (mul_nonneg h0.le (Set.mem_Ici.1 ht))) (mul_le_mul_of_nonneg_left hst h0.le)
+  have h3 : hilbertDist G (u (h⁻¹ * (h * t))) v ≤ hilbertDist G (u (h⁻¹ * (h * s))) v := h2
+  rw [time_change h0 u t, time_change h0 u s] at h3
+  exact h3
+
+/-- **Theorem C (i)** for Ollivier's curvature: for geodesic initial lengths the limit is geodesic.
+-/
+theorem ollivier_geodesic_converges_paper (hG : G.Connected) (hp : IsKernel p)
+    (hE : ∃ x y, G.Adj x y) (h0 : 0 < h) (h1 : 2 * h ≤ 1) (hw : IsOllivierSolution G p h w)
+    (hw0 : IsGeodesic G (w 0)) {v : V → V → ℝ} {κ : ℝ} (hv : IsEinstein G p v κ) :
+    ∃ q : V → V → ℝ, IsEinstein G p q κ ∧ ∀ x y, G.Adj x y →
+      Tendsto (fun t => Real.exp (h * κ * t) * w t x y) atTop (𝓝 (q x y)) := by
+  obtain ⟨q, hq, hlim⟩ := geodesic_converges hG hp hE
+    (solution_of_ollivier_paper hG hp h0 h1 hw) (geodesic_zero h hw0) hv
+  refine ⟨q, hq, fun x y e => ?_⟩
+  have h2 := (hlim x y e).comp (tendsto_id.const_mul_atTop h0)
+  refine h2.congr fun t => ?_
+  show Real.exp (κ * (h * t)) * w (h⁻¹ * (h * t)) x y = Real.exp (h * κ * t) * w t x y
+  have h3 : κ * (h * t) = h * κ * t := by ring
+  rw [time_change h0 w, h3]
+
+/-- **Theorem C (i)** for Ollivier's curvature: the curvature of every edge converges to the
+constant. -/
+theorem ollivier_curvature_converges_paper (hG : G.Connected) (hp : IsKernel p)
+    (hE : ∃ x y, G.Adj x y) (h0 : 0 < h) (h1 : 2 * h ≤ 1) (hw : IsOllivierSolution G p h w)
+    {v : V → V → ℝ} {κ : ℝ} (hv : IsEinsteinMetric G p v κ) {x y : V} (e : G.Adj x y) :
+    Tendsto (fun t => ollivier G p h (w t) x y) atTop (𝓝 (h * κ)) := by
+  obtain ⟨_, _, _, hlim⟩ :=
+    flow_converges_paper hG hp hE (solution_of_ollivier_paper hG hp h0 h1 hw) hv
+  have h2 := ((hlim x y e).comp (tendsto_id.const_mul_atTop h0)).const_mul h
+  refine h2.congr' ?_
+  filter_upwards [eventually_ge_atTop (0 : ℝ)] with t ht
+  have hm : t ∈ Set.Ici (0 : ℝ) := Set.mem_Ici.2 ht
+  show h * lly G p (w (h⁻¹ * (h * t))) x y = ollivier G p h (w t) x y
+  rw [time_change h0 w t, ollivier_eq_paper hG hp h0 h1 ⟨hw.symm t hm, hw.pos t hm⟩ e.ne]
+
+/-- **Theorem D (i)** for Ollivier's curvature: without an Einstein metric, the edges within the
+classes of a nontrivial connected lumpable partition collapse along a sequence of times. -/
+theorem ollivier_collapse_paper (hG : G.Connected) (hp : IsKernel p) (hE : ∃ x y, G.Adj x y)
+    (h0 : 0 < h) (h1 : 2 * h ≤ 1) (hw : IsOllivierSolution G p h w)
+    (hno : ¬∃ (v : V → V → ℝ) (κ : ℝ), IsEinsteinMetric G p v κ) :
+    ∃ s : Setoid V, IsNontrivialLumpable G p s ∧ ∃ t : ℕ → ℝ, (∀ k, 0 ≤ t k) ∧
+      Tendsto t atTop atTop ∧ ∀ x y, G.Adj x y →
+        (Tendsto (fun k => w (t k) x y / edgeSum G (w (t k))) atTop (𝓝 0) ↔ s x y) := by
+  obtain ⟨s, hs, t, ht0, ht, hcol⟩ :=
+    collapse_paper hG hp hE (solution_of_ollivier_paper hG hp h0 h1 hw) hno
+  exact ⟨s, hs, fun k => h⁻¹ * t k, fun k => mul_nonneg (inv_pos.2 h0).le (ht0 k),
+    ht.const_mul_atTop (inv_pos.2 h0), hcol⟩
+
+/-- **Theorem D (iii)** for Ollivier's curvature: if the Einstein metric is unique up to scaling and
+lies in the interior of the geodesic cone, all solutions are geodesic from some time on. -/
+theorem ollivier_attraction_paper (hG : G.Connected) (hp : IsKernel p) (hE : ∃ x y, G.Adj x y)
+    (h0 : 0 < h) (h1 : 2 * h ≤ 1) {v : V → V → ℝ} {κ : ℝ} (hv : IsEinstein G p v κ)
+    (huniq : ∀ (v' : V → V → ℝ) (κ' : ℝ), IsEinstein G p v' κ' →
+      ∃ c : ℝ, 0 < c ∧ ∀ x y, G.Adj x y → v' x y = c * v x y)
+    (hint : ∀ x y, G.Adj x y → ∀ q : G.Walk x y, q.IsPath → q.length ≠ 1 → v x y < len v q)
+    (hw : IsOllivierSolution G p h w) :
+    ∃ T : ℝ, 0 ≤ T ∧ ∀ t : ℝ, T ≤ t → IsGeodesic G (w t) := by
+  obtain ⟨⟨T, hT, hgeo⟩, -⟩ :=
+    attraction_paper hG hp hE hv huniq hint (solution_of_ollivier_paper hG hp h0 h1 hw)
+  refine ⟨h⁻¹ * T, mul_nonneg (inv_pos.2 h0).le hT, fun t ht => ?_⟩
+  have h2 : T ≤ h * t := by
+    have h3 := mul_le_mul_of_nonneg_left ht h0.le
+    rw [← mul_assoc, mul_inv_cancel₀ h0.ne', one_mul] at h3
+    exact h3
+  have h3 : IsGeodesic G (w (h⁻¹ * (h * t))) := hgeo (h * t) h2
+  rw [time_change h0 w] at h3
+  exact h3
+
 end LLYFlow

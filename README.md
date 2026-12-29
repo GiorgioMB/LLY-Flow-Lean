@@ -18,13 +18,15 @@ lake build
 |---|---|---|
 | Lemma 2.1: `W₁ = d - h 𝒦` for idleness `1 - h ≥ 1/2` | `idleness_W1_paper`; for the dual problem `idleness_paper`, the lower bound `idleness_le_W1_paper` | `Duality.lean`, `LimitFree.lean` |
 | The curvature `lly` is the limit that defines the Lin–Lu–Yau curvature | `lly_tendsto_paper`, `lly_eq_ollivier_paper` | `Duality.lean` |
-| Lemma 2.3 (i): the transport map is a minimum of finitely many linear functions | `transMap_linear_paper`; monotonicity `transport_mono_paper` | `FinitePlans.lean`, `LimitFree.lean` |
+| Section 2.2: the transport map is the transport distance, `T_w(x, y) = W₁(μ_x, μ_y)` for idleness `1/2`, also for lengths that may be zero | `transMap_eq_W1_paper` | `Duality.lean` |
+| Lemma 2.3 (i): for positive lengths the transport map is a minimum of finitely many linear functions | `transMap_linear_paper` | `FinitePlans.lean` |
+| Lemma 2.3 (i): the transport map is monotone, superadditive and positively homogeneous, also for lengths that may be zero | `isSuperlinear_transMap`; monotonicity `transport_mono_paper` | `Existence.lean`, `LimitFree.lean` |
 | Lemma 2.3 (ii) | `transport_cone_paper` | `LimitFree.lean` |
 | Lemma 2.6 (superadditivity) | `superadditive_paper` | `LimitFree.lean` |
 | Lemma 2.7 (cooperativity) | `cooperativity_paper` | `LimitFree.lean` |
-| Lemma 2.8 (metric closure) | `closure_paper` | `Distance.lean` |
+| Lemma 2.8 (metric closure) | `closure_paper`, `isGeodesic_closure`; for Einstein metrics `IsEinsteinMetric.closure`, `IsEinstein.isEinsteinMetric` | `Distance.lean`, `Shadow.lean`, `UnicyclicExistence.lean` |
 | Inequality (3.1), behind Theorem 3.1 | `path_rate_paper` | `LimitFree.lean` |
-| Theorem A, existence and uniqueness of the flow on `[0, ∞)` | `flow_exists_unique_simple_paper`; for length-dependent walks `flow_exists_unique_paper` | `FlowExistence.lean` |
+| Theorem A, existence and uniqueness of the flow on `[0, ∞)` | for the simple random walk `flow_exists_unique_simple_paper`; for every random walk, fixed (`IsKernel.isLipWalk`) or length-dependent, `flow_exists_unique_paper` | `FlowExistence.lean` |
 | Theorem A: the ratios `w_e / d_w(x, y)` do not increase | `no_surgery_paper` | `Flow.lean` |
 | Theorem A: a shortest path remains one | `no_surgery_geodesic_paper` | `Flow.lean` |
 | Theorem A: `κ ≤ 2` and `w_e(t) ≥ e^{-2t} w_e(0)` | `lly_le_two_paper`, `no_surgery_lower_paper` | `Flow.lean` |
@@ -33,9 +35,12 @@ lake build
 | Theorem 3.4, the ratios for the normalized flow and for Ollivier's curvature | `no_surgery_normalized_paper`, `no_surgery_ollivier_paper` | `Flow.lean` |
 | Proposition 3.3 (discrete time) | `discrete_time_paper`, `discrete_geodesic_paper` | `Discrete.lean` |
 | Theorem B (Theorem 4.2), for every fixed random walk | `flow_homogeneous_paper`, `flow_order_paper`, `flow_strict_paper`, `hilbert_antitone_paper`, `thompson_antitone_paper`, `einstein_constant_paper` | `Order.lean` |
-| Corollary 4.3 | `hilbert_einstein_paper` | `Order.lean` |
-| Remark 4.6: Theorems B, C and D for Ollivier's curvature with idleness at least `1/2` | `ollivier_eq_paper`, `ollivier_of_solution_paper`, `solution_of_ollivier_paper`, `ollivier_einstein_paper`, `ollivier_order_paper`, `ollivier_hilbert_paper`, `ollivier_converges_paper`, `ollivier_degenerates_paper`, `ollivier_rate_paper` | `Ollivier.lean` |
-| Theorem C (Theorem 5.4), for every fixed random walk | `flow_converges_paper`, `flow_degenerates_paper` | `Convergence.lean` |
+| Corollary 4.3 | `hilbert_einstein_paper`; for the largest and the smallest ratio `maxRatio_flow_le` with the solution `IsEinstein.isSolution` | `Order.lean` |
+| Remark 4.6: Theorems B, C and D for Ollivier's curvature with idleness at least `1/2` | `ollivier_eq_paper`, `ollivier_of_solution_paper`, `solution_of_ollivier_paper`, `ollivier_einstein_paper`, `ollivier_homogeneous_paper`, `ollivier_order_paper`, `ollivier_strict_paper`, `ollivier_hilbert_paper`, `ollivier_thompson_paper`, `ollivier_hilbert_einstein_paper`, `ollivier_converges_paper`, `ollivier_geodesic_converges_paper`, `ollivier_curvature_converges_paper`, `ollivier_degenerates_paper`, `ollivier_collapse_paper`, `ollivier_attraction_paper`, `ollivier_rate_paper` | `Ollivier.lean` |
+| Lemma 5.1 (recurrent trajectories), for an abstract map | `IsTraj.proportional` | `ConeFlow.lean` |
+| Lemma 5.2 (accumulation points), for an abstract map | `Returns.self`, `IsTraj.eigen` | `ConeFlow.lean` |
+| Lemma 5.3 (shadowing), with a different factor | `exists_shadow`, `exists_excess_le` | `Convergence.lean` |
+| Theorem C (Theorem 5.4), for every fixed random walk | `flow_converges_paper`, `flow_degenerates_paper`; for geodesic initial lengths `geodesic_converges` | `Convergence.lean`, `Dichotomy.lean` |
 | Lemma 6.1 (zeros of the transport map) | `isNontrivialLumpable_zeroGraph` | `Lumpable.lean` |
 | Theorem D(i), existence of an Einstein metric | `einstein_exists_paper`; for every fixed random walk `exists_isEinstein` | `Existence.lean` |
 | Theorem D(i), the collapse of the edges within the classes | `collapse_paper` | `Convergence.lean` |
@@ -44,9 +49,10 @@ lake build
 | Lemma 6.4 (uniqueness from one irreducible linear piece) | `one_sided_paper` | `Comparison.lean` |
 | Lemma 7.2 (lumpable partitions of trees and unicyclic graphs) | `lumpable_unicyclic_paper` | `UnicyclicExistence.lean` |
 | Corollary E (a) (Corollary 7.1): trees, the rate `λ₁ - λ₂` | `tree_rate_eigenvalue_paper`; `tree_rate_paper`, `tree_flow_paper` | `Spectrum.lean`, `Rates.lean`, `FlowExamples.lean` |
+| Corollary 7.1, uniqueness of the Einstein metric on trees | `tree_unique_paper` | `FlowExamples.lean` |
 | Corollary E (b) (Theorem 7.6): strictly balanced unicyclic graphs, the rate `λ₁ - λ₂`, girth at least 7 | `balanced_rate_eigenvalue_paper`; `balanced_rate_paper` | `Spectrum.lean`, `Rates.lean` |
-| Corollary E (c) (Theorem 7.11): the cycles `C₃`, `C₄`, and `C_g` with `g ≥ 5` without the explicit rates | `triangle_flow_paper`, `square_flow_paper`, `cycle_flow_paper` | `Complete.lean`, `SmallGraphs.lean`, `Cycles.lean` |
-| Corollary E (d) (Theorem 7.12): the triangle with a pendant leaf | `triangle_leaf_solution_paper`, `triangle_leaf_rate_paper` | `SmallGraphs.lean` |
+| Corollary E (c) (Theorem 7.11): the cycles `C₃`, `C₄`, and `C_g` with `g ≥ 5` without the explicit rates | `triangle_flow_paper`, `square_flow_paper` (the curvature is `square_curvature`), `cycle_flow_paper` | `Complete.lean`, `SmallGraphs.lean`, `Cycles.lean` |
+| Corollary E (d) (Theorem 7.12): the triangle with a pendant leaf | `triangle_leaf_solution_paper`, `triangle_leaf_rate_paper`; the curvature is `leaf_triangle_side`, `leaf_triangle_leaf`, `leaf_triangle_base` | `SmallGraphs.lean` |
 | Theorem F (i): a unicyclic graph carries an Einstein metric if and only if `(g, k) ≠ (3, 1)` | `unicyclic_exists_iff_paper` | `UnicyclicExistence.lean` |
 | Theorem F (ii), uniqueness | `unicyclic_unique_paper` | `UnicyclicExistence.lean` |
 | Theorem F (iii), the position of the metric in the geodesic cone | `unicyclic_interior_paper`, `unicyclic_tie_paper` | `UnicyclicPosition.lean` |
@@ -63,15 +69,24 @@ lake build
 ## How the statements relate to the paper
 
 **Lengths and distance.** Edge lengths are functions `w : V → V → ℝ`, of which only the values on edges
-matter. `IsDist G w d` says that `d x y` is the least length of a walk from `x` to `y`; it is a
-hypothesis wherever a distance is used. `isDist_pathDist` proves it for `pathDist G w`, the infimum of
-the lengths of the walks, if the graph is connected and the edges have positive lengths.
+matter. `pathDist G w` is the infimum of the lengths of the walks. `IsDist G w d` says that `d x y` is the
+least length of a walk from `x` to `y`; `isDist_pathDist` proves it for `pathDist G w`, if the graph is
+connected and the edges have positive lengths. It is a hypothesis in nine of the statements above: in
+`transport_mono_paper`, `transport_cone_paper`, `cooperativity_paper`, `closure_paper`, `path_rate_paper`,
+`discrete_time_paper`, `discrete_geodesic_paper`, `certificate_lower_paper` and `certificate_paper`. In
+Lemma 2.1, `d` is any symmetric function with `d x x = 0` that satisfies the triangle inequality, and in
+Lemma 2.6 it is any function. All other statements that need a distance use `pathDist`.
 
 **`W₁`.** The infimum of the cost over couplings, as in
 [BF-OR-Lean](https://github.com/GiorgioMB/BF-OR-Lean). The triangle inequality is proved by gluing
 couplings (`W1_triangle`). Kantorovich duality (`exists_coupling_le`) is proved by separating convex sets.
-It is used for Lemma 2.1, for Ollivier's curvature in Remark 4.6, and for the exponential rate in
-Theorem D(iii). All other results do without it.
+It is used for Lemma 2.1, for the finite minimum in Lemma 2.3 (i), for `transMap_eq_W1_paper`, for
+Ollivier's curvature in Remark 4.6, and for the exponential rate in Theorem D(iii). All other results do
+without it.
+
+**The transport map.** `transMap G p w x y` is defined by the dual problem: it is the supremum of the
+differences of the integrals of `f` against `μ_y` and `μ_x`, for the measures of idleness `1/2`, over all `f`
+that change by at most `w e` along every edge `e`. By `transMap_eq_W1_paper` this is the transport distance.
 
 **Curvature.** `IsCurv d p x y k` says that `k` is the least value in the limit-free formula (2.4) for the
 walk with transition probabilities `p`, and `lly G p w` is this value divided by the distance. By
@@ -172,14 +187,22 @@ explicit potential on each type of edge gives its curvature (`BroomCurvature.lea
 
 ## Not formalized
 
-- The explicit rates on the cycles `C_g`, `g ≥ 5` (Corollary E (c), Theorem 7.11 (c)). The convergence to the
-  uniform metric is formalized, and it is exponential by Theorem D(iii).
-- Theorem 7.3 for `(g, k) = (3, 1)`: that the remaining normalized lengths converge to positive limits.
-- Proposition 6.5 (iii), the rate for a general linear piece, and Lemma 2.4 (iii) beyond short segments.
-- Remark 4.6 for idleness below `1/2`, and the counterexamples in Remark 4.5.
-- The example of a length-dependent random walk in Theorem 3.4, Corollary 3.5, Proposition 4.1 for comparison
-  functions that are not solutions, and Corollary 7.8.
+- The explicit rates in Theorem 7.11 (c), i.e. on the cycles `C_g`, `g ≥ 5`. The convergence to the uniform
+  metric is formalized, and it is exponential by Theorem D(iii).
+- The list of the Einstein metrics on `C₄` in Theorem 7.11 (b), and the limits of the curvature in
+  Theorem 7.12 (b).
+- The limits of the other normalized lengths for `(g, k) = (3, 1)` in Theorem 7.3 (i).
+- The finite minimum in Lemma 2.3 (i) for lengths that may be zero, and the rationality of its coefficients.
+- Lemma 2.4 (iii) beyond short segments, and the explicit constants in Lemmas 2.3 (i), 2.4 (i), 2.4 (ii)
+  and 5.3.
+- The example of a length-dependent walk in Theorem 3.4, Corollary 3.5, and Proposition 4.1 for comparison
+  functions that are not solutions.
+- The lower bound for the normalized lengths in Corollary 4.3, the bound for the distance of the limit to
+  `w*` in Theorem 5.4 (i), and Corollary 5.5.
+- The statement on almost all random walks in Section 6, Proposition 6.5 (iii), and Corollary 7.8.
 - Proposition 7.14 beyond the family above, including the uniqueness of the metric.
+- Lemma 2 of the supplement.
+- Of the remarks, only Remark 4.6 for idleness at least `1/2` and Remark 5.6 (b) are formalized.
 
 ## Layout
 

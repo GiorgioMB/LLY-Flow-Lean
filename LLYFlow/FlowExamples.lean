@@ -70,4 +70,25 @@ theorem tree_flow_paper (hG : G.IsTree) (hE : ∃ x y, G.Adj x y) :
     have h3 : q = SimpleGraph.Walk.cons e SimpleGraph.Walk.nil := congrArg Subtype.val h1
     exact absurd (show q.length = 1 by simp [h3]) hq1
 
+/-- **Corollary 7.1**, uniqueness: on a tree with an edge, all geodesic Einstein metrics for the
+simple random walk have the same constant, and they are proportional. -/
+theorem tree_unique_paper (hG : G.IsTree) (hE : ∃ x y, G.Adj x y) {v w : V → V → ℝ} {κ₁ κ₂ : ℝ}
+    (hv : IsEinstein G (simpleWalk G) v κ₁) (hw : IsEinstein G (simpleWalk G) w κ₂) :
+    κ₁ = κ₂ ∧ ∃ c : ℝ, 0 < c ∧ ∀ x y, G.Adj x y → v x y = c * w x y := by
+  classical
+  have hconn := hG.connected
+  have hg : G.girth = 0 := SimpleGraph.girth_eq_zero.2 hG.isAcyclic
+  have hc : G.edgeFinset.card + 1 = Fintype.card V := hG.card_edgeFinset
+  have h2 : 1 < Fintype.card V := by
+    obtain ⟨x, y, e⟩ := hE
+    exact Fintype.one_lt_card_iff.2 ⟨x, y, e.ne⟩
+  have hcard : Nat.card G.edgeSet ≤ Nat.card V := by
+    rw [Nat.card_eq_fintype_card, Nat.card_eq_fintype_card, ← SimpleGraph.edgeFinset_card]
+    omega
+  have hno : ¬∃ s : Setoid V, IsNontrivialLumpable G (simpleWalk G) s := fun hl => by
+    rcases lumpable_unicyclic_paper hconn hcard hl with h | h
+    · exact absurd (hg.symm.trans h.1) (by decide)
+    · exact absurd (hg.symm.trans h.1) (by decide)
+  exact einstein_unique_sparse_paper hconn hE hno (by omega) hv hw
+
 end LLYFlow

@@ -345,6 +345,89 @@ theorem idleness_W1_paper (hp : IsKernel p) (hself : ∀ a, d a a = 0)
 
 variable {G : SimpleGraph V} {w : V → V → ℝ}
 
+/-! The distance for lengths that may be zero. The proofs are those of the lemmas with the same
+names without `_of_nonneg`, which assume positive lengths. -/
+
+theorem len_nonneg_of_nonneg (hw : ∀ a b, G.Adj a b → 0 ≤ w a b) {x y : V} (q : G.Walk x y) :
+    0 ≤ len w q := by
+  induction q with
+  | nil => rw [len_nil]
+  | cons e q ih =>
+    rw [len_cons]
+    exact add_nonneg (hw _ _ e) ih
+
+theorem pathDist_le_of_nonneg (hw : ∀ a b, G.Adj a b → 0 ≤ w a b) {x y : V} (q : G.Walk x y) :
+    pathDist G w x y ≤ len w q := by
+  unfold pathDist
+  exact ciInf_le ⟨0, by rintro _ ⟨r, rfl⟩; exact len_nonneg_of_nonneg hw r⟩ q
+
+theorem pathDist_le_edge_of_nonneg (hw : ∀ a b, G.Adj a b → 0 ≤ w a b) {x y : V}
+    (e : G.Adj x y) : pathDist G w x y ≤ w x y := by
+  have h := pathDist_le_of_nonneg hw
+    (SimpleGraph.Walk.cons e (SimpleGraph.Walk.nil : G.Walk y y))
+  rwa [len_cons, len_nil, add_zero] at h
+
+theorem pathDist_self_of_nonneg (hw : ∀ a b, G.Adj a b → 0 ≤ w a b) (x : V) :
+    pathDist G w x x = 0 := by
+  have : Nonempty (G.Walk x x) := ⟨SimpleGraph.Walk.nil⟩
+  refine le_antisymm ?_ ?_
+  · have h := pathDist_le_of_nonneg hw (SimpleGraph.Walk.nil : G.Walk x x)
+    rwa [len_nil] at h
+  · show 0 ≤ ⨅ q : G.Walk x x, len w q
+    exact le_ciInf fun q => len_nonneg_of_nonneg hw q
+
+theorem pathDist_comm_of_nonneg (hconn : G.Preconnected) (hs : ∀ a b, w a b = w b a)
+    (hw : ∀ a b, G.Adj a b → 0 ≤ w a b) (x y : V) : pathDist G w x y = pathDist G w y x := by
+  have key : ∀ a b, pathDist G w a b ≤ pathDist G w b a := fun a b => by
+    have : Nonempty (G.Walk b a) := hconn b a
+    show pathDist G w a b ≤ ⨅ q : G.Walk b a, len w q
+    refine le_ciInf fun q => ?_
+    rw [← len_reverse hs q]
+    exact pathDist_le_of_nonneg hw q.reverse
+  exact le_antisymm (key x y) (key y x)
+
+theorem pathDist_triangle_of_nonneg (hconn : G.Preconnected)
+    (hw : ∀ a b, G.Adj a b → 0 ≤ w a b) (x y z : V) :
+    pathDist G w x z ≤ pathDist G w x y + pathDist G w y z := by
+  have h1 : ∀ q₁ : G.Walk x y, pathDist G w x z - len w q₁ ≤ pathDist G w y z := fun q₁ => by
+    have : Nonempty (G.Walk y z) := hconn y z
+    show pathDist G w x z - len w q₁ ≤ ⨅ q : G.Walk y z, len w q
+    refine le_ciInf fun q₂ => ?_
+    have h2 := pathDist_le_of_nonneg hw (q₁.append q₂)
+    rw [len_append] at h2
+    linarith
+  have h3 : pathDist G w x z - pathDist G w y z ≤ pathDist G w x y := by
+    have : Nonempty (G.Walk x y) := hconn x y
+    show pathDist G w x z - pathDist G w y z ≤ ⨅ q : G.Walk x y, len w q
+    refine le_ciInf fun q₁ => ?_
+    have h2 := h1 q₁
+    linarith
+  linarith
+
+theorem Lip.edge_of_nonneg (hw : ∀ a b, G.Adj a b → 0 ≤ w a b) {f : V → ℝ}
+    (hf : Lip (pathDist G w) f) {x y : V} (e : G.Adj x y) : |f x - f y| ≤ w x y :=
+  (hf x y).trans (pathDist_le_edge_of_nonneg hw e)
+
+/-- The transport map is the transport distance: `T_w(x, y) = W₁(μ_x, μ_y)` for the measures of
+idleness `1/2`. The lengths may be zero, as in Lemma 6.1. -/
+theorem transMap_eq_W1_paper (hp : IsKernel p) (hconn : G.Preconnected)
+    (hs : ∀ a b, w a b = w b a) (hw : ∀ a b, G.Adj a b → 0 ≤ w a b) (x y : V) :
+    transMap G p w x y =
+      W1 (pathDist G w) (lazyMeasure p (1 / 2) x) (lazyMeasure p (1 / 2) y) := by
+  have hself := pathDist_self_of_nonneg hw
+  have hcomm := pathDist_comm_of_nonneg hconn hs hw
+  have htri := pathDist_triangle_of_nonneg hconn hw
+  have h0 : (0 : ℝ) ≤ 1 / 2 := by norm_num
+  have h1 : 2 * (1 / 2 : ℝ) ≤ 1 := by norm_num
+  obtain ⟨k, hk⟩ := exists_isCurv hself hcomm htri p x y
+  have h2 := idleness_paper hp hself hcomm htri h0 h1 hk
+  have hset : {f | Lip (pathDist G w) f} = {f | EdgeLip G w f} := Set.ext fun f =>
+    ⟨fun hf a b e => Lip.edge_of_nonneg hw hf e, fun hf => EdgeLip.lip hconn hf⟩
+  rw [hset] at h2
+  rw [idleness_W1_paper hp hself hcomm htri h0 h1 hk]
+  show sSup ((fun f => mean p (1 / 2) f y - mean p (1 / 2) f x) '' {f | EdgeLip G w f}) = _
+  exact h2.csSup_eq
+
 /-- The curvature `lly` is the Lin–Lu–Yau curvature: for every idleness `1 - h` between `1/2` and
 `1`, Ollivier's curvature `1 - W₁ / d`, divided by `h`, is equal to it. -/
 theorem lly_eq_ollivier_paper (hG : G.Connected) (hp : IsKernel p) (hs : ∀ a b, w a b = w b a)
