@@ -38,6 +38,13 @@ import LLYFlow
 #print axioms LLYFlow.flow_exists_unique_ollivier_paper
 #print axioms LLYFlow.normalized_exists_unique_paper
 #print axioms LLYFlow.normalized_exists_unique_ollivier_paper
+#print axioms LLYFlow.isLipWalk_gammaWalk_paper
+#print axioms LLYFlow.isLipWalk_gammaWalk_id
+#print axioms LLYFlow.isLipWalk_gammaWalk_inv
+#print axioms LLYFlow.gammaWalk_flow_paper
+#print axioms LLYFlow.gammaWalk_normalized_paper
+#print axioms LLYFlow.modified_flow_paper
+#print axioms LLYFlow.IsFlow.modified
 #print axioms LLYFlow.lumpable_unicyclic_paper
 #print axioms LLYFlow.unicyclic_exists_iff_paper
 #print axioms LLYFlow.unicyclic_unique_paper

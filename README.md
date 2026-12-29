@@ -39,6 +39,9 @@ lake build
 | Theorem 3.4, existence and uniqueness for Ollivier's curvature | `flow_exists_unique_ollivier_paper` | `FlowOllivier.lean` |
 | Theorem 3.4, existence and uniqueness for the normalized flows | `normalized_exists_unique_paper`, `normalized_exists_unique_ollivier_paper` | `FlowNormalized.lean` |
 | Theorem 3.4, the ratios for the normalized flow and for Ollivier's curvature | `no_surgery_normalized_paper`, `no_surgery_ollivier_paper` | `Flow.lean` |
+| Theorem 3.4, the example: transition probabilities proportional to `γ(w_xy)` | `isLipWalk_gammaWalk_paper`; for `γ(r) = r` and `γ(r) = 1 / r` `isLipWalk_gammaWalk_id`, `isLipWalk_gammaWalk_inv` | `FlowWalks.lean` |
+| Corollary 3.5 (a), (b): with these random walks an edge meets the exit condition only if it does so from the beginning, and no ratio exceeds its initial value | for the flow (1.1) `gammaWalk_flow_paper`, for the normalized flow `gammaWalk_normalized_paper` | `FlowWalks.lean` |
+| Corollary 3.5 (c): in the geodesic cone the modified flow `w' = -κ d` coincides with (1.1) | `modified_flow_paper`, `IsFlow.modified` | `FlowWalks.lean` |
 | Proposition 3.3 (discrete time) | `discrete_time_paper`, `discrete_geodesic_paper` | `Discrete.lean` |
 | Theorem B (Theorem 4.2), for every fixed random walk | `flow_homogeneous_paper`, `flow_order_paper`, `flow_strict_paper`, `hilbert_antitone_paper`, `thompson_antitone_paper`, `einstein_constant_paper` | `Order.lean` |
 | Corollary 4.3 | `hilbert_einstein_paper`; for the largest and the smallest ratio `maxRatio_flow_le` with the solution `IsEinstein.isSolution` | `Order.lean` |
@@ -118,6 +121,13 @@ off outside a box, and the a priori bounds show that the solution stays inside t
 `p w`. A random walk `p w` at idleness `α` has the measures `lazyMeasure (p w) (1 - α)`, and
 `IsLipWalk.lazy` says that they satisfy it. `edgeSum G f` is the sum of `f` over the edges, so
 `edgeSum G w₀ = 1` says that the total length is one, and `normRate G κ` is `κ` minus the sum of `κ w`.
+`gammaWalk G γ` is the random walk with transition probabilities proportional to `γ(w_xy)`. It satisfies the
+condition if `γ` is positive and locally Lipschitz on `(0, ∞)`.
+
+**Corollary 3.5.** The statements on `gammaWalk` contain existence and uniqueness, and the exit condition and the
+threshold as separate assertions. The modified flow `w' = -κ d` is written as `w' = -ρ w` with `ρ = κ d / w`
+(`modifiedRate`), so that it is an `IsFlow`; `modifiedRate_mul` says that this is the same. Part (c) holds for every
+random walk that is locally Lipschitz in the lengths. The paper states it for `γ(r) = r`.
 
 **Theorems B and C.** `IsSolution G p w` says that `w` solves the flow (1.1) on `[0, ∞)`. The statements are
 about pairs of solutions instead of the time-`t` maps. The abstract part is about the equation
@@ -206,8 +216,7 @@ explicit potential on each type of edge gives its curvature (`BroomCurvature.lea
 - The finite minimum in Lemma 2.3 (i) for lengths that may be zero, and the rationality of its coefficients.
 - Lemma 2.4 (iii) beyond short segments, and the explicit constants in Lemmas 2.3 (i), 2.4 (i), 2.4 (ii)
   and 5.3.
-- The example of a length-dependent walk in Theorem 3.4, Corollary 3.5, and Proposition 4.1 for comparison
-  functions that are not solutions.
+- Proposition 4.1 for comparison functions that are not solutions.
 - The lower bound for the normalized lengths in Corollary 4.3, the bound for the distance of the limit to
   `w*` in Theorem 5.4 (i), and Corollary 5.5.
 - The statement on almost all random walks in Section 6, Proposition 6.5 (iii), and Corollary 7.8.
@@ -238,6 +247,7 @@ explicit potential on each type of edge gives its curvature (`BroomCurvature.lea
 | `LLYFlow/FlowCurvature.lean` | Lipschitz estimates and a priori bounds for a general curvature |
 | `LLYFlow/FlowExistence.lean` | Theorem A, existence and uniqueness |
 | `LLYFlow/FlowOllivier.lean`, `FlowNormalized.lean` | the same for Ollivier's curvature and for the normalized flows |
+| `LLYFlow/FlowWalks.lean` | random walks that depend on the lengths: the example in Theorem 3.4, Corollary 3.5 |
 | `LLYFlow/Unicyclic.lean` | cycles in unicyclic graphs, the numbers `g` and `k`, the proof of Lemma 7.2 |
 | `LLYFlow/UnicyclicExistence.lean` | Theorem F (i) and (ii) |
 | `LLYFlow/UnicyclicPosition.lean` | Theorem F (iii) |
