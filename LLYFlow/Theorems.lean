@@ -353,7 +353,70 @@ theorem corollaryE {V : Type*} [Fintype V] {G : SimpleGraph V} [DecidableRel G.A
             fun t => Real.exp (-γ * t)) ∧
           (fun t => w t a l / edgeSum G (w t) - ρ / (2 + ρ)) =O[atTop]
             fun t => Real.exp (-γ * t)) := by
-  sorry
+  refine ⟨fun hT h2 => ?_, fun hG u μ₁ hu hpos hb => ?_, fun hG h0 h3 => ?_,
+    fun hG h0 a b c d hab hbc hcd hda hac hbd w hw hw0 s₁ s₂ h₁ h₂ => ?_,
+    fun hG h0 h5 w hw x y e => ?_, fun hG a b c l ha hb hc hl hbl hcl w hw hw0 ρ γ hρ hγ =>
+      triangle_leaf_normalized hG ha hb hc hl hbl hcl hw hw0 hρ hγ⟩
+  · -- (a): two different edges
+    have hne : Nontrivial G.edgeSet := Finite.one_lt_card_iff_nontrivial.1 (by omega)
+    obtain ⟨⟨e₁, h₁⟩, ⟨e₂, h₂⟩, h12⟩ := exists_pair_ne G.edgeSet
+    induction e₁ using Sym2.ind with
+    | h a b =>
+      induction e₂ using Sym2.ind with
+      | h c d =>
+        have hab : G.Adj a b := G.mem_edgeSet.1 h₁
+        obtain ⟨u, μ₁, μ₂, hu, htop, hrate⟩ := tree_rate_eigenvalue_paper hT hab
+          (G.mem_edgeSet.1 h₂) fun h => h12 (Subtype.ext h)
+        refine ⟨u, μ₁, μ₂, htop, ⟨hu.symm, ⟨a, b, hab, (hu.pos a b hab).ne'⟩, fun x y e => ?_⟩,
+          hu.pos, fun w hw => ?_⟩
+        · rw [← tree_formula hT ⟨hu.symm, hu.pos⟩ e,
+            (hu.isEinsteinMetric hT.connected.preconnected).curv x y e]
+        · obtain ⟨k, C, hk, h⟩ := hrate w hw
+          exact hilbertDist_isBigO ⟨a, b, hab⟩ (fun t ht => hw.pos t ht) hu.pos
+            (sub_pos.2 htop.lt) hk h
+  · -- (b)
+    obtain ⟨hg, -, μ₂, htop, hrate⟩ := balanced_rate_eigenvalue_paper hG hu.symm hpos hu.eigen hb
+    refine ⟨hg, μ₂, htop, fun w hw => ?_⟩
+    obtain ⟨k, T, C, hk, -, h⟩ := hrate w hw
+    exact hilbertDist_isBigO hG.exists_adj (fun t ht => hw.pos t ht) hpos (sub_pos.2 htop.lt) hk h
+  · -- (c), the cycle `C₃`
+    obtain ⟨hcomp, hcard⟩ := cycle_three hG h0 h3
+    refine ⟨fun w₀ hw₀ => (triangle_flow_paper hcomp hcard hw₀).1, fun w hw t ht x y e => ?_⟩
+    have h1 := (triangle_flow_paper hcomp hcard (hw.isLength Set.self_mem_Ici)).2.2 w hw
+      (fun _ _ _ => rfl) t ht
+    rw [edgeSum_congr h1, edgeSum_smul, h1 x y e, mul_div_mul_left _ _ (Real.exp_pos _).ne']
+  · -- (c), the cycle `C₄`
+    have hdeg := (cycle_structure hG h0).1
+    have ha := adj_iff_of_degree_two (hdeg a) hab hda.symm hbd
+    have hb := adj_iff_of_degree_two (hdeg b) hab.symm hbc hac
+    have hc := adj_iff_of_degree_two (hdeg c) hbc.symm hcd hbd
+    have hd := adj_iff_of_degree_two (hdeg d) hda hcd.symm hac
+    have ha' := fun v => (ha v).trans or_comm
+    have hb' := fun v => (hb v).trans or_comm
+    have hc' := fun v => (hc v).trans or_comm
+    have hd' := fun v => (hd v).trans or_comm
+    have h₁' := h₁.trans (add_comm _ _)
+    have h₂' := h₂.trans (add_comm _ _)
+    have k1 := square_normalized hG hac hbd ha hb hc hd hw hw0 h₁ h₂
+    have k2 := square_normalized hG hbd hac.symm hb' hc hd' ha hw hw0 h₂ h₁'
+    have k3 := square_normalized hG hac.symm hbd.symm hc' hd' ha' hb' hw hw0 h₁' h₂'
+    have k4 := square_normalized hG hbd.symm hac hd ha' hb hc' hw hw0 h₂' h₁
+    rw [add_comm s₂ s₁] at k2 k4
+    exact ⟨k1, k2, k3, k4⟩
+  · -- (c), the cycles `C_g` with `g ≥ 5`
+    obtain ⟨κ, -, hflow⟩ := cycle_flow_paper hG h0 (by omega) (by omega)
+    obtain ⟨m, hm, hlim⟩ := hflow w hw
+    have h1 : edgeSum G (fun _ _ => m) = m * (Nat.card G.edgeSet : ℝ) := by
+      calc edgeSum G (fun _ _ => m) = edgeSum G (fun _ _ => m * 1) :=
+            edgeSum_congr fun _ _ _ => (mul_one m).symm
+        _ = m * edgeSum G (fun _ _ => 1) := edgeSum_smul m fun _ _ => 1
+        _ = m * (Nat.card G.edgeSet : ℝ) := by
+            rw [edgeSum_one (cycle_structure hG h0).1, hG.card, Nat.card_eq_fintype_card]
+    have h2 : m / edgeSum G (fun _ _ => m) = 1 / (Nat.card G.edgeSet : ℝ) := by
+      rw [h1, ← mul_div_mul_left 1 (Nat.card G.edgeSet : ℝ) hm.ne', mul_one]
+    rw [← h2]
+    exact tendsto_normalized (q := fun _ _ => m) (edgeSum_pos hG.exists_adj fun _ _ _ => hm).ne'
+      hlim e
 
 /-- **Theorem F** (unicyclic graphs), for the simple random walk on a unicyclic graph `G` of girth
 `g = G.girth`. Let `k = decorated G` be the number of vertices of the cycle of degree at least
@@ -390,6 +453,22 @@ theorem theoremF {V : Type*} [Fintype V] {G : SimpleGraph V} [DecidableRel G.Adj
         (G.girth = 3 ∧ decorated G = 2 →
           ∃ x y z, G.Adj x y ∧ G.Adj x z ∧ G.Adj z y ∧ 3 ≤ G.degree x ∧ 3 ≤ G.degree y ∧
             G.degree z = 2 ∧ q x y = q x z + q z y)) := by
-  sorry
+  have hE := hG.exists_adj
+  have hp := isKernel_of_connected hG.connected hE
+  refine ⟨unicyclic_exists_iff_paper hG, fun h1 h0 h4 => ?_⟩
+  have h01 : ¬(G.girth = 3 ∧ decorated G ≤ 1) := fun h => by
+    rcases (show decorated G = 0 ∨ decorated G = 1 by omega) with hk | hk
+    · exact h0 ⟨h.1, hk⟩
+    · exact h1 ⟨h.1, hk⟩
+  obtain ⟨q, κ, hq, huniq⟩ := unicyclic_unique_paper hG h01 h4
+  refine ⟨q, κ, hq, fun v κ' hv => (huniq v κ' hv).2, fun h2 => ?_, fun h2 =>
+    unicyclic_tie_paper hG h2.1 h2.2 hq⟩
+  have h02 : ¬(G.girth = 3 ∧ decorated G ≤ 2) := fun h => by
+    rcases (show decorated G ≤ 1 ∨ decorated G = 2 by omega) with hk | hk
+    · exact h01 ⟨h.1, hk⟩
+    · exact h2 ⟨h.1, hk⟩
+  have hint : ∀ x y, G.Adj x y → ∀ P : G.Walk x y, P.IsPath → P.length ≠ 1 → q x y < len q P :=
+    fun x y e P hP hP1 => unicyclic_interior_paper hG h02 hq e P hP hP1
+  exact ⟨hint, (theoremD hG.connected hE hp).2.2 q κ hq (fun v κ' hv => (huniq v κ' hv).2) hint⟩
 
 end LLYFlow
