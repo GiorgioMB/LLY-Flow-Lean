@@ -1005,48 +1005,64 @@ theorem pentagon_bound {a : ℕ → ℝ → ℝ} (hper : ∀ n s, a (n + 5) s = 
   rw [div_mul_eq_mul_div, le_div_iff₀ hs0]
   linarith
 
-/-- The system on `C₆`. The differences of opposite lengths are multiples of `e^{-3t/2}`. The
-differences of the sums of opposite lengths, multiplied by `e^{3t/2}`, have a bounded derivative. -/
-theorem hexagon_bound {a : ℕ → ℝ → ℝ} (hper : ∀ n s, a (n + 6) s = a n s)
+/-- The system on `C₆`: the differences of opposite lengths are multiples of `e^{-3t/2}`. -/
+theorem hexagon_opposite {a : ℕ → ℝ → ℝ} (hper : ∀ n s, a (n + 6) s = a n s)
     (hd : ∀ t : ℝ, 0 ≤ t → ∀ n, ∀ r ∈ Set.Icc 0 t, HasDerivWithinAt (a (n + 1))
       (-((3 * a (n + 1) r - min (a n r + a (n + 1) r + a (n + 2) r)
-        (a (n + 3) r + a (n + 4) r + a (n + 5) r)) / 2)) (Set.Icc 0 t) r) (n : ℕ) :
-    ∃ C : ℝ, ∀ t : ℝ, 0 ≤ t →
-      |a (n + 1) t - a (n + 2) t| ≤ C * ((1 + t) * Real.exp (-(3 / 2) * t)) := by
-  have e0 : ∀ C t : ℝ, C * (t - 0) = C * t := fun C t => by rw [sub_zero]
-  -- opposite lengths
-  have hδ : ∀ k, ∀ t : ℝ, 0 ≤ t → a (k + 1) t - a (k + 4) t =
-      Real.exp (-(3 / 2) * t) * (a (k + 1) 0 - a (k + 4) 0) := fun k t ht => by
-    have h1 := eq_exp_of_deriv (C := -(3 / 2)) (x := fun u => a (k + 1) u - a (k + 4) u) ht
-      fun r hr => by
-        have d1 := hd t ht k r hr
-        have d4 : HasDerivWithinAt (a (k + 4)) (-((3 * a (k + 4) r -
-            min (a (k + 3) r + a (k + 4) r + a (k + 5) r)
-              (a (k + 6) r + a (k + 7) r + a (k + 8) r)) / 2)) (Set.Icc 0 t) r :=
-          hd t ht (k + 3) r hr
-        have p6 : a (k + 6) r = a k r := hper k r
-        have p7 : a (k + 7) r = a (k + 1) r := hper (k + 1) r
-        have p8 : a (k + 8) r = a (k + 2) r := hper (k + 2) r
-        rw [p6, p7, p8, min_comm] at d4
-        have h2 := d1.fun_sub d4
-        have h3 : -((3 * a (k + 1) r - min (a k r + a (k + 1) r + a (k + 2) r)
-              (a (k + 3) r + a (k + 4) r + a (k + 5) r)) / 2) -
-            -((3 * a (k + 4) r - min (a k r + a (k + 1) r + a (k + 2) r)
-              (a (k + 3) r + a (k + 4) r + a (k + 5) r)) / 2) =
-            -(3 / 2) * (a (k + 1) r - a (k + 4) r) := by ring
-        rw [h3] at h2
-        exact h2
-    rw [e0] at h1
-    exact h1
-  -- sums of opposite lengths
-  obtain ⟨c, hc⟩ : ∃ c : ℝ, c = |a (n + 3) 0 - a (n + 6) 0| := ⟨_, rfl⟩
-  obtain ⟨f, hf⟩ : ∃ f : ℝ → ℝ, ∀ u,
-      f u = a (n + 1) u + a (n + 4) u - (a (n + 2) u + a (n + 5) u) := ⟨_, fun _ => rfl⟩
-  have hF : ∀ t : ℝ, 0 ≤ t → |Real.exp (3 / 2 * t) * f t - f 0| ≤ c * t := fun t ht => by
-    have h1 : ∀ r ∈ Set.Icc 0 t, HasDerivWithinAt f (-(3 / 2) * f r +
-        (min (a n r + a (n + 1) r + a (n + 2) r) (a (n + 3) r + a (n + 4) r + a (n + 5) r) -
-          min (a (n + 1) r + a (n + 2) r + a (n + 3) r) (a (n + 4) r + a (n + 5) r + a n r)))
-        (Set.Icc 0 t) r := fun r hr => by
+        (a (n + 3) r + a (n + 4) r + a (n + 5) r)) / 2)) (Set.Icc 0 t) r) (k : ℕ)
+    {t : ℝ} (ht : 0 ≤ t) : a (k + 1) t - a (k + 4) t =
+      Real.exp (-(3 / 2) * t) * (a (k + 1) 0 - a (k + 4) 0) := by
+  have h1 := eq_exp_of_deriv (C := -(3 / 2)) (x := fun u => a (k + 1) u - a (k + 4) u) ht
+    fun r hr => by
+      have d1 := hd t ht k r hr
+      have d4 : HasDerivWithinAt (a (k + 4)) (-((3 * a (k + 4) r -
+          min (a (k + 3) r + a (k + 4) r + a (k + 5) r)
+            (a (k + 6) r + a (k + 7) r + a (k + 8) r)) / 2)) (Set.Icc 0 t) r :=
+        hd t ht (k + 3) r hr
+      have p6 : a (k + 6) r = a k r := hper k r
+      have p7 : a (k + 7) r = a (k + 1) r := hper (k + 1) r
+      have p8 : a (k + 8) r = a (k + 2) r := hper (k + 2) r
+      rw [p6, p7, p8, min_comm] at d4
+      have h2 := d1.fun_sub d4
+      have h3 : -((3 * a (k + 1) r - min (a k r + a (k + 1) r + a (k + 2) r)
+            (a (k + 3) r + a (k + 4) r + a (k + 5) r)) / 2) -
+          -((3 * a (k + 4) r - min (a k r + a (k + 1) r + a (k + 2) r)
+            (a (k + 3) r + a (k + 4) r + a (k + 5) r)) / 2) =
+          -(3 / 2) * (a (k + 1) r - a (k + 4) r) := by ring
+      rw [h3] at h2
+      exact h2
+  rw [sub_zero] at h1
+  exact h1
+
+/-- The smaller ones of the two ways around `C₆` for consecutive edges. -/
+theorem abs_min_sub_le (a₀ a₁ a₂ a₃ a₄ a₅ : ℝ) :
+    |min (a₀ + a₁ + a₂) (a₃ + a₄ + a₅) - min (a₁ + a₂ + a₃) (a₄ + a₅ + a₀)| ≤ |a₃ - a₀| := by
+  obtain ⟨b1, b2⟩ := abs_le.1 (le_refl |a₃ - a₀|)
+  have m1 := min_le_left (a₀ + a₁ + a₂) (a₃ + a₄ + a₅)
+  have m2 := min_le_right (a₀ + a₁ + a₂) (a₃ + a₄ + a₅)
+  have m3 := min_le_left (a₁ + a₂ + a₃) (a₄ + a₅ + a₀)
+  have m4 := min_le_right (a₁ + a₂ + a₃) (a₄ + a₅ + a₀)
+  have m5 : min (a₀ + a₁ + a₂) (a₃ + a₄ + a₅) - |a₃ - a₀| ≤
+      min (a₁ + a₂ + a₃) (a₄ + a₅ + a₀) := le_min (by linarith) (by linarith)
+  have m6 : min (a₁ + a₂ + a₃) (a₄ + a₅ + a₀) - |a₃ - a₀| ≤
+      min (a₀ + a₁ + a₂) (a₃ + a₄ + a₅) := le_min (by linarith) (by linarith)
+  exact abs_le.2 ⟨by linarith, by linarith⟩
+
+/-- The system on `C₆`: the difference `f` of the sums of opposite lengths. The derivative of
+`e^{3t/2} f` is the difference of two minima, multiplied by `e^{3t/2}`, and it is bounded. -/
+theorem hexagon_sums {a : ℕ → ℝ → ℝ} (hper : ∀ n s, a (n + 6) s = a n s)
+    (hd : ∀ t : ℝ, 0 ≤ t → ∀ n, ∀ r ∈ Set.Icc 0 t, HasDerivWithinAt (a (n + 1))
+      (-((3 * a (n + 1) r - min (a n r + a (n + 1) r + a (n + 2) r)
+        (a (n + 3) r + a (n + 4) r + a (n + 5) r)) / 2)) (Set.Icc 0 t) r) (n : ℕ)
+    {f : ℝ → ℝ} (hf : ∀ u, f u = a (n + 1) u + a (n + 4) u - (a (n + 2) u + a (n + 5) u))
+    {t : ℝ} (ht : 0 ≤ t) :
+    |Real.exp (3 / 2 * t) * f t - f 0| ≤ |a (n + 3) 0 - a (n + 6) 0| * t := by
+  obtain ⟨M, hM⟩ : ∃ M : ℝ → ℝ, ∀ r, M r =
+      min (a n r + a (n + 1) r + a (n + 2) r) (a (n + 3) r + a (n + 4) r + a (n + 5) r) -
+        min (a (n + 1) r + a (n + 2) r + a (n + 3) r) (a (n + 4) r + a (n + 5) r + a n r) :=
+    ⟨_, fun _ => rfl⟩
+  have h1 : ∀ r ∈ Set.Icc 0 t, HasDerivWithinAt f (-(3 / 2) * f r + M r) (Set.Icc 0 t) r :=
+    fun r hr => by
       have d1 := hd t ht n r hr
       have d2 : HasDerivWithinAt (a (n + 2)) (-((3 * a (n + 2) r -
           min (a (n + 1) r + a (n + 2) r + a (n + 3) r)
@@ -1075,87 +1091,69 @@ theorem hexagon_bound {a : ℕ → ℝ → ℝ} (hper : ∀ n s, a (n + 6) s = a
           (-((3 * a (n + 2) r - min (a (n + 1) r + a (n + 2) r + a (n + 3) r)
               (a (n + 4) r + a (n + 5) r + a n r)) / 2) +
             -((3 * a (n + 5) r - min (a (n + 1) r + a (n + 2) r + a (n + 3) r)
-              (a (n + 4) r + a (n + 5) r + a n r)) / 2)) =
-          -(3 / 2) * f r +
-            (min (a n r + a (n + 1) r + a (n + 2) r) (a (n + 3) r + a (n + 4) r + a (n + 5) r) -
-              min (a (n + 1) r + a (n + 2) r + a (n + 3) r)
-                (a (n + 4) r + a (n + 5) r + a n r)) := by
-        rw [hf r]
+              (a (n + 4) r + a (n + 5) r + a n r)) / 2)) = -(3 / 2) * f r + M r := by
+        rw [hf r, hM r]
         ring
       rw [h3] at h2
       exact h2.congr (fun u _ => hf u) (hf r)
-    have h2 : ∀ r ∈ Set.Icc 0 t, HasDerivWithinAt (fun u => Real.exp (3 / 2 * u) * f u)
-        (Real.exp (3 / 2 * r) * (3 / 2 * 1) * f r + Real.exp (3 / 2 * r) * (-(3 / 2) * f r +
-          (min (a n r + a (n + 1) r + a (n + 2) r) (a (n + 3) r + a (n + 4) r + a (n + 5) r) -
-            min (a (n + 1) r + a (n + 2) r + a (n + 3) r) (a (n + 4) r + a (n + 5) r + a n r))))
-        (Set.Icc 0 t) r := fun r hr =>
-      ((hasDerivAt_id' r).const_mul (3 / 2 : ℝ)).exp.hasDerivWithinAt.fun_mul (h1 r hr)
-    have h3 := abs_sub_le_of_deriv (c := c) ht h2 fun r hr => by
-      -- the two minima differ by at most `|a (n + 3) - a (n + 6)|`
-      have h4 : a (n + 3) r - a n r = Real.exp (-(3 / 2) * r) * (a (n + 3) 0 - a (n + 6) 0) := by
-        have h5 := hδ (n + 2) r hr.1
-        have h6 : a (n + 2 + 4) r = a n r := hper n r
-        rw [h6] at h5
-        exact h5
-      have h5 : |a (n + 3) r - a n r| = Real.exp (-(3 / 2) * r) * c := by
-        rw [h4, abs_mul, abs_of_pos (Real.exp_pos _), hc]
-      have h6 : |min (a n r + a (n + 1) r + a (n + 2) r) (a (n + 3) r + a (n + 4) r + a (n + 5) r) -
-          min (a (n + 1) r + a (n + 2) r + a (n + 3) r) (a (n + 4) r + a (n + 5) r + a n r)| ≤
-          |a (n + 3) r - a n r| := by
-        obtain ⟨b1, b2⟩ := abs_le.1 (le_refl |a (n + 3) r - a n r|)
-        have m1 := min_le_left (a n r + a (n + 1) r + a (n + 2) r)
-          (a (n + 3) r + a (n + 4) r + a (n + 5) r)
-        have m2 := min_le_right (a n r + a (n + 1) r + a (n + 2) r)
-          (a (n + 3) r + a (n + 4) r + a (n + 5) r)
-        have m3 := min_le_left (a (n + 1) r + a (n + 2) r + a (n + 3) r)
-          (a (n + 4) r + a (n + 5) r + a n r)
-        have m4 := min_le_right (a (n + 1) r + a (n + 2) r + a (n + 3) r)
-          (a (n + 4) r + a (n + 5) r + a n r)
-        have m5 : min (a n r + a (n + 1) r + a (n + 2) r)
-            (a (n + 3) r + a (n + 4) r + a (n + 5) r) - |a (n + 3) r - a n r| ≤
-            min (a (n + 1) r + a (n + 2) r + a (n + 3) r) (a (n + 4) r + a (n + 5) r + a n r) :=
-          le_min (by linarith) (by linarith)
-        have m6 : min (a (n + 1) r + a (n + 2) r + a (n + 3) r)
-            (a (n + 4) r + a (n + 5) r + a n r) - |a (n + 3) r - a n r| ≤
-            min (a n r + a (n + 1) r + a (n + 2) r) (a (n + 3) r + a (n + 4) r + a (n + 5) r) :=
-          le_min (by linarith) (by linarith)
-        exact abs_le.2 ⟨by linarith, by linarith⟩
-      obtain ⟨M, hM⟩ : ∃ M : ℝ, M =
-          min (a n r + a (n + 1) r + a (n + 2) r) (a (n + 3) r + a (n + 4) r + a (n + 5) r) -
-            min (a (n + 1) r + a (n + 2) r + a (n + 3) r) (a (n + 4) r + a (n + 5) r + a n r) :=
-        ⟨_, rfl⟩
-      rw [← hM, h5] at h6
-      rw [← hM]
-      have h7 : Real.exp (3 / 2 * r) * (3 / 2 * 1) * f r +
-          Real.exp (3 / 2 * r) * (-(3 / 2) * f r + M) = Real.exp (3 / 2 * r) * M := by ring
-      have h8 : Real.exp (3 / 2 * r) * Real.exp (-(3 / 2) * r) = 1 := by
-        have h9 : 3 / 2 * r + -(3 / 2) * r = 0 := by ring
-        rw [← Real.exp_add, h9, Real.exp_zero]
-      rw [h7, abs_mul, abs_of_pos (Real.exp_pos _)]
-      calc Real.exp (3 / 2 * r) * |M|
-          ≤ Real.exp (3 / 2 * r) * (Real.exp (-(3 / 2) * r) * c) :=
-            mul_le_mul_of_nonneg_left h6 (Real.exp_pos _).le
-        _ = c := by rw [← mul_assoc, h8, one_mul]
-    have h4 : |Real.exp (3 / 2 * t) * f t - Real.exp (3 / 2 * 0) * f 0| ≤ c * t := h3
-    rw [mul_zero, Real.exp_zero, one_mul] at h4
-    exact h4
-  -- the difference of consecutive lengths
+  have h2 : ∀ r ∈ Set.Icc 0 t, HasDerivWithinAt (fun u => Real.exp (3 / 2 * u) * f u)
+      (Real.exp (3 / 2 * r) * (3 / 2 * 1) * f r +
+        Real.exp (3 / 2 * r) * (-(3 / 2) * f r + M r)) (Set.Icc 0 t) r := fun r hr =>
+    ((hasDerivAt_id' r).const_mul (3 / 2 : ℝ)).exp.hasDerivWithinAt.fun_mul (h1 r hr)
+  have h3 := abs_sub_le_of_deriv (c := |a (n + 3) 0 - a (n + 6) 0|) ht h2 fun r hr => by
+    -- the two minima differ by at most `|a (n + 3) - a (n + 6)|`
+    have h4 : a (n + 3) r - a n r = Real.exp (-(3 / 2) * r) * (a (n + 3) 0 - a (n + 6) 0) := by
+      have h5 : a (n + 3) r - a (n + 6) r =
+          Real.exp (-(3 / 2) * r) * (a (n + 3) 0 - a (n + 6) 0) :=
+        hexagon_opposite hper hd (n + 2) hr.1
+      rw [hper n r] at h5
+      exact h5
+    have h5 : |M r| ≤ Real.exp (-(3 / 2) * r) * |a (n + 3) 0 - a (n + 6) 0| := by
+      have h6 := abs_min_sub_le (a n r) (a (n + 1) r) (a (n + 2) r) (a (n + 3) r) (a (n + 4) r)
+        (a (n + 5) r)
+      rw [← hM r, h4, abs_mul, abs_of_pos (Real.exp_pos _)] at h6
+      exact h6
+    have h7 : Real.exp (3 / 2 * r) * (3 / 2 * 1) * f r +
+        Real.exp (3 / 2 * r) * (-(3 / 2) * f r + M r) = Real.exp (3 / 2 * r) * M r := by ring
+    have h8 : Real.exp (3 / 2 * r) * Real.exp (-(3 / 2) * r) = 1 := by
+      have h9 : 3 / 2 * r + -(3 / 2) * r = 0 := by ring
+      rw [← Real.exp_add, h9, Real.exp_zero]
+    rw [h7, abs_mul, abs_of_pos (Real.exp_pos _)]
+    calc Real.exp (3 / 2 * r) * |M r|
+        ≤ Real.exp (3 / 2 * r) * (Real.exp (-(3 / 2) * r) * |a (n + 3) 0 - a (n + 6) 0|) :=
+          mul_le_mul_of_nonneg_left h5 (Real.exp_pos _).le
+      _ = |a (n + 3) 0 - a (n + 6) 0| := by rw [← mul_assoc, h8, one_mul]
+  have h4 : |Real.exp (3 / 2 * t) * f t - Real.exp (3 / 2 * 0) * f 0| ≤
+      |a (n + 3) 0 - a (n + 6) 0| * t := h3
+  rw [mul_zero, Real.exp_zero, one_mul] at h4
+  exact h4
+
+/-- The system on `C₆`: consecutive lengths differ by `O((1 + t) e^{-3t/2})`. -/
+theorem hexagon_bound {a : ℕ → ℝ → ℝ} (hper : ∀ n s, a (n + 6) s = a n s)
+    (hd : ∀ t : ℝ, 0 ≤ t → ∀ n, ∀ r ∈ Set.Icc 0 t, HasDerivWithinAt (a (n + 1))
+      (-((3 * a (n + 1) r - min (a n r + a (n + 1) r + a (n + 2) r)
+        (a (n + 3) r + a (n + 4) r + a (n + 5) r)) / 2)) (Set.Icc 0 t) r) (n : ℕ) :
+    ∃ C : ℝ, ∀ t : ℝ, 0 ≤ t →
+      |a (n + 1) t - a (n + 2) t| ≤ C * ((1 + t) * Real.exp (-(3 / 2) * t)) := by
+  obtain ⟨f, hf⟩ : ∃ f : ℝ → ℝ, ∀ u,
+      f u = a (n + 1) u + a (n + 4) u - (a (n + 2) u + a (n + 5) u) := ⟨_, fun _ => rfl⟩
+  obtain ⟨c, hc⟩ : ∃ c : ℝ, c = |a (n + 3) 0 - a (n + 6) 0| := ⟨_, rfl⟩
   obtain ⟨A, hA⟩ : ∃ A : ℝ, A = a (n + 1) 0 - a (n + 4) 0 := ⟨_, rfl⟩
   obtain ⟨B, hB⟩ : ∃ B : ℝ, B = a (n + 2) 0 - a (n + 5) 0 := ⟨_, rfl⟩
   have hc0 : 0 ≤ c := by
     rw [hc]
     exact abs_nonneg _
-  refine ⟨|f 0| + c + |A| + |B|, fun t ht => ?_⟩
+  refine ⟨|f 0| + c + (|A| + |B|), fun t ht => ?_⟩
   obtain ⟨E, hE⟩ : ∃ E : ℝ, E = Real.exp (-(3 / 2) * t) := ⟨_, rfl⟩
   have hE0 : 0 < E := by
     rw [hE]
     exact Real.exp_pos _
   have h1 : a (n + 1) t - a (n + 4) t = E * A := by
     rw [hE, hA]
-    exact hδ n t ht
+    exact hexagon_opposite hper hd n ht
   have h2 : a (n + 2) t - a (n + 5) t = E * B := by
     rw [hE, hB]
-    exact hδ (n + 1) t ht
+    exact hexagon_opposite hper hd (n + 1) ht
   have h3 : |f t| ≤ E * (|f 0| + c * t) := by
     have h4 : E * Real.exp (3 / 2 * t) = 1 := by
       have h5 : -(3 / 2) * t + 3 / 2 * t = 0 := by ring
@@ -1163,7 +1161,8 @@ theorem hexagon_bound {a : ℕ → ℝ → ℝ} (hper : ∀ n s, a (n + 6) s = a
     have h5 : |Real.exp (3 / 2 * t) * f t| ≤ |f 0| + c * t := by
       have h6 := abs_add_le (Real.exp (3 / 2 * t) * f t - f 0) (f 0)
       rw [sub_add_cancel] at h6
-      have h7 := hF t ht
+      have h7 := hexagon_sums hper hd n hf ht
+      rw [← hc] at h7
       linarith
     have h6 := mul_le_mul_of_nonneg_left h5 hE0.le
     rw [abs_mul, abs_of_pos (Real.exp_pos _), ← mul_assoc, h4, one_mul] at h6
@@ -1173,20 +1172,21 @@ theorem hexagon_bound {a : ℕ → ℝ → ℝ} (hper : ∀ n s, a (n + 6) s = a
     linarith
   have h5 : |E * A - E * B| ≤ E * (|A| + |B|) := by
     have h6 := abs_add_le (E * A) (-(E * B))
-    rw [abs_neg, ← sub_eq_add_neg, abs_mul, abs_mul, abs_of_pos hE0] at h6
-    linarith
+    rw [abs_neg, ← sub_eq_add_neg, abs_mul, abs_mul, abs_of_pos hE0, ← mul_add] at h6
+    exact h6
   have h6 : 2 * |a (n + 1) t - a (n + 2) t| ≤ |f t| + |E * A - E * B| := by
     have h7 := abs_add_le (f t) (E * A - E * B)
     rw [← h4, abs_mul, abs_of_pos two_pos] at h7
     exact h7
   rw [← hE]
-  have k1 := mul_nonneg hE0.le (abs_nonneg (f 0))
+  -- each of the three terms, multiplied by `E`, is at most itself times `1 + t`
+  have k1 := mul_nonneg (mul_nonneg hE0.le (abs_nonneg (f 0))) ht
   have k2 := mul_nonneg hE0.le hc0
-  have k3 := mul_nonneg hE0.le (add_nonneg (abs_nonneg A) (abs_nonneg B))
-  have k4 := mul_nonneg k1 ht
-  have k5 := mul_nonneg k2 ht
-  have k6 := mul_nonneg k3 ht
-  linarith
+  have k3 := mul_nonneg (mul_nonneg hE0.le (add_nonneg (abs_nonneg A) (abs_nonneg B))) ht
+  have k4 := abs_nonneg (a (n + 1) t - a (n + 2) t)
+  calc |a (n + 1) t - a (n + 2) t| ≤ 2 * |a (n + 1) t - a (n + 2) t| := by linarith
+    _ ≤ E * (|f 0| + c * t) + E * (|A| + |B|) := h6.trans (add_le_add h3 h5)
+    _ ≤ (|f 0| + c + (|A| + |B|)) * ((1 + t) * E) := by linarith
 
 end systems
 
@@ -1557,42 +1557,12 @@ theorem hexagon_rate (hG : IsUnicyclic G) (h0 : decorated G = 0) (h6 : G.girth =
   rw [h7] at h4
   linarith
 
-/-- On the cycle `C_g`, every negative eigenvalue `μ` of the Ricci matrix is at most
-`cos (2π / g) - 1`. The values `a n` of an eigenvector along the cycle satisfy
-`a (n + 2) = 2 c a (n + 1) - a n` with `c = 1 + μ`. If `c = cos θ` were larger than `cos (2π / g)`,
-the vector `(a (n + 1) - c a n, sin θ a n)` would turn by the angle `θ < 2π / g` in every step, and
-it could not return after `g` steps. -/
-theorem cycle_eigenvalue_le (hG : IsUnicyclic G) (h0 : decorated G = 0) {μ : ℝ} {f : V → V → ℝ}
-    (hf : IsEigen G μ f) (hμ : μ < 0) : μ ≤ Real.cos (2 * Real.pi / G.girth) - 1 := by
-  by_contra hlt
-  obtain ⟨h3, v, hv⟩ := hG.exists_cycleSeq
-  obtain ⟨hdeg, -⟩ := cycle_structure hG h0
-  obtain ⟨c, hc⟩ : ∃ c : ℝ, c = 1 + μ := ⟨_, rfl⟩
-  have hc1 : c < 1 := by linarith
-  have hc2 : Real.cos (2 * Real.pi / G.girth) < c := by
-    have h1 := not_le.1 hlt
-    linarith
-  -- the values along the cycle
-  obtain ⟨a, ha⟩ : ∃ a : ℕ → ℝ, ∀ n, a n = f (v n) (v (n + 1)) := ⟨_, fun _ => rfl⟩
-  have hper : ∀ n, a (n + G.girth) = a n := fun n => by
-    have h1 : n + G.girth + 1 = n + 1 + G.girth := by omega
-    rw [ha, ha, h1, hv.period, hv.period]
-  have hrec : ∀ n, a (n + 2) = 2 * c * a (n + 1) - a n := fun n => by
-    have n1 : v n ≠ v (n + 2) := (hv.ne_two h3 n).symm
-    have n2 : v (n + 1) ≠ v (n + 3) := (hv.ne_two h3 (n + 1)).symm
-    have s1 : starLen G f (v (n + 1)) = f (v (n + 1)) (v n) + f (v (n + 1)) (v (n + 2)) :=
-      starLen_two (hv.adj_iff h3 hdeg n) n1 f
-    have s2 : starLen G f (v (n + 2)) = f (v (n + 2)) (v (n + 1)) + f (v (n + 2)) (v (n + 3)) :=
-      starLen_two (hv.adj_iff h3 hdeg (n + 1)) n2 f
-    have h1 : treeRate G f (v (n + 1)) (v (n + 2)) = -μ * f (v (n + 1)) (v (n + 2)) :=
-      hf.eigen _ _ (hv.adj (n + 1))
-    unfold treeRate at h1
-    rw [s1, s2, hdeg (v (n + 1)), hdeg (v (n + 2)), hf.symm (v (n + 1)) (v n),
-      hf.symm (v (n + 2)) (v (n + 1)), Nat.cast_ofNat] at h1
-    have p1 : a (n + 1) = f (v (n + 1)) (v (n + 2)) := ha (n + 1)
-    have p2 : a (n + 2) = f (v (n + 2)) (v (n + 3)) := ha (n + 2)
-    rw [ha n, p1, p2, hc]
-    linarith
+/-- Let `a (n + 2) = 2 c a (n + 1) - a n`, and let `g ≥ 3` be a period. If `cos (2π / g) < c < 1`,
+then `a = 0`. With `c = cos θ`, the vector `(a (n + 1) - c a n, sin θ a n)` turns by the angle
+`θ < 2π / g` in every step, so it cannot return after `g` steps. -/
+theorem eq_zero_of_rotation {a : ℕ → ℝ} {c : ℝ} {g : ℕ} (h3 : 3 ≤ g) (hper : ∀ n, a (n + g) = a n)
+    (hrec : ∀ n, a (n + 2) = 2 * c * a (n + 1) - a n) (hc1 : c < 1)
+    (hc2 : Real.cos (2 * Real.pi / g) < c) (n : ℕ) : a n = 0 := by
   -- the angle
   obtain ⟨θ, hθ⟩ : ∃ θ : ℝ, θ = Real.arccos c := ⟨_, rfl⟩
   have hcm : -1 ≤ c := (Real.neg_one_le_cos _).trans hc2.le
@@ -1602,15 +1572,15 @@ theorem cycle_eigenvalue_le (hG : IsUnicyclic G) (h0 : decorated G = 0) {μ : �
   have hθ0 : 0 < θ := by
     rw [hθ]
     exact Real.arccos_pos.2 hc1
-  have hg : (3 : ℝ) ≤ (G.girth : ℝ) := by exact_mod_cast h3
-  have hg0 : (0 : ℝ) < (G.girth : ℝ) := by linarith
-  have hx0 : 0 ≤ 2 * Real.pi / G.girth := (div_pos (mul_pos two_pos Real.pi_pos) hg0).le
-  have hxπ : 2 * Real.pi / G.girth ≤ Real.pi := by
+  have hg : (3 : ℝ) ≤ (g : ℝ) := by exact_mod_cast h3
+  have hg0 : (0 : ℝ) < (g : ℝ) := by linarith
+  have hx0 : 0 ≤ 2 * Real.pi / g := (div_pos (mul_pos two_pos Real.pi_pos) hg0).le
+  have hxπ : 2 * Real.pi / g ≤ Real.pi := by
     rw [div_le_iff₀ hg0]
     have h1 := mul_le_mul_of_nonneg_left hg Real.pi_pos.le
     have h2 := Real.pi_pos
     linarith
-  have hθ1 : θ < 2 * Real.pi / G.girth := by
+  have hθ1 : θ < 2 * Real.pi / g := by
     rw [hθ, ← Real.arccos_cos hx0 hxπ]
     exact Real.arccos_lt_arccos (Real.neg_one_le_cos _) hc2 hc1.le
   obtain ⟨s, hs⟩ : ∃ s : ℝ, s = Real.sin θ := ⟨_, rfl⟩
@@ -1650,29 +1620,28 @@ theorem cycle_eigenvalue_le (hG : IsUnicyclic G) (h0 : decorated G = 0) {μ : �
         rw [h6, h1, h2]
         ring
   -- after `g` steps
-  obtain ⟨h1, h2⟩ := hrot G.girth
-  have p0 : a G.girth = a 0 := by
+  obtain ⟨h1, h2⟩ := hrot g
+  have p0 : a g = a 0 := by
     have h4 := hper 0
     rw [Nat.zero_add] at h4
     exact h4
-  have p1 : a (G.girth + 1) = a 1 := by
+  have p1 : a (g + 1) = a 1 := by
     have h4 := hper 1
-    rw [Nat.add_comm 1 G.girth] at h4
+    rw [Nat.add_comm 1 g] at h4
     exact h4
   rw [p0, p1] at h1
   rw [p0] at h2
   obtain ⟨X, hX⟩ : ∃ X : ℝ, X = a 1 - c * a 0 := ⟨_, rfl⟩
   obtain ⟨Y, hY⟩ : ∃ Y : ℝ, Y = s * a 0 := ⟨_, rfl⟩
   rw [← hX, ← hY] at h1 h2
-  have h4 : Real.cos (G.girth * θ) < 1 := by
+  have h4 : Real.cos (g * θ) < 1 := by
     refine lt_of_le_of_ne (Real.cos_le_one _) fun h5 => ?_
-    have h6 : 0 < (G.girth : ℝ) * θ := mul_pos hg0 hθ0
-    have h7 : (G.girth : ℝ) * θ < 2 * Real.pi := by
+    have h6 : 0 < (g : ℝ) * θ := mul_pos hg0 hθ0
+    have h7 : (g : ℝ) * θ < 2 * Real.pi := by
       have h8 := (lt_div_iff₀ hg0).1 hθ1
       linarith
-    have h8 := Real.pi_pos
     exact h6.ne' ((Real.cos_eq_one_iff_of_lt_of_lt (by linarith) h7).1 h5)
-  have h5 : (1 - Real.cos (G.girth * θ)) * (X * X + Y * Y) = 0 := by
+  have h5 : (1 - Real.cos (g * θ)) * (X * X + Y * Y) = 0 := by
     linear_combination X * h1 + Y * h2
   have h6 : X * X + Y * Y = 0 := (mul_eq_zero.1 h5).resolve_left (sub_pos.2 h4).ne'
   have x0 := mul_self_nonneg X
@@ -1692,10 +1661,45 @@ theorem cycle_eigenvalue_le (hG : IsUnicyclic G) (h0 : decorated G = 0) {μ : �
       refine ⟨ih.2, ?_⟩
       have h7 : a (n + 1 + 1) = 2 * c * a (n + 1) - a n := hrec n
       rw [h7, ih.1, ih.2, mul_zero, sub_zero]
+  exact (hzero n).1
+
+/-- On the cycle `C_g`, every negative eigenvalue `μ` of the Ricci matrix is at most
+`cos (2π / g) - 1`. The values `a n` of an eigenvector along the cycle satisfy
+`a (n + 2) = 2 (1 + μ) a (n + 1) - a n`. -/
+theorem cycle_eigenvalue_le (hG : IsUnicyclic G) (h0 : decorated G = 0) {μ : ℝ} {f : V → V → ℝ}
+    (hf : IsEigen G μ f) (hμ : μ < 0) : μ ≤ Real.cos (2 * Real.pi / G.girth) - 1 := by
+  by_contra hlt
+  obtain ⟨h3, v, hv⟩ := hG.exists_cycleSeq
+  obtain ⟨hdeg, -⟩ := cycle_structure hG h0
+  have hc2 : Real.cos (2 * Real.pi / G.girth) < 1 + μ := by
+    have h1 := not_le.1 hlt
+    linarith
+  -- the values along the cycle
+  obtain ⟨a, ha⟩ : ∃ a : ℕ → ℝ, ∀ n, a n = f (v n) (v (n + 1)) := ⟨_, fun _ => rfl⟩
+  have hper : ∀ n, a (n + G.girth) = a n := fun n => by
+    have h1 : n + G.girth + 1 = n + 1 + G.girth := by omega
+    rw [ha, ha, h1, hv.period, hv.period]
+  have hrec : ∀ n, a (n + 2) = 2 * (1 + μ) * a (n + 1) - a n := fun n => by
+    have n1 : v n ≠ v (n + 2) := (hv.ne_two h3 n).symm
+    have n2 : v (n + 1) ≠ v (n + 3) := (hv.ne_two h3 (n + 1)).symm
+    have s1 : starLen G f (v (n + 1)) = f (v (n + 1)) (v n) + f (v (n + 1)) (v (n + 2)) :=
+      starLen_two (hv.adj_iff h3 hdeg n) n1 f
+    have s2 : starLen G f (v (n + 2)) = f (v (n + 2)) (v (n + 1)) + f (v (n + 2)) (v (n + 3)) :=
+      starLen_two (hv.adj_iff h3 hdeg (n + 1)) n2 f
+    have h1 : treeRate G f (v (n + 1)) (v (n + 2)) = -μ * f (v (n + 1)) (v (n + 2)) :=
+      hf.eigen _ _ (hv.adj (n + 1))
+    unfold treeRate at h1
+    rw [s1, s2, hdeg (v (n + 1)), hdeg (v (n + 2)), hf.symm (v (n + 1)) (v n),
+      hf.symm (v (n + 2)) (v (n + 1)), Nat.cast_ofNat] at h1
+    have p1 : a (n + 1) = f (v (n + 1)) (v (n + 2)) := ha (n + 1)
+    have p2 : a (n + 2) = f (v (n + 2)) (v (n + 3)) := ha (n + 2)
+    rw [ha n, p1, p2]
+    linarith
+  have hzero := eq_zero_of_rotation h3 hper hrec (by linarith) hc2
   -- so the eigenvector vanishes
   obtain ⟨x, y, e, hne⟩ := hf.ne_zero
   obtain ⟨n, -, h7⟩ := hv.exists_edge h3 hG.connected hdeg e
-  have h8 : f (v n) (v (n + 1)) = 0 := (ha n).symm.trans (hzero n).1
+  have h8 : f (v n) (v (n + 1)) = 0 := (ha n).symm.trans (hzero n)
   refine hne ?_
   rcases h7 with ⟨hx, hy⟩ | ⟨hx, hy⟩
   · rw [hx, hy]
