@@ -93,6 +93,12 @@ import LLYFlow
 #print axioms LLYFlow.triangle_leaf_rate_paper
 #print axioms LLYFlow.triangle_leaf_curvature_paper
 #print axioms LLYFlow.transMap_linear_paper
+#print axioms LLYFlow.transMap_minimum_paper
+#print axioms LLYFlow.pathDist_lipschitz_paper
+#print axioms LLYFlow.transMap_lipschitz_paper
+#print axioms LLYFlow.curvature_lipschitz_paper
+#print axioms LLYFlow.curvature_lower_paper
+#print axioms LLYFlow.curvature_lower_simple_paper
 #print axioms LLYFlow.attraction_rate_paper
 #print axioms LLYFlow.ollivier_eq_paper
 #print axioms LLYFlow.ollivier_of_solution_paper
@@ -104,8 +110,10 @@ import LLYFlow
 #print axioms LLYFlow.ollivier_degenerates_paper
 #print axioms LLYFlow.ollivier_rate_paper
 #print axioms LLYFlow.cycle_flow_paper
+#print axioms LLYFlow.cycle_rate_paper
 #print axioms LLYFlow.unicyclic_rate_paper
 #print axioms LLYFlow.triangle_collapse_paper
+#print axioms LLYFlow.triangle_limits_paper
 #print axioms LLYFlow.tree_rate_eigenvalue_paper
 #print axioms LLYFlow.balanced_rate_eigenvalue_paper
 #print axioms LLYFlow.exists_isEinstein

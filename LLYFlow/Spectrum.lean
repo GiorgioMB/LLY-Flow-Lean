@@ -10,11 +10,17 @@
 
   If the cycle had at most six edges, two triples of consecutive edges would cover it. In a strictly
   balanced graph both would be shorter than half of the cycle.
+
+  The last part contains the rates on the cycles `C_g`, `g ≥ 5` (Theorem 7.11 (c), Corollary E (c)).
+  For `g ≥ 7` the uniform metric is strictly balanced, and it remains to bound the second
+  eigenvalue. For `g = 5` and `g = 6` the differences of the lengths of consecutive edges are
+  controlled directly by their equations.
 -/
 module
 
 public import LLYFlow.Cycles
 public import LLYFlow.Rates
+public import LLYFlow.SmallGraphs
 
 @[expose] public section
 
@@ -629,5 +635,1125 @@ theorem balanced_rate_eigenvalue_paper (hG : IsUnicyclic G) (hs : ∀ a b, u a b
   exact ⟨k, T, C, hk, hT, hC⟩
 
 end girth
+
+/-! ### The rates on the cycles `C_g`, `g ≥ 5` -/
+
+section sequence
+
+variable {v : ℕ → V} {w : V → V → ℝ}
+
+/-- `v` runs around the cycle `G`: consecutive vertices are adjacent, the girth is a period, and no
+vertex occurs twice within a period. -/
+structure IsCycleSeq (G : SimpleGraph V) (v : ℕ → V) : Prop where
+  adj : ∀ n, G.Adj (v n) (v (n + 1))
+  period : ∀ n, v (n + G.girth) = v n
+  inj : ∀ i j, i < G.girth → j < G.girth → v i = v j → i = j
+
+theorem IsUnicyclic.not_isAcyclic (hG : IsUnicyclic G) : ¬G.IsAcyclic := fun h1 => by
+  obtain ⟨x, y, h⟩ := hG.exists_onCycle
+  exact SimpleGraph.isBridge_iff.1
+    (SimpleGraph.isAcyclic_iff_forall_adj_isBridge.1 h1 h.1) h.2
+
+/-- A shortest cycle gives such a sequence. -/
+theorem IsUnicyclic.exists_cycleSeq (hG : IsUnicyclic G) :
+    3 ≤ G.girth ∧ ∃ v : ℕ → V, IsCycleSeq G v := by
+  have h3 := SimpleGraph.three_le_girth hG.not_isAcyclic
+  obtain ⟨a, c, hc, hlen⟩ := SimpleGraph.exists_girth_eq_length.2 hG.not_isAcyclic
+  have hg : 0 < G.girth := by omega
+  have hend : c.getVert G.girth = c.getVert 0 := by
+    rw [hlen, c.getVert_length, c.getVert_zero]
+  refine ⟨h3, fun n => c.getVert (n % G.girth), fun n => ?_, fun n => ?_, fun i j hi hj h => ?_⟩
+  · have h1 : n % G.girth < G.girth := Nat.mod_lt n hg
+    have h2 : G.Adj (c.getVert (n % G.girth)) (c.getVert (n % G.girth + 1)) :=
+      c.adj_getVert_succ (by omega)
+    have h4 : (n + 1) % G.girth = (n % G.girth + 1) % G.girth := (Nat.mod_add_mod n G.girth 1).symm
+    show G.Adj (c.getVert (n % G.girth)) (c.getVert ((n + 1) % G.girth))
+    rcases Nat.lt_or_ge (n % G.girth + 1) G.girth with h5 | h5
+    · rw [h4, Nat.mod_eq_of_lt h5]
+      exact h2
+    · have h6 : n % G.girth + 1 = G.girth := by omega
+      rw [h6, hend] at h2
+      rw [h4, h6, Nat.mod_self]
+      exact h2
+  · show c.getVert ((n + G.girth) % G.girth) = c.getVert (n % G.girth)
+    rw [Nat.add_mod_right]
+  · have h1 : c.getVert (i % G.girth) = c.getVert (j % G.girth) := h
+    rw [Nat.mod_eq_of_lt hi, Nat.mod_eq_of_lt hj] at h1
+    exact hc.getVert_injOn' (by omega : i ≤ c.length - 1) (by omega : j ≤ c.length - 1) h1
+
+theorem IsCycleSeq.succ (hv : IsCycleSeq G v) (h3 : 3 ≤ G.girth) :
+    IsCycleSeq G fun n => v (n + 1) := by
+  have h0 : v G.girth = v 0 := by
+    have h1 := hv.period 0
+    rw [Nat.zero_add] at h1
+    exact h1
+  refine ⟨fun n => hv.adj (n + 1), fun n => ?_, fun i j hi hj h => ?_⟩
+  · show v (n + G.girth + 1) = v (n + 1)
+    have h1 : n + G.girth + 1 = n + 1 + G.girth := by omega
+    rw [h1]
+    exact hv.period (n + 1)
+  · have h' : v (i + 1) = v (j + 1) := h
+    rcases Nat.lt_or_ge (i + 1) G.girth with h1 | h1
+    · rcases Nat.lt_or_ge (j + 1) G.girth with h2 | h2
+      · have h4 := hv.inj _ _ h1 h2 h'
+        omega
+      · have h4 : j + 1 = G.girth := by omega
+        rw [h4, h0] at h'
+        have h5 := hv.inj _ _ h1 (by omega) h'
+        omega
+    · have h4 : i + 1 = G.girth := by omega
+      rcases Nat.lt_or_ge (j + 1) G.girth with h2 | h2
+      · rw [h4, h0] at h'
+        have h5 := hv.inj _ _ (by omega) h2 h'
+        omega
+      · omega
+
+/-- One may start at any vertex of the sequence. -/
+theorem IsCycleSeq.shift (hv : IsCycleSeq G v) (h3 : 3 ≤ G.girth) (n : ℕ) :
+    IsCycleSeq G fun k => v (n + k) := by
+  induction n with
+  | zero =>
+    have h1 : (fun k => v (0 + k)) = v := funext fun k => by rw [Nat.zero_add]
+    rw [h1]
+    exact hv
+  | succ n ih =>
+    have h1 : (fun k => v (n + 1 + k)) = fun k => (fun k => v (n + k)) (k + 1) := funext fun k => by
+      show v (n + 1 + k) = v (n + (k + 1))
+      have h2 : n + 1 + k = n + (k + 1) := by omega
+      rw [h2]
+    rw [h1]
+    exact ih.succ h3
+
+/-- The sequence does not turn back. -/
+theorem IsCycleSeq.ne_two (hv : IsCycleSeq G v) (h3 : 3 ≤ G.girth) (n : ℕ) :
+    v (n + 2) ≠ v n := fun h => by
+  have h1 := (hv.shift h3 n).inj 2 0 (by omega) (by omega) h
+  omega
+
+theorem IsCycleSeq.adj_iff (hv : IsCycleSeq G v) (h3 : 3 ≤ G.girth) (hdeg : ∀ x, G.degree x = 2)
+    (n : ℕ) (y : V) : G.Adj (v (n + 1)) y ↔ y = v n ∨ y = v (n + 2) :=
+  adj_iff_of_degree_two (hdeg _) (hv.adj n).symm (hv.adj (n + 1)) (hv.ne_two h3 n).symm y
+
+theorem IsCycleSeq.period_mul (hv : IsCycleSeq G v) (r q : ℕ) : v (r + G.girth * q) = v r := by
+  induction q with
+  | zero => rw [Nat.mul_zero, Nat.add_zero]
+  | succ q ih => rw [Nat.mul_succ, ← Nat.add_assoc, hv.period, ih]
+
+/-- Every vertex occurs. -/
+theorem IsCycleSeq.exists_eq (hv : IsCycleSeq G v) (h3 : 3 ≤ G.girth) (hG : G.Connected)
+    (hdeg : ∀ x, G.degree x = 2) (x : V) : ∃ n, n < G.girth ∧ v n = x := by
+  obtain ⟨n, hn⟩ : ∃ n, v n = x := by
+    refine forall_of_closed hG (S := fun x => ∃ n, v n = x) ⟨0, rfl⟩ (fun a b ha e => ?_) x
+    obtain ⟨n, hn⟩ := ha
+    have h1 : n + G.girth = n + G.girth - 1 + 1 := by omega
+    have h2 : v (n + G.girth - 1 + 1) = a := by
+      rw [← h1, hv.period, hn]
+    rw [← h2] at e
+    rcases (hv.adj_iff h3 hdeg _ b).1 e with h4 | h4
+    · exact ⟨_, h4.symm⟩
+    · exact ⟨_, h4.symm⟩
+  refine ⟨n % G.girth, Nat.mod_lt n (by omega), ?_⟩
+  rw [← hn, ← hv.period_mul (n % G.girth) (n / G.girth), Nat.mod_add_div]
+
+/-- Every edge occurs. -/
+theorem IsCycleSeq.exists_edge (hv : IsCycleSeq G v) (h3 : 3 ≤ G.girth) (hG : G.Connected)
+    (hdeg : ∀ x, G.degree x = 2) {x y : V} (e : G.Adj x y) :
+    ∃ n, n < G.girth ∧ (x = v n ∧ y = v (n + 1) ∨ x = v (n + 1) ∧ y = v n) := by
+  obtain ⟨n, hn, hx⟩ := hv.exists_eq h3 hG hdeg x
+  rcases Nat.eq_zero_or_pos n with h0 | h0
+  · -- `x` is the first vertex
+    have h1 : G.girth - 1 + 1 = 0 + G.girth := by omega
+    have h2 : v (G.girth - 1 + 1) = x := by rw [h1, hv.period, ← h0, hx]
+    have e' := e
+    rw [← h2] at e'
+    rcases (hv.adj_iff h3 hdeg _ y).1 e' with h4 | h4
+    · exact ⟨G.girth - 1, by omega, Or.inr ⟨h2.symm, h4⟩⟩
+    · refine ⟨0, by omega, Or.inl ⟨?_, ?_⟩⟩
+      · rw [← h0, hx]
+      · have h5 : G.girth - 1 + 2 = 0 + 1 + G.girth := by omega
+        rw [h4, h5, hv.period]
+  · have h1 : n - 1 + 1 = n := by omega
+    have e' := e
+    rw [← hx, ← h1] at e'
+    rcases (hv.adj_iff h3 hdeg _ y).1 e' with h4 | h4
+    · refine ⟨n - 1, by omega, Or.inr ⟨?_, h4⟩⟩
+      rw [h1, hx]
+    · refine ⟨n, hn, Or.inl ⟨hx.symm, ?_⟩⟩
+      have h5 : n - 1 + 2 = n + 1 := by omega
+      rw [h4, h5]
+
+/-- The length of the cycle. -/
+theorem IsCycleSeq.cycleLen_eq (hv : IsCycleSeq G v) (h3 : 3 ≤ G.girth) (hG : IsUnicyclic G)
+    (h0 : decorated G = 0) (hs : ∀ a b, w a b = w b a) :
+    cycleLen G w = ∑ i ∈ Finset.range G.girth, w (v i) (v (i + 1)) := by
+  classical
+  obtain ⟨hdeg, hcyc⟩ := cycle_structure hG h0
+  have h1 : cycleEdges G = (Finset.range G.girth).image fun i => s(v i, v (i + 1)) :=
+    Finset.ext fun e => by
+      rw [Finset.mem_image]
+      constructor
+      · intro he
+        obtain ⟨a, b, h2, h4⟩ := exists_of_mem_cycleEdges he
+        obtain ⟨n, hn, h5⟩ := hv.exists_edge h3 hG.connected hdeg h4.1
+        refine ⟨n, Finset.mem_range.2 hn, ?_⟩
+        rw [h2]
+        rcases h5 with ⟨h6, h7⟩ | ⟨h6, h7⟩
+        · rw [h6, h7]
+        · rw [h6, h7]
+          exact Sym2.eq_swap
+      · rintro ⟨n, -, h2⟩
+        rw [← h2]
+        exact mem_cycleEdges (hcyc _ _ (hv.adj n))
+  have h2 : ∀ i j, i < G.girth → j < G.girth → s(v i, v (i + 1)) = s(v j, v (j + 1)) → i = j :=
+    fun i j hi hj h => by
+      rcases Sym2.eq_iff.1 h with ⟨h4, -⟩ | ⟨h4, h5⟩
+      · exact hv.inj i j hi hj h4
+      · -- the other orientation: the sequence would turn back
+        exfalso
+        rcases Nat.lt_or_ge (j + 1) G.girth with h6 | h6
+        · have h7 := hv.inj i (j + 1) hi h6 h4
+          rw [h7] at h5
+          exact hv.ne_two h3 j h5
+        · have h7 : j + 1 = 0 + G.girth := by omega
+          rw [h7, hv.period] at h4
+          have h8 := hv.inj i 0 hi (by omega) h4
+          rw [h8] at h5
+          have h9 := hv.inj (0 + 1) j (by omega) hj h5
+          omega
+  unfold cycleLen
+  rw [h1, Finset.sum_image fun i hi j hj h => h2 i j (Finset.mem_range.1 (Finset.mem_coe.1 hi))
+    (Finset.mem_range.1 (Finset.mem_coe.1 hj)) h]
+  exact Finset.sum_congr rfl fun i _ => symLen_mk hs _ _
+
+/-- The curvature of the edge from `v (n + 1)` to `v (n + 2)`: this is Lemma 7.10 on the cycle. The
+distance of `v n` and `v (n + 3)` is the smaller one of the two ways around the cycle. -/
+theorem IsCycleSeq.curvature (hv : IsCycleSeq G v) (h3 : 3 ≤ G.girth) (hG : IsUnicyclic G)
+    (h0 : decorated G = 0) (h : IsGeodesic G w) (n : ℕ) :
+    lly G (simpleWalk G) w (v (n + 1)) (v (n + 2)) * w (v (n + 1)) (v (n + 2)) =
+      (3 * w (v (n + 1)) (v (n + 2)) -
+        min (w (v n) (v (n + 1)) + w (v (n + 1)) (v (n + 2)) + w (v (n + 2)) (v (n + 3)))
+          (cycleLen G w - (w (v n) (v (n + 1)) + w (v (n + 1)) (v (n + 2)) +
+            w (v (n + 2)) (v (n + 3))))) / 2 := by
+  obtain ⟨hdeg, hcyc⟩ := cycle_structure hG h0
+  have c1 : OnCycle G (v n) (v (n + 1)) := hcyc _ _ (hv.adj n)
+  have c2 : OnCycle G (v (n + 1)) (v (n + 2)) := hcyc _ _ (hv.adj (n + 1))
+  have c3 : OnCycle G (v (n + 2)) (v (n + 3)) := hcyc _ _ (hv.adj (n + 2))
+  have n1 : v n ≠ v (n + 2) := (hv.ne_two h3 n).symm
+  have n2 : v (n + 1) ≠ v (n + 3) := (hv.ne_two h3 (n + 1)).symm
+  have s1 : starLen G w (v (n + 1)) = w (v (n + 1)) (v n) + w (v (n + 1)) (v (n + 2)) :=
+    starLen_two (hv.adj_iff h3 hdeg n) n1 w
+  have s2 : starLen G w (v (n + 2)) = w (v (n + 2)) (v (n + 1)) + w (v (n + 2)) (v (n + 3)) :=
+    starLen_two (hv.adj_iff h3 hdeg (n + 1)) n2 w
+  rw [cycle_curvature_paper hG h c1 c2 c3 n1 n2 ((hdeg _).trans (hdeg _).symm),
+    c1.dist_eq hG.connected hG.card.le h c2 c3 n1 n2, s1, s2, hdeg (v (n + 1)),
+    h.symm (v (n + 1)) (v n), h.symm (v (n + 2)) (v (n + 1)), Nat.cast_ofNat]
+  ring
+
+end sequence
+
+section systems
+
+/-! The lengths `a 0, a 1, …` of the edges in cyclic order, as functions of the time: the equations
+on `C₅` near the uniform metric, and on `C₆`. -/
+
+/-- If `|x'| ≤ c`, then `x` grows at most linearly. -/
+theorem abs_sub_le_of_deriv {x x' : ℝ → ℝ} {c t : ℝ} (ht : 0 ≤ t)
+    (hd : ∀ r ∈ Set.Icc 0 t, HasDerivWithinAt x (x' r) (Set.Icc 0 t) r)
+    (h : ∀ r ∈ Set.Icc 0 t, |x' r| ≤ c) : |x t - x 0| ≤ c * t := by
+  have hl : ∀ r ∈ Set.Icc 0 t, HasDerivWithinAt (fun s => c * s) (c * 1) (Set.Icc 0 t) r :=
+    fun r _ => ((hasDerivAt_id' r).const_mul c).hasDerivWithinAt
+  have h1 := exp_mul_le (x := fun s => x s + c * s) (x' := fun r => x' r + c * 1) (C := 0) ht
+    (fun r hr => (hd r hr).fun_add (hl r hr)) fun r hr => by
+      have h2 := (abs_le.1 (h r hr)).1
+      show 0 * (x r + c * r) ≤ x' r + c * 1
+      rw [zero_mul]
+      linarith
+  have h2 := exp_mul_le (x := fun s => c * s - x s) (x' := fun r => c * 1 - x' r) (C := 0) ht
+    (fun r hr => (hl r hr).fun_sub (hd r hr)) fun r hr => by
+      have h2 := (abs_le.1 (h r hr)).2
+      show 0 * (c * r - x r) ≤ c * 1 - x' r
+      rw [zero_mul]
+      linarith
+  have h3 : Real.exp (0 * (t - 0)) * (x 0 + c * 0) ≤ x t + c * t := h1
+  have h4 : Real.exp (0 * (t - 0)) * (c * 0 - x 0) ≤ c * t - x t := h2
+  rw [zero_mul, Real.exp_zero, one_mul] at h3 h4
+  exact abs_le.2 ⟨by linarith, by linarith⟩
+
+/-- The system on `C₅` near the uniform metric. With `P = a₃ - a₅` and `Q = a₁ - a₂` it says
+`P' = -2 P + Q / 2` and `Q' = P / 2 - 3 Q / 2`. So `P + (1 + √5) / 2 Q` and `P - (√5 - 1) / 2 Q`
+are exponential functions. -/
+theorem pentagon_bound {a : ℕ → ℝ → ℝ} (hper : ∀ n s, a (n + 5) s = a n s)
+    (hd : ∀ t : ℝ, 0 ≤ t → ∀ n, ∀ r ∈ Set.Icc 0 t, HasDerivWithinAt (a (n + 1))
+      (-((3 * a (n + 1) r - (a (n + 3) r + a (n + 4) r)) / 2)) (Set.Icc 0 t) r) (n : ℕ) :
+    ∃ C : ℝ, ∀ t : ℝ, 0 ≤ t →
+      |a (n + 1) t - a (n + 2) t| ≤ C * Real.exp (-((7 - Real.sqrt 5) / 4) * t) := by
+  obtain ⟨s, hs⟩ : ∃ s : ℝ, s = Real.sqrt 5 := ⟨_, rfl⟩
+  rw [← hs]
+  have hs0 : 0 < s := by
+    rw [hs]
+    exact Real.sqrt_pos.2 (by norm_num)
+  have hss : s * s = 5 := by
+    rw [hs]
+    exact Real.mul_self_sqrt (by norm_num)
+  have e0 : ∀ C t : ℝ, C * (t - 0) = C * t := fun C t => by rw [sub_zero]
+  -- the derivatives of `P` and `Q`
+  have hP : ∀ t : ℝ, 0 ≤ t → ∀ r ∈ Set.Icc 0 t,
+      HasDerivWithinAt (fun u => a (n + 3) u - a (n + 5) u)
+        (-2 * (a (n + 3) r - a (n + 5) r) + 1 / 2 * (a (n + 1) r - a (n + 2) r))
+        (Set.Icc 0 t) r := fun t ht r hr => by
+    have d3 : HasDerivWithinAt (a (n + 3)) (-((3 * a (n + 3) r - (a (n + 5) r + a (n + 6) r)) / 2))
+      (Set.Icc 0 t) r := hd t ht (n + 2) r hr
+    have d5 : HasDerivWithinAt (a (n + 5)) (-((3 * a (n + 5) r - (a (n + 7) r + a (n + 8) r)) / 2))
+      (Set.Icc 0 t) r := hd t ht (n + 4) r hr
+    have p6 : a (n + 6) r = a (n + 1) r := hper (n + 1) r
+    have p7 : a (n + 7) r = a (n + 2) r := hper (n + 2) r
+    have p8 : a (n + 8) r = a (n + 3) r := hper (n + 3) r
+    have h1 := d3.fun_sub d5
+    have h2 : -((3 * a (n + 3) r - (a (n + 5) r + a (n + 6) r)) / 2) -
+        -((3 * a (n + 5) r - (a (n + 7) r + a (n + 8) r)) / 2) =
+        -2 * (a (n + 3) r - a (n + 5) r) + 1 / 2 * (a (n + 1) r - a (n + 2) r) := by
+      rw [p6, p7, p8]
+      ring
+    rw [h2] at h1
+    exact h1
+  have hQ : ∀ t : ℝ, 0 ≤ t → ∀ r ∈ Set.Icc 0 t,
+      HasDerivWithinAt (fun u => a (n + 1) u - a (n + 2) u)
+        (1 / 2 * (a (n + 3) r - a (n + 5) r) - 3 / 2 * (a (n + 1) r - a (n + 2) r))
+        (Set.Icc 0 t) r := fun t ht r hr => by
+    have d1 := hd t ht n r hr
+    have d2 : HasDerivWithinAt (a (n + 2)) (-((3 * a (n + 2) r - (a (n + 4) r + a (n + 5) r)) / 2))
+      (Set.Icc 0 t) r := hd t ht (n + 1) r hr
+    have h1 := d1.fun_sub d2
+    have h2 : -((3 * a (n + 1) r - (a (n + 3) r + a (n + 4) r)) / 2) -
+        -((3 * a (n + 2) r - (a (n + 4) r + a (n + 5) r)) / 2) =
+        1 / 2 * (a (n + 3) r - a (n + 5) r) - 3 / 2 * (a (n + 1) r - a (n + 2) r) := by ring
+    rw [h2] at h1
+    exact h1
+  -- the two exponential functions
+  have hy : ∀ t : ℝ, 0 ≤ t →
+      a (n + 3) t - a (n + 5) t + (1 + s) / 2 * (a (n + 1) t - a (n + 2) t) =
+        Real.exp (-((7 - s) / 4) * t) *
+          (a (n + 3) 0 - a (n + 5) 0 + (1 + s) / 2 * (a (n + 1) 0 - a (n + 2) 0)) :=
+    fun t ht => by
+      have h1 := eq_exp_of_deriv (C := -((7 - s) / 4))
+        (x := fun u => a (n + 3) u - a (n + 5) u + (1 + s) / 2 * (a (n + 1) u - a (n + 2) u)) ht
+        fun r hr => by
+          have h2 := (hP t ht r hr).fun_add ((hQ t ht r hr).const_mul ((1 + s) / 2))
+          have h3 : -2 * (a (n + 3) r - a (n + 5) r) + 1 / 2 * (a (n + 1) r - a (n + 2) r) +
+              (1 + s) / 2 * (1 / 2 * (a (n + 3) r - a (n + 5) r) -
+                3 / 2 * (a (n + 1) r - a (n + 2) r)) =
+              -((7 - s) / 4) *
+                (a (n + 3) r - a (n + 5) r + (1 + s) / 2 * (a (n + 1) r - a (n + 2) r)) := by
+            linear_combination (-(1 / 8) * (a (n + 1) r - a (n + 2) r)) * hss
+          rw [h3] at h2
+          exact h2
+      rw [e0] at h1
+      exact h1
+  have hz : ∀ t : ℝ, 0 ≤ t →
+      a (n + 3) t - a (n + 5) t - (s - 1) / 2 * (a (n + 1) t - a (n + 2) t) =
+        Real.exp (-((7 + s) / 4) * t) *
+          (a (n + 3) 0 - a (n + 5) 0 - (s - 1) / 2 * (a (n + 1) 0 - a (n + 2) 0)) :=
+    fun t ht => by
+      have h1 := eq_exp_of_deriv (C := -((7 + s) / 4))
+        (x := fun u => a (n + 3) u - a (n + 5) u - (s - 1) / 2 * (a (n + 1) u - a (n + 2) u)) ht
+        fun r hr => by
+          have h2 := (hP t ht r hr).fun_sub ((hQ t ht r hr).const_mul ((s - 1) / 2))
+          have h3 : -2 * (a (n + 3) r - a (n + 5) r) + 1 / 2 * (a (n + 1) r - a (n + 2) r) -
+              (s - 1) / 2 * (1 / 2 * (a (n + 3) r - a (n + 5) r) -
+                3 / 2 * (a (n + 1) r - a (n + 2) r)) =
+              -((7 + s) / 4) *
+                (a (n + 3) r - a (n + 5) r - (s - 1) / 2 * (a (n + 1) r - a (n + 2) r)) := by
+            linear_combination (-(1 / 8) * (a (n + 1) r - a (n + 2) r)) * hss
+          rw [h3] at h2
+          exact h2
+      rw [e0] at h1
+      exact h1
+  -- `Q` is a combination of them, and the second one decays faster
+  obtain ⟨A, hA⟩ : ∃ A : ℝ, A = a (n + 3) 0 - a (n + 5) 0 +
+    (1 + s) / 2 * (a (n + 1) 0 - a (n + 2) 0) := ⟨_, rfl⟩
+  obtain ⟨B, hB⟩ : ∃ B : ℝ, B = a (n + 3) 0 - a (n + 5) 0 -
+    (s - 1) / 2 * (a (n + 1) 0 - a (n + 2) 0) := ⟨_, rfl⟩
+  refine ⟨(|A| + |B|) / s, fun t ht => ?_⟩
+  have h1 := hy t ht
+  have h2 := hz t ht
+  rw [← hA] at h1
+  rw [← hB] at h2
+  obtain ⟨E, hE⟩ : ∃ E : ℝ, E = Real.exp (-((7 - s) / 4) * t) := ⟨_, rfl⟩
+  obtain ⟨F, hF⟩ : ∃ F : ℝ, F = Real.exp (-((7 + s) / 4) * t) := ⟨_, rfl⟩
+  have hE0 : 0 < E := by
+    rw [hE]
+    exact Real.exp_pos _
+  have hF0 : 0 < F := by
+    rw [hF]
+    exact Real.exp_pos _
+  have hFE : F ≤ E := by
+    rw [hE, hF]
+    refine Real.exp_le_exp.2 (mul_le_mul_of_nonneg_right ?_ ht)
+    linarith
+  rw [← hE] at h1 ⊢
+  rw [← hF] at h2
+  have h3 : s * (a (n + 1) t - a (n + 2) t) = E * A - F * B := by linarith
+  have h4 : s * |a (n + 1) t - a (n + 2) t| ≤ (|A| + |B|) * E := by
+    have h5 : s * |a (n + 1) t - a (n + 2) t| = |E * A - F * B| := by
+      rw [← h3, abs_mul, abs_of_pos hs0]
+    have h6 : |E * A - F * B| ≤ E * |A| + F * |B| := by
+      have h7 := abs_add_le (E * A) (-(F * B))
+      rw [abs_neg, ← sub_eq_add_neg, abs_mul, abs_mul, abs_of_pos hE0, abs_of_pos hF0] at h7
+      exact h7
+    have h7 := mul_le_mul_of_nonneg_right hFE (abs_nonneg B)
+    linarith
+  rw [div_mul_eq_mul_div, le_div_iff₀ hs0]
+  linarith
+
+/-- The system on `C₆`. The differences of opposite lengths are multiples of `e^{-3t/2}`. The
+differences of the sums of opposite lengths, multiplied by `e^{3t/2}`, have a bounded derivative. -/
+theorem hexagon_bound {a : ℕ → ℝ → ℝ} (hper : ∀ n s, a (n + 6) s = a n s)
+    (hd : ∀ t : ℝ, 0 ≤ t → ∀ n, ∀ r ∈ Set.Icc 0 t, HasDerivWithinAt (a (n + 1))
+      (-((3 * a (n + 1) r - min (a n r + a (n + 1) r + a (n + 2) r)
+        (a (n + 3) r + a (n + 4) r + a (n + 5) r)) / 2)) (Set.Icc 0 t) r) (n : ℕ) :
+    ∃ C : ℝ, ∀ t : ℝ, 0 ≤ t →
+      |a (n + 1) t - a (n + 2) t| ≤ C * ((1 + t) * Real.exp (-(3 / 2) * t)) := by
+  have e0 : ∀ C t : ℝ, C * (t - 0) = C * t := fun C t => by rw [sub_zero]
+  -- opposite lengths
+  have hδ : ∀ k, ∀ t : ℝ, 0 ≤ t → a (k + 1) t - a (k + 4) t =
+      Real.exp (-(3 / 2) * t) * (a (k + 1) 0 - a (k + 4) 0) := fun k t ht => by
+    have h1 := eq_exp_of_deriv (C := -(3 / 2)) (x := fun u => a (k + 1) u - a (k + 4) u) ht
+      fun r hr => by
+        have d1 := hd t ht k r hr
+        have d4 : HasDerivWithinAt (a (k + 4)) (-((3 * a (k + 4) r -
+            min (a (k + 3) r + a (k + 4) r + a (k + 5) r)
+              (a (k + 6) r + a (k + 7) r + a (k + 8) r)) / 2)) (Set.Icc 0 t) r :=
+          hd t ht (k + 3) r hr
+        have p6 : a (k + 6) r = a k r := hper k r
+        have p7 : a (k + 7) r = a (k + 1) r := hper (k + 1) r
+        have p8 : a (k + 8) r = a (k + 2) r := hper (k + 2) r
+        rw [p6, p7, p8, min_comm] at d4
+        have h2 := d1.fun_sub d4
+        have h3 : -((3 * a (k + 1) r - min (a k r + a (k + 1) r + a (k + 2) r)
+              (a (k + 3) r + a (k + 4) r + a (k + 5) r)) / 2) -
+            -((3 * a (k + 4) r - min (a k r + a (k + 1) r + a (k + 2) r)
+              (a (k + 3) r + a (k + 4) r + a (k + 5) r)) / 2) =
+            -(3 / 2) * (a (k + 1) r - a (k + 4) r) := by ring
+        rw [h3] at h2
+        exact h2
+    rw [e0] at h1
+    exact h1
+  -- sums of opposite lengths
+  obtain ⟨c, hc⟩ : ∃ c : ℝ, c = |a (n + 3) 0 - a (n + 6) 0| := ⟨_, rfl⟩
+  obtain ⟨f, hf⟩ : ∃ f : ℝ → ℝ, ∀ u,
+      f u = a (n + 1) u + a (n + 4) u - (a (n + 2) u + a (n + 5) u) := ⟨_, fun _ => rfl⟩
+  have hF : ∀ t : ℝ, 0 ≤ t → |Real.exp (3 / 2 * t) * f t - f 0| ≤ c * t := fun t ht => by
+    have h1 : ∀ r ∈ Set.Icc 0 t, HasDerivWithinAt f (-(3 / 2) * f r +
+        (min (a n r + a (n + 1) r + a (n + 2) r) (a (n + 3) r + a (n + 4) r + a (n + 5) r) -
+          min (a (n + 1) r + a (n + 2) r + a (n + 3) r) (a (n + 4) r + a (n + 5) r + a n r)))
+        (Set.Icc 0 t) r := fun r hr => by
+      have d1 := hd t ht n r hr
+      have d2 : HasDerivWithinAt (a (n + 2)) (-((3 * a (n + 2) r -
+          min (a (n + 1) r + a (n + 2) r + a (n + 3) r)
+            (a (n + 4) r + a (n + 5) r + a (n + 6) r)) / 2)) (Set.Icc 0 t) r :=
+        hd t ht (n + 1) r hr
+      have d4 : HasDerivWithinAt (a (n + 4)) (-((3 * a (n + 4) r -
+          min (a (n + 3) r + a (n + 4) r + a (n + 5) r)
+            (a (n + 6) r + a (n + 7) r + a (n + 8) r)) / 2)) (Set.Icc 0 t) r :=
+        hd t ht (n + 3) r hr
+      have d5 : HasDerivWithinAt (a (n + 5)) (-((3 * a (n + 5) r -
+          min (a (n + 4) r + a (n + 5) r + a (n + 6) r)
+            (a (n + 7) r + a (n + 8) r + a (n + 9) r)) / 2)) (Set.Icc 0 t) r :=
+        hd t ht (n + 4) r hr
+      have p6 : a (n + 6) r = a n r := hper n r
+      have p7 : a (n + 7) r = a (n + 1) r := hper (n + 1) r
+      have p8 : a (n + 8) r = a (n + 2) r := hper (n + 2) r
+      have p9 : a (n + 9) r = a (n + 3) r := hper (n + 3) r
+      rw [p6] at d2
+      rw [p6, p7, p8, min_comm] at d4
+      rw [p6, p7, p8, p9, min_comm] at d5
+      have h2 := (d1.fun_add d4).fun_sub (d2.fun_add d5)
+      have h3 : -((3 * a (n + 1) r - min (a n r + a (n + 1) r + a (n + 2) r)
+              (a (n + 3) r + a (n + 4) r + a (n + 5) r)) / 2) +
+            -((3 * a (n + 4) r - min (a n r + a (n + 1) r + a (n + 2) r)
+              (a (n + 3) r + a (n + 4) r + a (n + 5) r)) / 2) -
+          (-((3 * a (n + 2) r - min (a (n + 1) r + a (n + 2) r + a (n + 3) r)
+              (a (n + 4) r + a (n + 5) r + a n r)) / 2) +
+            -((3 * a (n + 5) r - min (a (n + 1) r + a (n + 2) r + a (n + 3) r)
+              (a (n + 4) r + a (n + 5) r + a n r)) / 2)) =
+          -(3 / 2) * f r +
+            (min (a n r + a (n + 1) r + a (n + 2) r) (a (n + 3) r + a (n + 4) r + a (n + 5) r) -
+              min (a (n + 1) r + a (n + 2) r + a (n + 3) r)
+                (a (n + 4) r + a (n + 5) r + a n r)) := by
+        rw [hf r]
+        ring
+      rw [h3] at h2
+      exact h2.congr (fun u _ => hf u) (hf r)
+    have h2 : ∀ r ∈ Set.Icc 0 t, HasDerivWithinAt (fun u => Real.exp (3 / 2 * u) * f u)
+        (Real.exp (3 / 2 * r) * (3 / 2 * 1) * f r + Real.exp (3 / 2 * r) * (-(3 / 2) * f r +
+          (min (a n r + a (n + 1) r + a (n + 2) r) (a (n + 3) r + a (n + 4) r + a (n + 5) r) -
+            min (a (n + 1) r + a (n + 2) r + a (n + 3) r) (a (n + 4) r + a (n + 5) r + a n r))))
+        (Set.Icc 0 t) r := fun r hr =>
+      ((hasDerivAt_id' r).const_mul (3 / 2 : ℝ)).exp.hasDerivWithinAt.fun_mul (h1 r hr)
+    have h3 := abs_sub_le_of_deriv (c := c) ht h2 fun r hr => by
+      -- the two minima differ by at most `|a (n + 3) - a (n + 6)|`
+      have h4 : a (n + 3) r - a n r = Real.exp (-(3 / 2) * r) * (a (n + 3) 0 - a (n + 6) 0) := by
+        have h5 := hδ (n + 2) r hr.1
+        have h6 : a (n + 2 + 4) r = a n r := hper n r
+        rw [h6] at h5
+        exact h5
+      have h5 : |a (n + 3) r - a n r| = Real.exp (-(3 / 2) * r) * c := by
+        rw [h4, abs_mul, abs_of_pos (Real.exp_pos _), hc]
+      have h6 : |min (a n r + a (n + 1) r + a (n + 2) r) (a (n + 3) r + a (n + 4) r + a (n + 5) r) -
+          min (a (n + 1) r + a (n + 2) r + a (n + 3) r) (a (n + 4) r + a (n + 5) r + a n r)| ≤
+          |a (n + 3) r - a n r| := by
+        obtain ⟨b1, b2⟩ := abs_le.1 (le_refl |a (n + 3) r - a n r|)
+        have m1 := min_le_left (a n r + a (n + 1) r + a (n + 2) r)
+          (a (n + 3) r + a (n + 4) r + a (n + 5) r)
+        have m2 := min_le_right (a n r + a (n + 1) r + a (n + 2) r)
+          (a (n + 3) r + a (n + 4) r + a (n + 5) r)
+        have m3 := min_le_left (a (n + 1) r + a (n + 2) r + a (n + 3) r)
+          (a (n + 4) r + a (n + 5) r + a n r)
+        have m4 := min_le_right (a (n + 1) r + a (n + 2) r + a (n + 3) r)
+          (a (n + 4) r + a (n + 5) r + a n r)
+        have m5 : min (a n r + a (n + 1) r + a (n + 2) r)
+            (a (n + 3) r + a (n + 4) r + a (n + 5) r) - |a (n + 3) r - a n r| ≤
+            min (a (n + 1) r + a (n + 2) r + a (n + 3) r) (a (n + 4) r + a (n + 5) r + a n r) :=
+          le_min (by linarith) (by linarith)
+        have m6 : min (a (n + 1) r + a (n + 2) r + a (n + 3) r)
+            (a (n + 4) r + a (n + 5) r + a n r) - |a (n + 3) r - a n r| ≤
+            min (a n r + a (n + 1) r + a (n + 2) r) (a (n + 3) r + a (n + 4) r + a (n + 5) r) :=
+          le_min (by linarith) (by linarith)
+        exact abs_le.2 ⟨by linarith, by linarith⟩
+      obtain ⟨M, hM⟩ : ∃ M : ℝ, M =
+          min (a n r + a (n + 1) r + a (n + 2) r) (a (n + 3) r + a (n + 4) r + a (n + 5) r) -
+            min (a (n + 1) r + a (n + 2) r + a (n + 3) r) (a (n + 4) r + a (n + 5) r + a n r) :=
+        ⟨_, rfl⟩
+      rw [← hM, h5] at h6
+      rw [← hM]
+      have h7 : Real.exp (3 / 2 * r) * (3 / 2 * 1) * f r +
+          Real.exp (3 / 2 * r) * (-(3 / 2) * f r + M) = Real.exp (3 / 2 * r) * M := by ring
+      have h8 : Real.exp (3 / 2 * r) * Real.exp (-(3 / 2) * r) = 1 := by
+        have h9 : 3 / 2 * r + -(3 / 2) * r = 0 := by ring
+        rw [← Real.exp_add, h9, Real.exp_zero]
+      rw [h7, abs_mul, abs_of_pos (Real.exp_pos _)]
+      calc Real.exp (3 / 2 * r) * |M|
+          ≤ Real.exp (3 / 2 * r) * (Real.exp (-(3 / 2) * r) * c) :=
+            mul_le_mul_of_nonneg_left h6 (Real.exp_pos _).le
+        _ = c := by rw [← mul_assoc, h8, one_mul]
+    have h4 : |Real.exp (3 / 2 * t) * f t - Real.exp (3 / 2 * 0) * f 0| ≤ c * t := h3
+    rw [mul_zero, Real.exp_zero, one_mul] at h4
+    exact h4
+  -- the difference of consecutive lengths
+  obtain ⟨A, hA⟩ : ∃ A : ℝ, A = a (n + 1) 0 - a (n + 4) 0 := ⟨_, rfl⟩
+  obtain ⟨B, hB⟩ : ∃ B : ℝ, B = a (n + 2) 0 - a (n + 5) 0 := ⟨_, rfl⟩
+  have hc0 : 0 ≤ c := by
+    rw [hc]
+    exact abs_nonneg _
+  refine ⟨|f 0| + c + |A| + |B|, fun t ht => ?_⟩
+  obtain ⟨E, hE⟩ : ∃ E : ℝ, E = Real.exp (-(3 / 2) * t) := ⟨_, rfl⟩
+  have hE0 : 0 < E := by
+    rw [hE]
+    exact Real.exp_pos _
+  have h1 : a (n + 1) t - a (n + 4) t = E * A := by
+    rw [hE, hA]
+    exact hδ n t ht
+  have h2 : a (n + 2) t - a (n + 5) t = E * B := by
+    rw [hE, hB]
+    exact hδ (n + 1) t ht
+  have h3 : |f t| ≤ E * (|f 0| + c * t) := by
+    have h4 : E * Real.exp (3 / 2 * t) = 1 := by
+      have h5 : -(3 / 2) * t + 3 / 2 * t = 0 := by ring
+      rw [hE, ← Real.exp_add, h5, Real.exp_zero]
+    have h5 : |Real.exp (3 / 2 * t) * f t| ≤ |f 0| + c * t := by
+      have h6 := abs_add_le (Real.exp (3 / 2 * t) * f t - f 0) (f 0)
+      rw [sub_add_cancel] at h6
+      have h7 := hF t ht
+      linarith
+    have h6 := mul_le_mul_of_nonneg_left h5 hE0.le
+    rw [abs_mul, abs_of_pos (Real.exp_pos _), ← mul_assoc, h4, one_mul] at h6
+    exact h6
+  have h4 : 2 * (a (n + 1) t - a (n + 2) t) = f t + (E * A - E * B) := by
+    have h5 := hf t
+    linarith
+  have h5 : |E * A - E * B| ≤ E * (|A| + |B|) := by
+    have h6 := abs_add_le (E * A) (-(E * B))
+    rw [abs_neg, ← sub_eq_add_neg, abs_mul, abs_mul, abs_of_pos hE0] at h6
+    linarith
+  have h6 : 2 * |a (n + 1) t - a (n + 2) t| ≤ |f t| + |E * A - E * B| := by
+    have h7 := abs_add_le (f t) (E * A - E * B)
+    rw [← h4, abs_mul, abs_of_pos two_pos] at h7
+    exact h7
+  rw [← hE]
+  have k1 := mul_nonneg hE0.le (abs_nonneg (f 0))
+  have k2 := mul_nonneg hE0.le hc0
+  have k3 := mul_nonneg hE0.le (add_nonneg (abs_nonneg A) (abs_nonneg B))
+  have k4 := mul_nonneg k1 ht
+  have k5 := mul_nonneg k2 ht
+  have k6 := mul_nonneg k3 ht
+  linarith
+
+end systems
+
+section assembly
+
+theorem sum_range_five (f : ℕ → ℝ) :
+    ∑ i ∈ Finset.range 5, f i = f 0 + f 1 + f 2 + f 3 + f 4 := by
+  rw [Finset.sum_range_succ, Finset.sum_range_succ, Finset.sum_range_succ, Finset.sum_range_succ,
+    Finset.sum_range_succ, Finset.sum_range_zero, zero_add]
+
+theorem sum_range_six (f : ℕ → ℝ) :
+    ∑ i ∈ Finset.range 6, f i = f 0 + f 1 + f 2 + f 3 + f 4 + f 5 := by
+  rw [Finset.sum_range_succ, sum_range_five]
+
+/-- If consecutive functions differ by `O(ψ)`, then so do all of them, up to any index. -/
+theorem exists_uniform_bound {a : ℕ → ℝ → ℝ} {ψ : ℝ → ℝ} (hψ : ∀ t : ℝ, 0 ≤ t → 0 ≤ ψ t)
+    (h : ∀ n, ∃ C : ℝ, ∀ t : ℝ, 0 ≤ t → |a (n + 1) t - a (n + 2) t| ≤ C * ψ t) (N : ℕ) :
+    ∃ C : ℝ, 0 ≤ C ∧ ∀ t : ℝ, 0 ≤ t → ∀ n, n ≤ N → |a (n + 1) t - a 1 t| ≤ C * ψ t := by
+  induction N with
+  | zero =>
+    refine ⟨0, le_rfl, fun t _ n hn => ?_⟩
+    have h1 : n = 0 := by omega
+    have h2 : a (0 + 1) t - a 1 t = 0 := sub_self _
+    rw [h1, h2, abs_zero, zero_mul]
+  | succ N ih =>
+    obtain ⟨C, hC, h1⟩ := ih
+    obtain ⟨D, h2⟩ := h N
+    refine ⟨C + |D|, add_nonneg hC (abs_nonneg D), fun t ht n hn => ?_⟩
+    have h3 := mul_nonneg (abs_nonneg D) (hψ t ht)
+    rcases Nat.lt_or_ge N n with h4 | h4
+    · have h5 : n = N + 1 := by omega
+      have h6 := h1 t ht N le_rfl
+      have h7 := h2 t ht
+      rw [abs_sub_comm] at h7
+      have h8 := abs_sub_le (a (N + 2) t) (a (N + 1) t) (a 1 t)
+      have h9 := mul_le_mul_of_nonneg_right (le_abs_self D) (hψ t ht)
+      rw [h5]
+      show |a (N + 2) t - a 1 t| ≤ (C + |D|) * ψ t
+      linarith
+    · have h5 := h1 t ht n h4
+      linarith
+
+/-- If the lengths of consecutive edges of the cycle differ by `O(ψ)` from the time `S` on, then so
+do the lengths of all edges. -/
+theorem IsCycleSeq.exists_bound {v : ℕ → V} (hv : IsCycleSeq G v) (h3 : 3 ≤ G.girth)
+    (hG : IsUnicyclic G) (h0 : decorated G = 0) {w : ℝ → V → V → ℝ} {S : ℝ}
+    (hs : ∀ t : ℝ, S ≤ t → ∀ x y, w t x y = w t y x) {ψ : ℝ → ℝ} (hψ : ∀ t : ℝ, 0 ≤ t → 0 ≤ ψ t)
+    (h : ∀ n, ∃ C : ℝ, ∀ t : ℝ, 0 ≤ t →
+      |w (t + S) (v (n + 1)) (v (n + 2)) - w (t + S) (v (n + 2)) (v (n + 3))| ≤ C * ψ t) :
+    ∃ C : ℝ, 0 ≤ C ∧ ∀ t : ℝ, S ≤ t → ∀ x y, G.Adj x y →
+      |w t x y - w t (v 1) (v 2)| ≤ C * ψ (t - S) := by
+  obtain ⟨hdeg, -⟩ := cycle_structure hG h0
+  obtain ⟨C, hC, h1⟩ := exists_uniform_bound (a := fun n t => w (t + S) (v n) (v (n + 1))) hψ h
+    (2 * G.girth)
+  refine ⟨C, hC, fun t ht x y e => ?_⟩
+  obtain ⟨i, hi, h2⟩ := hv.exists_edge h3 hG.connected hdeg e
+  have h4 : |w (t - S + S) (v (i + G.girth - 1 + 1)) (v (i + G.girth - 1 + 1 + 1)) -
+      w (t - S + S) (v 1) (v 2)| ≤ C * ψ (t - S) :=
+    h1 (t - S) (sub_nonneg.2 ht) (i + G.girth - 1) (by omega)
+  have h5 : i + G.girth - 1 + 1 = i + G.girth := by omega
+  have h6 : i + G.girth + 1 = i + 1 + G.girth := by omega
+  rw [h5, h6, hv.period, hv.period, sub_add_cancel] at h4
+  rcases h2 with ⟨hx, hy⟩ | ⟨hx, hy⟩
+  · rw [hx, hy]
+    exact h4
+  · rw [hx, hy, hs t ht (v (i + 1)) (v i)]
+    exact h4
+
+/-- Let all lengths, multiplied by a positive function `E`, converge to `c > 0`, and let them differ
+from the length of one edge by `O(φ)`, after multiplication by `E`. Then the distance to the uniform
+metric in Hilbert's projective metric is `O(φ)`. -/
+theorem hilbertDist_one_isBigO {w : ℝ → V → V → ℝ}
+    (hw : ∀ t : ℝ, 0 ≤ t → ∀ x y, G.Adj x y → 0 < w t x y) {E φ : ℝ → ℝ} (hE0 : ∀ t, 0 < E t)
+    {c K T : ℝ} (hc : 0 < c)
+    (hlim : ∀ x y, G.Adj x y → Tendsto (fun t => E t * w t x y) atTop (𝓝 c)) {x₀ y₀ : V}
+    (e₀ : G.Adj x₀ y₀) (h : ∀ t : ℝ, T ≤ t → ∀ x y, G.Adj x y →
+      E t * |w t x y - w t x₀ y₀| ≤ K * φ t) :
+    (fun t => hilbertDist G (w t) fun _ _ => 1) =O[atTop] φ := by
+  have h1 : ∀ᶠ t in atTop, ∀ e : Edge G, 4 / 5 * c < E t * w t e.1.1 e.1.2 :=
+    eventually_all.2 fun e => (hlim _ _ e.2).eventually_const_lt (by linarith)
+  have h2 : ∀ᶠ t in atTop, ∀ e : Edge G, E t * w t e.1.1 e.1.2 < 6 / 5 * c :=
+    eventually_all.2 fun e => (hlim _ _ e.2).eventually_lt_const (by linarith)
+  refine Asymptotics.IsBigO.of_bound |5 * c⁻¹ * K| ?_
+  filter_upwards [h1, h2, eventually_ge_atTop (0 : ℝ), eventually_ge_atTop T] with t k1 k2 k3 k4
+  obtain ⟨W, hW⟩ : ∃ W : ℝ, W = w t x₀ y₀ := ⟨_, rfl⟩
+  have hW0 : 0 < W := by
+    rw [hW]
+    exact hw t k3 x₀ y₀ e₀
+  have a1 : 4 / 5 * c < E t * W := by
+    rw [hW]
+    exact k1 ⟨(x₀, y₀), e₀⟩
+  have a2 : E t * W < 6 / 5 * c := by
+    rw [hW]
+    exact k2 ⟨(x₀, y₀), e₀⟩
+  have hEW := mul_pos (hE0 t) hW0
+  have hW1 : W⁻¹ * W = 1 := inv_mul_cancel₀ hW0.ne'
+  have hc1 : c⁻¹ * c = 1 := inv_mul_cancel₀ hc.ne'
+  -- the error relative to the length `W`
+  obtain ⟨ε, hε⟩ : ∃ ε : ℝ, ε = min (1 / 2) (5 / 4 * c⁻¹ * (K * φ t)) := ⟨_, rfl⟩
+  have hb : ∀ x y, G.Adj x y → |W⁻¹ * w t x y - 1| ≤ ε * 1 := fun x y e => by
+    have b1 : 4 / 5 * c < E t * w t x y := k1 ⟨(x, y), e⟩
+    have b2 : E t * w t x y < 6 / 5 * c := k2 ⟨(x, y), e⟩
+    have b3 := h t k4 x y e
+    rw [← hW] at b3
+    have b4 : |W⁻¹ * w t x y - 1| * (E t * W) = E t * |w t x y - W| := by
+      have b5 : W⁻¹ * w t x y - 1 = W⁻¹ * (w t x y - W) := by
+        rw [mul_sub, hW1]
+      rw [b5, abs_mul, abs_of_pos (inv_pos.2 hW0)]
+      calc W⁻¹ * |w t x y - W| * (E t * W) = W⁻¹ * W * (E t * |w t x y - W|) := by ring
+        _ = E t * |w t x y - W| := by rw [hW1, one_mul]
+    rw [mul_one, hε]
+    refine le_min (le_of_mul_le_mul_right ?_ hEW) (le_of_mul_le_mul_right ?_ hEW)
+    · have b5 : E t * |w t x y - W| ≤ 2 / 5 * c := by
+        have b6 : E t * |w t x y - W| = |E t * w t x y - E t * W| := by
+          rw [← mul_sub, abs_mul, abs_of_pos (hE0 t)]
+        rw [b6]
+        exact abs_le.2 ⟨by linarith, by linarith⟩
+      rw [b4]
+      linarith
+    · have b5 : 0 ≤ K * φ t := (mul_nonneg (hE0 t).le (abs_nonneg _)).trans b3
+      have b6 : 0 ≤ 5 / 4 * c⁻¹ * (K * φ t) :=
+        mul_nonneg (mul_nonneg (by norm_num) (inv_pos.2 hc).le) b5
+      have b7 := mul_le_mul_of_nonneg_left a1.le b6
+      have b8 : 5 / 4 * c⁻¹ * (K * φ t) * (4 / 5 * c) = c⁻¹ * c * (K * φ t) := by ring
+      rw [b8, hc1, one_mul] at b7
+      rw [b4]
+      exact b3.trans b7
+  have hε0 : 0 ≤ ε := by
+    have b1 := hb x₀ y₀ e₀
+    rw [mul_one] at b1
+    exact (abs_nonneg _).trans b1
+  have hε1 : ε ≤ 1 / 2 := by
+    rw [hε]
+    exact min_le_left _ _
+  have hε2 : ε ≤ 5 / 4 * c⁻¹ * (K * φ t) := by
+    rw [hε]
+    exact min_le_right _ _
+  have h3 := abs_hilbertDist_le ⟨x₀, y₀, e₀⟩ (hw t k3) (fun _ _ _ => one_pos) (inv_pos.2 hW0) hε0
+    hε1 hb
+  have h4 : 4 * ε ≤ |5 * c⁻¹ * K * φ t| := by
+    refine le_trans ?_ (le_abs_self _)
+    linarith
+  rw [Real.norm_eq_abs, Real.norm_eq_abs, ← abs_mul]
+  exact h3.trans h4
+
+/-- The cycle `C_g` has `g` edges. -/
+theorem cycleLen_one (hG : IsUnicyclic G) (h0 : decorated G = 0) :
+    cycleLen G (fun _ _ => 1) = (G.girth : ℝ) := by
+  obtain ⟨h3, v, hv⟩ := hG.exists_cycleSeq
+  have h4 : cycleLen G (fun _ _ => 1) = ∑ _i ∈ Finset.range G.girth, (1 : ℝ) :=
+    hv.cycleLen_eq h3 hG h0 fun _ _ => rfl
+  rw [h4, Finset.sum_const, Finset.card_range, nsmul_eq_mul, mul_one]
+
+/-- The constant of the uniform metric on the cycle `C_g`. -/
+theorem cycle_constant_eq (hG : IsUnicyclic G) (h0 : decorated G = 0) {κ : ℝ}
+    (h : IsEinstein G (simpleWalk G) (fun _ _ => 1) κ) :
+    κ = (3 - min 3 ((G.girth : ℝ) - 3)) / 2 := by
+  obtain ⟨h3, v, hv⟩ := hG.exists_cycleSeq
+  have h1 : lly G (simpleWalk G) (fun _ _ => 1) (v 1) (v 2) * 1 =
+      (3 * 1 - min (1 + 1 + 1) (cycleLen G (fun _ _ => 1) - (1 + 1 + 1))) / 2 :=
+    hv.curvature h3 hG h0 h.isGeodesic 0
+  have h4 : lly G (simpleWalk G) (fun _ _ => 1) (v 1) (v 2) = κ :=
+    (h.isEinsteinMetric hG.connected.preconnected).curv _ _ (hv.adj 1)
+  have h5 : (1 : ℝ) + 1 + 1 = 3 := by norm_num
+  rw [cycleLen_one hG h0, h4, h5, mul_one, mul_one] at h1
+  exact h1
+
+/-- On the cycle `C_g`, `g ≥ 5`, the lengths are geodesic from some time on, and `e^{κ t} w(t)`
+converges to a constant function. -/
+theorem cycle_eventually (hG : IsUnicyclic G) (h0 : decorated G = 0) (h5 : 5 ≤ G.girth)
+    {w : ℝ → V → V → ℝ} (hw : IsSolution G (simpleWalk G) w) :
+    ∃ κ c T : ℝ, κ = (3 - min 3 ((G.girth : ℝ) - 3)) / 2 ∧ 0 < c ∧ 0 ≤ T ∧
+      (∀ t : ℝ, T ≤ t → IsGeodesic G (w t)) ∧ ∀ x y, G.Adj x y →
+        Tendsto (fun t => Real.exp (κ * t) * w t x y) atTop (𝓝 c) := by
+  obtain ⟨κ, hκ, hflow⟩ := cycle_flow_paper hG h0 (by omega) (by omega)
+  obtain ⟨c, hc, hlim⟩ := hflow w hw
+  obtain ⟨_, _, -, hgeo⟩ := unicyclic_flow_paper hG (fun h => by omega) fun h => by omega
+  obtain ⟨⟨T, hT, hT'⟩, -⟩ := hgeo w hw
+  exact ⟨κ, c, T, cycle_constant_eq hG h0 hκ, hc, hT, hT', hlim⟩
+
+/-- The equation for the length of the edge from `v (n + 1)` to `v (n + 2)`. -/
+theorem IsCycleSeq.hasDeriv {v : ℕ → V} (hv : IsCycleSeq G v) (h3 : 3 ≤ G.girth)
+    (hG : IsUnicyclic G) (h0 : decorated G = 0) {w : ℝ → V → V → ℝ}
+    (hw : IsSolution G (simpleWalk G) w) {t r : ℝ} (hr : r ∈ Set.Icc 0 t)
+    (hg : IsGeodesic G (w r)) (n : ℕ) :
+    HasDerivWithinAt (fun s => w s (v (n + 1)) (v (n + 2)))
+      (-((3 * w r (v (n + 1)) (v (n + 2)) -
+        min (w r (v n) (v (n + 1)) + w r (v (n + 1)) (v (n + 2)) + w r (v (n + 2)) (v (n + 3)))
+          (∑ i ∈ Finset.range G.girth, w r (v (n + i)) (v (n + i + 1)) -
+            (w r (v n) (v (n + 1)) + w r (v (n + 1)) (v (n + 2)) +
+              w r (v (n + 2)) (v (n + 3))))) / 2)) (Set.Icc 0 t) r := by
+  have h1 : HasDerivWithinAt (fun s => w s (v (n + 1)) (v (n + 2)))
+      (-(lly G (simpleWalk G) (w r) (v (n + 1)) (v (n + 2)) * w r (v (n + 1)) (v (n + 2))))
+      (Set.Icc 0 t) r := hw.deriv_Icc hr (hv.adj (n + 1))
+  have h2 : cycleLen G (w r) =
+      ∑ i ∈ Finset.range G.girth, w r (v (n + i)) (v (n + i + 1)) :=
+    (hv.shift h3 n).cycleLen_eq h3 hG h0 hg.symm
+  rw [hv.curvature h3 hG h0 hg n, h2] at h1
+  exact h1
+
+/-- **Theorem 7.11 (c)**, the rate for `g = 5`. -/
+theorem pentagon_rate (hG : IsUnicyclic G) (h0 : decorated G = 0) (h5 : G.girth = 5)
+    {w : ℝ → V → V → ℝ} (hw : IsSolution G (simpleWalk G) w) :
+    (fun t => hilbertDist G (w t) fun _ _ => 1) =O[atTop]
+      fun t => Real.exp (-(1 - Real.cos (2 * Real.pi / 5)) * t) := by
+  obtain ⟨κ, c, T, hκ, hc, hT, hgeo, hlim⟩ := cycle_eventually hG h0 (by omega) hw
+  obtain ⟨h3, v, hv⟩ := hG.exists_cycleSeq
+  have hκ' : κ = 1 / 2 := by
+    have h1 : min 3 (((5 : ℕ) : ℝ) - 3) = 2 := by
+      rw [Nat.cast_ofNat]
+      have h2 : (5 : ℝ) - 3 = 2 := by norm_num
+      rw [h2]
+      exact min_eq_right (by norm_num)
+    rw [hκ, h5, h1]
+    norm_num
+  -- from some time on, three consecutive edges are longer than the other two
+  have h1 : ∀ᶠ t in atTop, ∀ e : Edge G, 5 / 6 * c < Real.exp (κ * t) * w t e.1.1 e.1.2 :=
+    eventually_all.2 fun e => (hlim _ _ e.2).eventually_const_lt (by linarith)
+  have h2 : ∀ᶠ t in atTop, ∀ e : Edge G, Real.exp (κ * t) * w t e.1.1 e.1.2 < 7 / 6 * c :=
+    eventually_all.2 fun e => (hlim _ _ e.2).eventually_lt_const (by linarith)
+  obtain ⟨T', hT'⟩ := eventually_atTop.1 (h1.and h2)
+  obtain ⟨S, hS⟩ : ∃ S : ℝ, S = max T T' := ⟨_, rfl⟩
+  have hS1 : T ≤ S := by
+    rw [hS]
+    exact le_max_left _ _
+  have hS2 : T' ≤ S := by
+    rw [hS]
+    exact le_max_right _ _
+  have hS0 : 0 ≤ S := hT.trans hS1
+  have hw' := hw.shift hS0
+  have hcons := pentagon_bound (a := fun n t => w (t + S) (v n) (v (n + 1))) (fun n t => by
+      have h4 : v (n + 5) = v n := by
+        rw [← h5]
+        exact hv.period n
+      have h6 : v (n + 5 + 1) = v (n + 1) := by
+        have h7 : n + 5 + 1 = n + 1 + G.girth := by omega
+        rw [h7]
+        exact hv.period (n + 1)
+      show w (t + S) (v (n + 5)) (v (n + 5 + 1)) = w (t + S) (v n) (v (n + 1))
+      rw [h4, h6]) fun t ht n r hr => by
+    have hr0 : S ≤ r + S := by linarith [hr.1]
+    have h4 := hv.hasDeriv h3 hG h0 hw' hr (hgeo (r + S) (hS1.trans hr0)) n
+    obtain ⟨b1, b2⟩ := hT' (r + S) (hS2.trans hr0)
+    have hE := Real.exp_pos (κ * (r + S))
+    -- the lengths of the five edges
+    obtain ⟨p, hp⟩ : ∃ p : ℕ → ℝ, ∀ i, p i = w (r + S) (v (n + i)) (v (n + i + 1)) :=
+      ⟨_, fun _ => rfl⟩
+    have hsum : ∑ i ∈ Finset.range G.girth, w (r + S) (v (n + i)) (v (n + i + 1)) =
+        p 0 + p 1 + p 2 + p 3 + p 4 := by
+      rw [h5, sum_range_five, hp 0, hp 1, hp 2, hp 3, hp 4]
+    have q0 : w (r + S) (v n) (v (n + 1)) = p 0 := (hp 0).symm
+    have q1 : w (r + S) (v (n + 1)) (v (n + 2)) = p 1 := (hp 1).symm
+    have q2 : w (r + S) (v (n + 2)) (v (n + 3)) = p 2 := (hp 2).symm
+    have hlow : ∀ i, 5 / 6 * c < Real.exp (κ * (r + S)) * p i := fun i => by
+      rw [hp i]
+      exact b1 ⟨(v (n + i), v (n + i + 1)), hv.adj (n + i)⟩
+    have hupp : ∀ i, Real.exp (κ * (r + S)) * p i < 7 / 6 * c := fun i => by
+      rw [hp i]
+      exact b2 ⟨(v (n + i), v (n + i + 1)), hv.adj (n + i)⟩
+    have hmin : min (p 0 + p 1 + p 2) (p 0 + p 1 + p 2 + p 3 + p 4 - (p 0 + p 1 + p 2)) =
+        p 3 + p 4 := by
+      have h6 : p 0 + p 1 + p 2 + p 3 + p 4 - (p 0 + p 1 + p 2) = p 3 + p 4 := by ring
+      rw [h6]
+      refine min_eq_right (le_of_mul_le_mul_right ?_ hE)
+      have := hlow 0
+      have := hlow 1
+      have := hlow 2
+      have := hupp 3
+      have := hupp 4
+      linarith
+    have h6 : HasDerivWithinAt (fun s => w (s + S) (v (n + 1)) (v (n + 2)))
+        (-((3 * w (r + S) (v (n + 1)) (v (n + 2)) -
+          min (w (r + S) (v n) (v (n + 1)) + w (r + S) (v (n + 1)) (v (n + 2)) +
+              w (r + S) (v (n + 2)) (v (n + 3)))
+            (∑ i ∈ Finset.range G.girth, w (r + S) (v (n + i)) (v (n + i + 1)) -
+              (w (r + S) (v n) (v (n + 1)) + w (r + S) (v (n + 1)) (v (n + 2)) +
+                w (r + S) (v (n + 2)) (v (n + 3))))) / 2)) (Set.Icc 0 t) r := h4
+    rw [hsum, q0, q1, q2, hmin, hp 1, hp 3, hp 4] at h6
+    exact h6
+  obtain ⟨C, -, hbound⟩ := hv.exists_bound h3 hG h0 (S := S)
+    (fun t ht => hw.symm t (Set.mem_Ici.2 (hS0.trans ht))) (fun t _ => (Real.exp_pos _).le) hcons
+  -- the rate
+  have hcos : Real.cos (2 * Real.pi / 5) = (Real.sqrt 5 - 1) / 4 := by
+    have h4 : 2 * Real.pi / 5 = 2 * (Real.pi / 5) := by ring
+    have h6 : Real.sqrt 5 * Real.sqrt 5 = 5 := Real.mul_self_sqrt (by norm_num)
+    rw [h4, Real.cos_two_mul, Real.cos_pi_div_five]
+    linear_combination (1 / 8) * h6
+  refine hilbertDist_one_isBigO (fun t ht => hw.pos t (Set.mem_Ici.2 ht))
+    (E := fun t => Real.exp (κ * t)) (fun t => Real.exp_pos _) hc hlim (hv.adj 1) (T := S)
+    (K := C * Real.exp ((7 - Real.sqrt 5) / 4 * S)) fun t ht x y e => ?_
+  have h4 := mul_le_mul_of_nonneg_left (hbound t ht x y e) (Real.exp_pos (κ * t)).le
+  have h6 : Real.exp (κ * t) * (C * Real.exp (-((7 - Real.sqrt 5) / 4) * (t - S))) =
+      C * Real.exp ((7 - Real.sqrt 5) / 4 * S) *
+        Real.exp (-(1 - Real.cos (2 * Real.pi / 5)) * t) := by
+    have h7 : κ * t + -((7 - Real.sqrt 5) / 4) * (t - S) =
+        (7 - Real.sqrt 5) / 4 * S + -(1 - Real.cos (2 * Real.pi / 5)) * t := by
+      rw [hκ', hcos]
+      ring
+    rw [mul_left_comm, ← Real.exp_add, h7, Real.exp_add, mul_assoc]
+  rw [h6] at h4
+  exact h4
+
+/-- **Theorem 7.11 (c)**, the rate for `g = 6`. -/
+theorem hexagon_rate (hG : IsUnicyclic G) (h0 : decorated G = 0) (h6 : G.girth = 6)
+    {w : ℝ → V → V → ℝ} (hw : IsSolution G (simpleWalk G) w) :
+    (fun t => hilbertDist G (w t) fun _ _ => 1) =O[atTop]
+      fun t => t * Real.exp (-(3 / 2) * t) := by
+  obtain ⟨κ, c, S, hκ, hc, hS0, hgeo, hlim⟩ := cycle_eventually hG h0 (by omega) hw
+  obtain ⟨h3, v, hv⟩ := hG.exists_cycleSeq
+  have hκ' : κ = 0 := by
+    have h1 : min 3 (((6 : ℕ) : ℝ) - 3) = 3 := by
+      rw [Nat.cast_ofNat]
+      have h2 : (6 : ℝ) - 3 = 3 := by norm_num
+      rw [h2]
+      exact min_eq_right le_rfl
+    rw [hκ, h6, h1]
+    norm_num
+  have hw' := hw.shift hS0
+  have hcons := hexagon_bound (a := fun n t => w (t + S) (v n) (v (n + 1))) (fun n t => by
+      have h4 : v (n + 6) = v n := by
+        rw [← h6]
+        exact hv.period n
+      have h7 : v (n + 6 + 1) = v (n + 1) := by
+        have h8 : n + 6 + 1 = n + 1 + G.girth := by omega
+        rw [h8]
+        exact hv.period (n + 1)
+      show w (t + S) (v (n + 6)) (v (n + 6 + 1)) = w (t + S) (v n) (v (n + 1))
+      rw [h4, h7]) fun t ht n r hr => by
+    have h4 := hv.hasDeriv h3 hG h0 hw' hr (hgeo (r + S) (by linarith [hr.1])) n
+    obtain ⟨p, hp⟩ : ∃ p : ℕ → ℝ, ∀ i, p i = w (r + S) (v (n + i)) (v (n + i + 1)) :=
+      ⟨_, fun _ => rfl⟩
+    have hsum : ∑ i ∈ Finset.range G.girth, w (r + S) (v (n + i)) (v (n + i + 1)) =
+        p 0 + p 1 + p 2 + p 3 + p 4 + p 5 := by
+      rw [h6, sum_range_six, hp 0, hp 1, hp 2, hp 3, hp 4, hp 5]
+    have q0 : w (r + S) (v n) (v (n + 1)) = p 0 := (hp 0).symm
+    have q1 : w (r + S) (v (n + 1)) (v (n + 2)) = p 1 := (hp 1).symm
+    have q2 : w (r + S) (v (n + 2)) (v (n + 3)) = p 2 := (hp 2).symm
+    have h7 : p 0 + p 1 + p 2 + p 3 + p 4 + p 5 - (p 0 + p 1 + p 2) = p 3 + p 4 + p 5 := by ring
+    have h8 : HasDerivWithinAt (fun s => w (s + S) (v (n + 1)) (v (n + 2)))
+        (-((3 * w (r + S) (v (n + 1)) (v (n + 2)) -
+          min (w (r + S) (v n) (v (n + 1)) + w (r + S) (v (n + 1)) (v (n + 2)) +
+              w (r + S) (v (n + 2)) (v (n + 3)))
+            (∑ i ∈ Finset.range G.girth, w (r + S) (v (n + i)) (v (n + i + 1)) -
+              (w (r + S) (v n) (v (n + 1)) + w (r + S) (v (n + 1)) (v (n + 2)) +
+                w (r + S) (v (n + 2)) (v (n + 3))))) / 2)) (Set.Icc 0 t) r := h4
+    rw [hsum, q0, q1, q2, h7, hp 0, hp 1, hp 2, hp 3, hp 4, hp 5] at h8
+    exact h8
+  obtain ⟨C, hC, hbound⟩ := hv.exists_bound h3 hG h0 (S := S)
+    (fun t ht => hw.symm t (Set.mem_Ici.2 (hS0.trans ht)))
+    (fun t ht => mul_nonneg (add_nonneg zero_le_one ht) (Real.exp_pos _).le) hcons
+  refine hilbertDist_one_isBigO (fun t ht => hw.pos t (Set.mem_Ici.2 ht))
+    (E := fun t => Real.exp (κ * t)) (fun t => Real.exp_pos _) hc hlim (hv.adj 1) (T := max S 1)
+    (K := 2 * C * Real.exp (3 / 2 * S)) fun t ht x y e => ?_
+  have k1 : S ≤ t := (le_max_left _ _).trans ht
+  have k2 : 1 ≤ t := (le_max_right _ _).trans ht
+  have h4 := hbound t k1 x y e
+  have h7 : Real.exp (-(3 / 2) * (t - S)) =
+      Real.exp (3 / 2 * S) * Real.exp (-(3 / 2) * t) := by
+    have h8 : -(3 / 2) * (t - S) = 3 / 2 * S + -(3 / 2) * t := by ring
+    rw [h8, Real.exp_add]
+  have h8 : Real.exp (κ * t) = 1 := by rw [hκ', zero_mul, Real.exp_zero]
+  have h9 : 0 ≤ C * (Real.exp (3 / 2 * S) * Real.exp (-(3 / 2) * t)) :=
+    mul_nonneg hC (mul_pos (Real.exp_pos _) (Real.exp_pos _)).le
+  have h10 := mul_le_mul_of_nonneg_left (by linarith : 1 + (t - S) ≤ 2 * t) h9
+  show Real.exp (κ * t) * |w t x y - w t (v 1) (v 2)| ≤
+    2 * C * Real.exp (3 / 2 * S) * (t * Real.exp (-(3 / 2) * t))
+  rw [h8, one_mul]
+  rw [h7] at h4
+  linarith
+
+/-- On the cycle `C_g`, every negative eigenvalue `μ` of the Ricci matrix is at most
+`cos (2π / g) - 1`. The values `a n` of an eigenvector along the cycle satisfy
+`a (n + 2) = 2 c a (n + 1) - a n` with `c = 1 + μ`. If `c = cos θ` were larger than `cos (2π / g)`,
+the vector `(a (n + 1) - c a n, sin θ a n)` would turn by the angle `θ < 2π / g` in every step, and
+it could not return after `g` steps. -/
+theorem cycle_eigenvalue_le (hG : IsUnicyclic G) (h0 : decorated G = 0) {μ : ℝ} {f : V → V → ℝ}
+    (hf : IsEigen G μ f) (hμ : μ < 0) : μ ≤ Real.cos (2 * Real.pi / G.girth) - 1 := by
+  by_contra hlt
+  obtain ⟨h3, v, hv⟩ := hG.exists_cycleSeq
+  obtain ⟨hdeg, -⟩ := cycle_structure hG h0
+  obtain ⟨c, hc⟩ : ∃ c : ℝ, c = 1 + μ := ⟨_, rfl⟩
+  have hc1 : c < 1 := by linarith
+  have hc2 : Real.cos (2 * Real.pi / G.girth) < c := by
+    have h1 := not_le.1 hlt
+    linarith
+  -- the values along the cycle
+  obtain ⟨a, ha⟩ : ∃ a : ℕ → ℝ, ∀ n, a n = f (v n) (v (n + 1)) := ⟨_, fun _ => rfl⟩
+  have hper : ∀ n, a (n + G.girth) = a n := fun n => by
+    have h1 : n + G.girth + 1 = n + 1 + G.girth := by omega
+    rw [ha, ha, h1, hv.period, hv.period]
+  have hrec : ∀ n, a (n + 2) = 2 * c * a (n + 1) - a n := fun n => by
+    have n1 : v n ≠ v (n + 2) := (hv.ne_two h3 n).symm
+    have n2 : v (n + 1) ≠ v (n + 3) := (hv.ne_two h3 (n + 1)).symm
+    have s1 : starLen G f (v (n + 1)) = f (v (n + 1)) (v n) + f (v (n + 1)) (v (n + 2)) :=
+      starLen_two (hv.adj_iff h3 hdeg n) n1 f
+    have s2 : starLen G f (v (n + 2)) = f (v (n + 2)) (v (n + 1)) + f (v (n + 2)) (v (n + 3)) :=
+      starLen_two (hv.adj_iff h3 hdeg (n + 1)) n2 f
+    have h1 : treeRate G f (v (n + 1)) (v (n + 2)) = -μ * f (v (n + 1)) (v (n + 2)) :=
+      hf.eigen _ _ (hv.adj (n + 1))
+    unfold treeRate at h1
+    rw [s1, s2, hdeg (v (n + 1)), hdeg (v (n + 2)), hf.symm (v (n + 1)) (v n),
+      hf.symm (v (n + 2)) (v (n + 1)), Nat.cast_ofNat] at h1
+    have p1 : a (n + 1) = f (v (n + 1)) (v (n + 2)) := ha (n + 1)
+    have p2 : a (n + 2) = f (v (n + 2)) (v (n + 3)) := ha (n + 2)
+    rw [ha n, p1, p2, hc]
+    linarith
+  -- the angle
+  obtain ⟨θ, hθ⟩ : ∃ θ : ℝ, θ = Real.arccos c := ⟨_, rfl⟩
+  have hcm : -1 ≤ c := (Real.neg_one_le_cos _).trans hc2.le
+  have hcos : Real.cos θ = c := by
+    rw [hθ]
+    exact Real.cos_arccos hcm hc1.le
+  have hθ0 : 0 < θ := by
+    rw [hθ]
+    exact Real.arccos_pos.2 hc1
+  have hg : (3 : ℝ) ≤ (G.girth : ℝ) := by exact_mod_cast h3
+  have hg0 : (0 : ℝ) < (G.girth : ℝ) := by linarith
+  have hx0 : 0 ≤ 2 * Real.pi / G.girth := (div_pos (mul_pos two_pos Real.pi_pos) hg0).le
+  have hxπ : 2 * Real.pi / G.girth ≤ Real.pi := by
+    rw [div_le_iff₀ hg0]
+    have h1 := mul_le_mul_of_nonneg_left hg Real.pi_pos.le
+    have h2 := Real.pi_pos
+    linarith
+  have hθ1 : θ < 2 * Real.pi / G.girth := by
+    rw [hθ, ← Real.arccos_cos hx0 hxπ]
+    exact Real.arccos_lt_arccos (Real.neg_one_le_cos _) hc2 hc1.le
+  obtain ⟨s, hs⟩ : ∃ s : ℝ, s = Real.sin θ := ⟨_, rfl⟩
+  have hs0 : 0 < s := by
+    rw [hs]
+    exact Real.sin_pos_of_pos_of_lt_pi hθ0 (hθ1.trans_le hxπ)
+  have hsc : s * s + c * c = 1 := by
+    have h1 := Real.sin_sq_add_cos_sq θ
+    rw [hs, ← hcos]
+    linarith
+  -- the rotation
+  have hrot : ∀ n : ℕ, a (n + 1) - c * a n =
+        Real.cos (n * θ) * (a 1 - c * a 0) - Real.sin (n * θ) * (s * a 0) ∧
+      s * a n = Real.sin (n * θ) * (a 1 - c * a 0) + Real.cos (n * θ) * (s * a 0) := fun n => by
+    induction n with
+    | zero =>
+      rw [Nat.cast_zero, zero_mul, Real.cos_zero, Real.sin_zero]
+      constructor
+      · show a 1 - c * a 0 = 1 * (a 1 - c * a 0) - 0 * (s * a 0)
+        ring
+      · ring
+    | succ n ih =>
+      obtain ⟨h1, h2⟩ := ih
+      have h4 : ((n + 1 : ℕ) : ℝ) * θ = n * θ + θ := by
+        rw [Nat.cast_add, Nat.cast_one]
+        ring
+      have h5 : a (n + 1 + 1) = 2 * c * a (n + 1) - a n := hrec n
+      rw [h4, Real.cos_add, Real.sin_add, hcos, ← hs]
+      constructor
+      · have h6 : a (n + 1 + 1) - c * a (n + 1) =
+            c * (a (n + 1) - c * a n) - s * (s * a n) := by
+          rw [h5]
+          linear_combination a n * hsc
+        rw [h6, h1, h2]
+        ring
+      · have h6 : s * a (n + 1) = s * (a (n + 1) - c * a n) + c * (s * a n) := by ring
+        rw [h6, h1, h2]
+        ring
+  -- after `g` steps
+  obtain ⟨h1, h2⟩ := hrot G.girth
+  have p0 : a G.girth = a 0 := by
+    have h4 := hper 0
+    rw [Nat.zero_add] at h4
+    exact h4
+  have p1 : a (G.girth + 1) = a 1 := by
+    have h4 := hper 1
+    rw [Nat.add_comm 1 G.girth] at h4
+    exact h4
+  rw [p0, p1] at h1
+  rw [p0] at h2
+  obtain ⟨X, hX⟩ : ∃ X : ℝ, X = a 1 - c * a 0 := ⟨_, rfl⟩
+  obtain ⟨Y, hY⟩ : ∃ Y : ℝ, Y = s * a 0 := ⟨_, rfl⟩
+  rw [← hX, ← hY] at h1 h2
+  have h4 : Real.cos (G.girth * θ) < 1 := by
+    refine lt_of_le_of_ne (Real.cos_le_one _) fun h5 => ?_
+    have h6 : 0 < (G.girth : ℝ) * θ := mul_pos hg0 hθ0
+    have h7 : (G.girth : ℝ) * θ < 2 * Real.pi := by
+      have h8 := (lt_div_iff₀ hg0).1 hθ1
+      linarith
+    have h8 := Real.pi_pos
+    exact h6.ne' ((Real.cos_eq_one_iff_of_lt_of_lt (by linarith) h7).1 h5)
+  have h5 : (1 - Real.cos (G.girth * θ)) * (X * X + Y * Y) = 0 := by
+    linear_combination X * h1 + Y * h2
+  have h6 : X * X + Y * Y = 0 := (mul_eq_zero.1 h5).resolve_left (sub_pos.2 h4).ne'
+  have x0 := mul_self_nonneg X
+  have y0 := mul_self_nonneg Y
+  have hX0 : X = 0 := mul_self_eq_zero.1 (by linarith)
+  have hY0 : Y = 0 := mul_self_eq_zero.1 (by linarith)
+  have a0 : a 0 = 0 := by
+    rw [hY] at hY0
+    exact (mul_eq_zero.1 hY0).resolve_left hs0.ne'
+  have a1 : a 1 = 0 := by
+    rw [hX, a0, mul_zero, sub_zero] at hX0
+    exact hX0
+  have hzero : ∀ n, a n = 0 ∧ a (n + 1) = 0 := fun n => by
+    induction n with
+    | zero => exact ⟨a0, a1⟩
+    | succ n ih =>
+      refine ⟨ih.2, ?_⟩
+      have h7 : a (n + 1 + 1) = 2 * c * a (n + 1) - a n := hrec n
+      rw [h7, ih.1, ih.2, mul_zero, sub_zero]
+  -- so the eigenvector vanishes
+  obtain ⟨x, y, e, hne⟩ := hf.ne_zero
+  obtain ⟨n, -, h7⟩ := hv.exists_edge h3 hG.connected hdeg e
+  have h8 : f (v n) (v (n + 1)) = 0 := (ha n).symm.trans (hzero n).1
+  refine hne ?_
+  rcases h7 with ⟨hx, hy⟩ | ⟨hx, hy⟩
+  · rw [hx, hy]
+    exact h8
+  · rw [hx, hy, hf.symm (v (n + 1)) (v n)]
+    exact h8
+
+/-- **Theorem 7.11 (c)**, the rate for `g ≥ 7`. -/
+theorem large_cycle_rate (hG : IsUnicyclic G) (h0 : decorated G = 0) (h7 : 7 ≤ G.girth)
+    {w : ℝ → V → V → ℝ} (hw : IsSolution G (simpleWalk G) w) :
+    (fun t => hilbertDist G (w t) fun _ _ => 1) =O[atTop]
+      fun t => Real.exp (-(1 - Real.cos (2 * Real.pi / G.girth)) * t) := by
+  obtain ⟨hdeg, -⟩ := cycle_structure hG h0
+  have hstar : ∀ x, starLen G (fun _ _ => 1) x = 2 := fun x => by
+    unfold starLen
+    rw [Finset.sum_const, G.card_neighborFinset_eq_degree, hdeg x, nsmul_eq_mul, mul_one]
+    norm_num
+  -- the uniform metric is strictly balanced and an eigenvector with the eigenvalue `0`
+  have heig : ∀ a b, G.Adj a b → treeRate G (fun _ _ => 1) a b = -0 * 1 := fun a b _ => by
+    have h1 : (2 : ℝ) * 1 - 2 = 0 := by norm_num
+    unfold treeRate
+    rw [hstar a, hstar b, h1, zero_div, zero_div, add_zero, neg_zero, zero_mul]
+  have hb : IsStrictlyBalanced G fun _ _ => 1 := fun a b c d _ _ _ _ _ => by
+    have h1 : (7 : ℝ) ≤ (G.girth : ℝ) := by exact_mod_cast h7
+    show (1 : ℝ) + 1 + 1 < cycleLen G (fun _ _ => 1) / 2
+    rw [cycleLen_one hG h0]
+    linarith
+  obtain ⟨-, -, μ₂, htop, hrate⟩ := balanced_rate_eigenvalue_paper hG (u := fun _ _ => 1)
+    (fun _ _ => rfl) (fun _ _ _ => one_pos) heig hb
+  obtain ⟨f, hf⟩ := htop.second
+  have hμ := cycle_eigenvalue_le hG h0 hf htop.lt
+  obtain ⟨k, T, C, hk, -, h1⟩ := hrate w hw
+  have h2 := hilbertDist_isBigO (κ := -0) (q := fun _ _ => 1) hG.exists_adj
+    (fun t ht => hw.pos t (Set.mem_Ici.2 ht)) (fun _ _ _ => one_pos) (sub_pos.2 htop.lt) hk h1
+  refine h2.trans (Asymptotics.IsBigO.of_bound 1 ?_)
+  filter_upwards [eventually_ge_atTop (0 : ℝ)] with t ht
+  rw [Real.norm_eq_abs, Real.norm_eq_abs, abs_of_pos (Real.exp_pos _),
+    abs_of_pos (Real.exp_pos _), one_mul]
+  refine Real.exp_le_exp.2 (mul_le_mul_of_nonneg_right ?_ ht)
+  linarith
+
+/-- **Theorem 7.11 (c)** (Corollary E (c)), the rates. On the cycle `C_g`, `g ≥ 5`, let `w` be a
+solution with arbitrary initial lengths. In Hilbert's projective metric, the distance of `w(t)` to
+the uniform metric is `O(e^{-γ t})` with `γ = 1 - cos (2π / g)` if `g ≠ 6`, and `O(t e^{-3t/2})` if
+`g = 6`. -/
+theorem cycle_rate_paper (hG : IsUnicyclic G) (h0 : decorated G = 0) (h5 : 5 ≤ G.girth)
+    {w : ℝ → V → V → ℝ} (hw : IsSolution G (simpleWalk G) w) :
+    (G.girth ≠ 6 → (fun t => hilbertDist G (w t) fun _ _ => 1) =O[atTop]
+      fun t => Real.exp (-(1 - Real.cos (2 * Real.pi / G.girth)) * t)) ∧
+    (G.girth = 6 → (fun t => hilbertDist G (w t) fun _ _ => 1) =O[atTop]
+      fun t => t * Real.exp (-(3 / 2) * t)) := by
+  refine ⟨fun h6 => ?_, fun h6 => hexagon_rate hG h0 h6 hw⟩
+  rcases (show G.girth = 5 ∨ 7 ≤ G.girth by omega) with h | h
+  · have h1 := pentagon_rate hG h0 h hw
+    rw [h, Nat.cast_ofNat]
+    exact h1
+  · exact large_cycle_rate hG h0 h hw
+
+end assembly
 
 end LLYFlow
