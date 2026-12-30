@@ -4,6 +4,8 @@
 
   In the geodesic cone the curvature of these graphs is linear in the lengths. The sums below are
   coordinates in which the linear equations decouple, so each of them is an exponential function.
+  The file also lists the Einstein metrics on the four-cycle, and it computes the limits of the
+  curvature on the triangle with a leaf.
 
   The last section computes the total length of both graphs and derives the limits of the normalized
   lengths, as they are stated in the paper.
@@ -125,6 +127,126 @@ theorem square_flow_paper (hG : IsUnicyclic G) (hac : a ≠ c) (hbd : b ≠ d)
   have hs' : w t a b + w t c d = Real.exp (-t) * (w 0 a b + w 0 c d) := hs
   have hδ' : w t a b - w t c d = Real.exp (-2 * t) * (w 0 a b - w 0 c d) := hδ
   exact ⟨hs', by linarith⟩
+
+/-- A symmetric relation holds for all edges of the four-cycle `a b c d` if it holds for `a b`,
+`b c`, `c d` and `d a`. -/
+theorem forall_square (hG : G.Connected) (ha : ∀ v, G.Adj a v ↔ v = b ∨ v = d)
+    (hb : ∀ v, G.Adj b v ↔ v = a ∨ v = c) (hc : ∀ v, G.Adj c v ↔ v = b ∨ v = d)
+    (hd : ∀ v, G.Adj d v ↔ v = a ∨ v = c) {P : V → V → Prop} (hP : ∀ x y, P x y → P y x)
+    (h1 : P a b) (h2 : P b c) (h3 : P c d) (h4 : P d a) (x y : V) (e : G.Adj x y) : P x y := by
+  rcases mem_square hG ha hb hc hd x with h | h | h | h
+  · rw [h] at e ⊢
+    rcases (ha y).1 e with h' | h'
+    · rw [h']
+      exact h1
+    · rw [h']
+      exact hP d a h4
+  · rw [h] at e ⊢
+    rcases (hb y).1 e with h' | h'
+    · rw [h']
+      exact hP a b h1
+    · rw [h']
+      exact h2
+  · rw [h] at e ⊢
+    rcases (hc y).1 e with h' | h'
+    · rw [h']
+      exact hP b c h2
+    · rw [h']
+      exact h3
+  · rw [h] at e ⊢
+    rcases (hd y).1 e with h' | h'
+    · rw [h']
+      exact h4
+    · rw [h']
+      exact hP c d h3
+
+/-- If the opposite edges `a b` and `c d` of the four-cycle `a b c d` have the same length, then
+`a b` is geodesic and has the curvature `1`. -/
+theorem edgeEinstein_square_of_eq (hG : G.Connected) (hac : a ≠ c) (hbd : b ≠ d)
+    (ha : ∀ v, G.Adj a v ↔ v = b ∨ v = d) (hb : ∀ v, G.Adj b v ↔ v = a ∨ v = c)
+    (hc : ∀ v, G.Adj c v ↔ v = b ∨ v = d) (hd : ∀ v, G.Adj d v ↔ v = a ∨ v = c)
+    {w : V → V → ℝ} (h : IsLength G w) (hw : w a b = w c d) :
+    EdgeEinstein G w (simpleWalk G) 1 a b := by
+  classical
+  have hab : G.Adj a b := (ha b).2 (Or.inl rfl)
+  have hbc : G.Adj b c := (hb c).2 (Or.inr rfl)
+  have hcd : G.Adj c d := (hc d).2 (Or.inr rfl)
+  have hda : G.Adj d a := (hd a).2 (Or.inl rfl)
+  have hval : ∀ f : V → ℝ, lap (simpleWalk G) f a - lap (simpleWalk G) f b =
+      (3 * (f b - f a) + f d - f c) / 2 := fun f => by
+    rw [lap_two f ha hbd, lap_two f hb hac]
+    ring
+  -- the potential that is attained
+  obtain ⟨F, hF⟩ : ∃ F : V → ℝ, ∀ v, F v = if v = b ∨ v = c then w a b else 0 :=
+    ⟨_, fun _ => rfl⟩
+  have Fa : F a = 0 := by rw [hF a, ite_eq_right (not_or.2 ⟨hab.ne, hac⟩)]
+  have Fb : F b = w a b := by rw [hF b, ite_eq_left (Or.inl rfl)]
+  have Fc : F c = w a b := by rw [hF c, ite_eq_left (Or.inr rfl)]
+  have Fd : F d = 0 := by rw [hF d, ite_eq_right (not_or.2 ⟨hbd.symm, hcd.ne'⟩)]
+  have habs : |w a b| ≤ w a b := (abs_of_pos (h.pos a b hab)).le
+  have hLip : EdgeLip G w F := by
+    refine forall_square hG ha hb hc hd (P := fun x y => |F x - F y| ≤ w x y)
+      (fun x y h' => ?_) ?_ ?_ ?_ ?_
+    · show |F y - F x| ≤ w y x
+      rw [abs_sub_comm, h.symm y x]
+      exact h'
+    · show |F a - F b| ≤ w a b
+      rw [Fa, Fb, zero_sub, abs_neg]
+      exact habs
+    · show |F b - F c| ≤ w b c
+      rw [Fb, Fc, sub_self, abs_zero]
+      exact (h.pos b c hbc).le
+    · show |F c - F d| ≤ w c d
+      rw [Fc, Fd, sub_zero, ← hw]
+      exact habs
+    · show |F d - F a| ≤ w d a
+      rw [Fd, Fa, sub_self, abs_zero]
+      exact (h.pos d a hda).le
+  refine edgeEinstein_of hG.preconnected h.pos hab hLip Fa Fb ?_ fun f hf fa fb => ?_
+  · rw [hval F, Fa, Fb, Fc, Fd]
+    ring
+  · have h1 := (abs_le.1 (Lip.edge h.pos hf hcd)).2
+    rw [hval f, fa, fb]
+    linarith
+
+/-- **Theorem 7.11 (b)**, the Einstein metrics on the four-cycle `a b c d`. Lengths are a geodesic
+Einstein metric if and only if opposite edges have the same length. The constant is then `1`. -/
+theorem square_einstein_iff_paper (hG : IsUnicyclic G) (hac : a ≠ c) (hbd : b ≠ d)
+    (ha : ∀ v, G.Adj a v ↔ v = b ∨ v = d) (hb : ∀ v, G.Adj b v ↔ v = a ∨ v = c)
+    (hc : ∀ v, G.Adj c v ↔ v = b ∨ v = d) (hd : ∀ v, G.Adj d v ↔ v = a ∨ v = c)
+    {w : V → V → ℝ} (h : IsLength G w) {κ : ℝ} :
+    IsEinstein G (simpleWalk G) w κ ↔ κ = 1 ∧ w a b = w c d ∧ w b c = w d a := by
+  have hconn := hG.connected.preconnected
+  have ha' : ∀ v, G.Adj a v ↔ v = d ∨ v = b := fun v => (ha v).trans or_comm
+  have hb' : ∀ v, G.Adj b v ↔ v = c ∨ v = a := fun v => (hb v).trans or_comm
+  have hc' : ∀ v, G.Adj c v ↔ v = d ∨ v = b := fun v => (hc v).trans or_comm
+  have hd' : ∀ v, G.Adj d v ↔ v = c ∨ v = a := fun v => (hd v).trans or_comm
+  constructor
+  · intro hE
+    have hab : G.Adj a b := (ha b).2 (Or.inl rfl)
+    have hbc : G.Adj b c := (hb c).2 (Or.inr rfl)
+    have hcd : G.Adj c d := (hc d).2 (Or.inr rfl)
+    have hκ := (hE.isEinsteinMetric hconn).curv
+    have h1 := square_curvature hG hac hbd ha hb hc hd hE.isGeodesic
+    have h2 := square_curvature hG hbd hac.symm hb' hc hd' ha hE.isGeodesic
+    have h3 := square_curvature hG hac.symm hbd.symm hc' hd' ha' hb' hE.isGeodesic
+    rw [hκ a b hab] at h1
+    rw [hκ b c hbc] at h2
+    rw [hκ c d hcd] at h3
+    -- the sum over two opposite edges gives the constant
+    have h4 : κ = 1 := by
+      refine mul_right_cancel₀ (add_pos (h.pos a b hab) (h.pos c d hcd)).ne' ?_
+      linarith
+    rw [h4] at h1 h2
+    exact ⟨h4, by linarith, by linarith⟩
+  · rintro ⟨rfl, h1, h2⟩
+    refine ⟨h.symm, h.pos, forall_square hG.connected ha hb hc hd
+      (P := fun x y => EdgeEinstein G w (simpleWalk G) 1 x y)
+      (fun x y h' => EdgeEinstein.symm hconn h.symm h.pos h') ?_ ?_ ?_ ?_⟩
+    · exact edgeEinstein_square_of_eq hG.connected hac hbd ha hb hc hd h h1
+    · exact edgeEinstein_square_of_eq hG.connected hbd hac.symm hb' hc hd' ha h h2
+    · exact edgeEinstein_square_of_eq hG.connected hac.symm hbd.symm hc' hd' ha' hb' h h1.symm
+    · exact edgeEinstein_square_of_eq hG.connected hbd.symm hac hd ha' hb hc' h h2.symm
 
 end square
 
@@ -457,6 +579,89 @@ theorem triangle_leaf_rate_paper (hG : G.Connected)
     linarith
   · linarith
   · linarith
+
+/-- If `x = L + O(e^{-γ t})` with `γ > 0`, then `x` converges to `L`. -/
+theorem tendsto_of_rate {x : ℝ → ℝ} {L C γ : ℝ} (hγ : 0 < γ)
+    (h : ∀ t : ℝ, 0 ≤ t → |x t - L| ≤ C * Real.exp (-γ * t)) : Tendsto x atTop (𝓝 L) := by
+  have h1 : Tendsto (fun t : ℝ => C * Real.exp (-(γ * t))) atTop (𝓝 0) := by
+    have h2 := (Real.tendsto_exp_neg_atTop_nhds_zero.comp
+      (tendsto_id.const_mul_atTop hγ)).const_mul C
+    rw [mul_zero] at h2
+    exact h2
+  refine tendsto_sub_nhds_zero_iff.1 (squeeze_zero_norm' ?_ h1)
+  filter_upwards [eventually_ge_atTop (0 : ℝ)] with t ht
+  rw [Real.norm_eq_abs, ← neg_mul]
+  exact h t ht
+
+/-- Let `κ x = α x + β y + δ z` on `[0, ∞)`, and let `E` be a positive function. If `E x`, `E y` and
+`E z` converge to `ξ > 0`, `η` and `ζ`, then `κ` converges to `(α ξ + β η + δ ζ) / ξ`. -/
+theorem tendsto_of_mul_eq {κ x y z E : ℝ → ℝ} {L ξ η ζ α β δ : ℝ} (hE : ∀ t, 0 < E t)
+    (hξ : 0 < ξ) (hx : ∀ t : ℝ, 0 ≤ t → 0 < x t)
+    (h : ∀ t : ℝ, 0 ≤ t → κ t * x t = α * x t + β * y t + δ * z t)
+    (h1 : Tendsto (fun t => E t * x t) atTop (𝓝 ξ))
+    (h2 : Tendsto (fun t => E t * y t) atTop (𝓝 η))
+    (h3 : Tendsto (fun t => E t * z t) atTop (𝓝 ζ)) (hL : α * ξ + β * η + δ * ζ = L * ξ) :
+    Tendsto κ atTop (𝓝 L) := by
+  have h4 : Tendsto (fun t => α * (E t * x t) + β * (E t * y t) + δ * (E t * z t)) atTop
+      (𝓝 (L * ξ)) := by
+    rw [← hL]
+    exact ((h1.const_mul α).add (h2.const_mul β)).add (h3.const_mul δ)
+  have h5 := h4.div h1 hξ.ne'
+  rw [mul_div_cancel_right₀ _ hξ.ne'] at h5
+  refine h5.congr' ?_
+  filter_upwards [eventually_ge_atTop (0 : ℝ)] with t ht
+  show (α * (E t * x t) + β * (E t * y t) + δ * (E t * z t)) / (E t * x t) = κ t
+  have h6 : α * (E t * x t) + β * (E t * y t) + δ * (E t * z t) = E t * (κ t * x t) := by
+    rw [h t ht]
+    ring
+  rw [h6, mul_div_mul_left _ _ (hE t).ne', mul_div_cancel_right₀ _ (hx t ht).ne']
+
+/-- **Theorem 7.12 (b)**, the curvature. Let `G` be the triangle `a b c` with a leaf `l` at `a`, and
+let the initial lengths lie in the geodesic cone. The curvature of the edges `a b`, `a c` and `a l`
+converges to `(15 - √33) / 12`, and the curvature of `b c` is `3 / 2` at all times. -/
+theorem triangle_leaf_curvature_paper (hG : G.Connected)
+    (ha : ∀ v, G.Adj a v ↔ v = b ∨ v = c ∨ v = l) (hb : ∀ v, G.Adj b v ↔ v = a ∨ v = c)
+    (hc : ∀ v, G.Adj c v ↔ v = a ∨ v = b) (hl : ∀ v, G.Adj l v ↔ v = a) (hbl : b ≠ l)
+    (hcl : c ≠ l) {w : ℝ → V → V → ℝ} (hw : IsSolution G (simpleWalk G) w)
+    (h0 : IsGeodesic G (w 0)) :
+    Tendsto (fun t => lly G (simpleWalk G) (w t) a b) atTop (𝓝 ((15 - Real.sqrt 33) / 12)) ∧
+      Tendsto (fun t => lly G (simpleWalk G) (w t) a c) atTop (𝓝 ((15 - Real.sqrt 33) / 12)) ∧
+      Tendsto (fun t => lly G (simpleWalk G) (w t) a l) atTop (𝓝 ((15 - Real.sqrt 33) / 12)) ∧
+      ∀ t : ℝ, 0 ≤ t → lly G (simpleWalk G) (w t) b c = 3 / 2 := by
+  have hconn := hG.preconnected
+  have hab : G.Adj a b := (ha b).2 (Or.inl rfl)
+  have hac : G.Adj a c := (ha c).2 (Or.inr (Or.inl rfl))
+  have hal : G.Adj a l := (ha l).2 (Or.inr (Or.inr rfl))
+  have hbc : G.Adj b c := (hb c).2 (Or.inr rfl)
+  have ha' : ∀ v, G.Adj a v ↔ v = c ∨ v = b ∨ v = l := fun v => (ha v).trans or_left_comm
+  have hg : ∀ t : ℝ, 0 ≤ t → IsGeodesic G (w t) := fun t ht => hw.geodesic hG h0 ht
+  have hss : Real.sqrt 33 * Real.sqrt 33 = 33 := Real.mul_self_sqrt (by norm_num)
+  have hs : 1 < Real.sqrt 33 := by
+    by_contra h
+    have h1 := mul_le_mul (not_lt.1 h) (not_lt.1 h) (Real.sqrt_nonneg 33) zero_le_one
+    linarith
+  -- the lengths multiplied by `e^{λ t}` converge to `m`, `m` and `ρ m`
+  obtain ⟨m, C, hm, hrate⟩ := triangle_leaf_rate_paper hG ha hb hc hl hbl hcl hw h0
+  have hγ : 0 < (3 + Real.sqrt 33) / 12 := by linarith
+  have hE : ∀ t : ℝ, 0 < Real.exp ((15 - Real.sqrt 33) / 12 * t) := fun t => Real.exp_pos _
+  have hρ : 0 < (Real.sqrt 33 - 1) / 4 * m := mul_pos (by linarith) hm
+  have lb := tendsto_of_rate hγ fun t ht => (hrate t ht).1
+  have lc := tendsto_of_rate hγ fun t ht => (hrate t ht).2.1
+  have ll := tendsto_of_rate hγ fun t ht => (hrate t ht).2.2.1
+  refine ⟨?_, ?_, ?_, fun t ht => ?_⟩
+  · exact tendsto_of_mul_eq (α := 4 / 3) (β := -(1 / 6)) (δ := -(1 / 3)) hE hm
+      (fun t ht => hw.pos t ht a b hab) (fun t ht => by
+        rw [leaf_triangle_side hconn ha hb hl hbc.ne hbl hcl (hg t ht)]
+        ring) lb lc ll (by ring)
+  · exact tendsto_of_mul_eq (α := 4 / 3) (β := -(1 / 6)) (δ := -(1 / 3)) hE hm
+      (fun t ht => hw.pos t ht a c hac) (fun t ht => by
+        rw [leaf_triangle_side hconn ha' hc hl hbc.ne' hcl hbl (hg t ht)]
+        ring) lc lb ll (by ring)
+  · exact tendsto_of_mul_eq (α := 4 / 3) (β := -(1 / 3)) (δ := -(1 / 3)) hE hρ
+      (fun t ht => hw.pos t ht a l hal) (fun t ht => by
+        rw [leaf_triangle_leaf hconn ha hl hbc.ne hbl hcl (hg t ht)]
+        ring) ll lb lc (by linear_combination (m / 48) * hss)
+  · exact mul_right_cancel₀ (hw.pos t ht b c hbc).ne' (leaf_triangle_base hconn hb hc (hg t ht))
 
 end triangle
 
