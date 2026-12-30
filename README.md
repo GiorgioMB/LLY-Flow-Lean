@@ -31,6 +31,7 @@ lake build
 | Lemma 2.4 (i), (ii): the Lipschitz constant `4 (n - 1)` of `κ_w d_w`, and the lower bounds | `curvature_lipschitz_paper`, `curvature_lower_paper`; for the simple random walk `curvature_lower_simple_paper` | `FinitePlans.lean` |
 | Lemma 2.6 (superadditivity) | `superadditive_paper` | `LimitFree.lean` |
 | Lemma 2.7 (cooperativity) | `cooperativity_paper` | `LimitFree.lean` |
+| Section 2.4: for every solution of (1.1), the lengths divided by their sum solve the normalized flow (2.5) | `normalized_of_solution_paper` | `Exponential.lean` |
 | Lemma 2.8 (metric closure) | `closure_paper`, `isGeodesic_closure`; for Einstein metrics `IsEinsteinMetric.closure`, `IsEinstein.isEinsteinMetric` | `Distance.lean`, `Shadow.lean`, `UnicyclicExistence.lean` |
 | Inequality (3.1), behind Theorem 3.1 | `path_rate_paper` | `LimitFree.lean` |
 | Theorem A, existence and uniqueness of the flow on `[0, ∞)` | for the simple random walk `flow_exists_unique_simple_paper`; for every random walk, fixed (`IsKernel.isLipWalk`) or length-dependent, `flow_exists_unique_paper` | `FlowExistence.lean` |
@@ -39,6 +40,7 @@ lake build
 | Theorem A: `κ ≤ 2` and `w_e(t) ≥ e^{-2t} w_e(0)` | `lly_le_two_paper`, `no_surgery_lower_paper` | `Flow.lean` |
 | Theorem 3.4, existence and uniqueness for Ollivier's curvature | `flow_exists_unique_ollivier_paper` | `FlowOllivier.lean` |
 | Theorem 3.4, existence and uniqueness for the normalized flows | `normalized_exists_unique_paper`, `normalized_exists_unique_ollivier_paper` | `FlowNormalized.lean` |
+| Theorem 3.4: the normalized flows keep the total length one | `normalized_total_paper`, `normalized_total_ollivier_paper` | `FlowNormalized.lean` |
 | Theorem 3.4, the ratios for the normalized flow and for Ollivier's curvature | `no_surgery_normalized_paper`, `no_surgery_ollivier_paper` | `Flow.lean` |
 | Theorem 3.4, the example: transition probabilities proportional to `γ(w_xy)` | `isLipWalk_gammaWalk_paper`; for `γ(r) = r` and `γ(r) = 1 / r` `isLipWalk_gammaWalk_id`, `isLipWalk_gammaWalk_inv` | `FlowWalks.lean` |
 | Corollary 3.5 (a), (b): with these random walks an edge meets the exit condition only if it does so from the beginning, and no ratio exceeds its initial value | for the flow (1.1) `gammaWalk_flow_paper`, for the normalized flow `gammaWalk_normalized_paper` | `FlowWalks.lean` |

@@ -38,6 +38,8 @@ import LLYFlow
 #print axioms LLYFlow.flow_exists_unique_ollivier_paper
 #print axioms LLYFlow.normalized_exists_unique_paper
 #print axioms LLYFlow.normalized_exists_unique_ollivier_paper
+#print axioms LLYFlow.normalized_total_paper
+#print axioms LLYFlow.normalized_total_ollivier_paper
 #print axioms LLYFlow.isLipWalk_gammaWalk_paper
 #print axioms LLYFlow.isLipWalk_gammaWalk_id
 #print axioms LLYFlow.isLipWalk_gammaWalk_inv
@@ -70,6 +72,7 @@ import LLYFlow
 #print axioms LLYFlow.hilbert_antitone_paper
 #print axioms LLYFlow.thompson_antitone_paper
 #print axioms LLYFlow.hilbert_einstein_paper
+#print axioms LLYFlow.normalized_of_solution_paper
 #print axioms LLYFlow.normalized_lower_paper
 #print axioms LLYFlow.einstein_constant_paper
 #print axioms LLYFlow.flow_converges_paper
