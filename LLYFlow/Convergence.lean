@@ -1,6 +1,6 @@
 /-
-  Theorem C (Theorem 5.4) for all initial lengths, the collapse of edges in Theorem D (i), and
-  Theorem D (iii).
+  Theorem C (Theorem 5.4) for all initial lengths, with the bound for the distance of the limit to
+  an Einstein metric, the collapse of edges in Theorem D (i), and Theorem D (iii).
 
   Let `d` be the metric closure of a solution `w`. By Lemma 5.3 (`Shadow.lean`), `d` stays within a
   factor close to one of a geodesic solution, from some time on. So the results for geodesic
@@ -162,6 +162,18 @@ theorem IsEinstein.smul (h : IsEinstein G p w κ) (hp : IsKernel p) (hconn : G.P
   have h3 : 2 * (1 - (1 - κ / 2)) = κ := by ring
   rw [h3] at h2
   exact h2
+
+/-- Whether lengths are a geodesic Einstein metric depends only on their values on the edges. -/
+theorem IsEinstein.congr (h : IsEinstein G p w κ) {v : V → V → ℝ} (hv : IsLength G v)
+    (heq : ∀ x y, G.Adj x y → v x y = w x y) : IsEinstein G p v κ := by
+  refine ⟨hv.symm, hv.pos, fun x y e => ?_⟩
+  obtain ⟨h1, h2⟩ := h.edge x y e
+  have h3 := pathDist_congr heq
+  refine ⟨?_, ?_⟩
+  · rw [h3, heq x y e]
+    exact h1
+  · rw [h3, heq x y e]
+    exact h2
 
 /-- The eigenvalue `1 - κ / 2` of the transport map is nonnegative. -/
 theorem IsEinstein.eigenvalue_nonneg (h : IsEinstein G p w κ) (hp : IsKernel p)
@@ -565,6 +577,30 @@ theorem flow_degenerates_paper (hG : G.Connected) (hp : IsKernel p) (hE : ∃ x 
     _ = ε * (C * (Fintype.card V * Fintype.card V * 2) / (L + 1)) * edgeSum G (w t) := by ring
     _ = ε * (L / (L + 1)) * edgeSum G (w t) := by rw [← hL]
     _ < ε * edgeSum G (w t) := mul_lt_mul_of_pos_right h3 hS
+
+/-- **Theorem C (i)** in the geodesic cone (Theorem 5.4 (i)), with the bound for the distance of the
+limit: in Hilbert's projective metric, the limit `q` is at most as far from every geodesic Einstein
+metric `v` as the initial lengths are. -/
+theorem flow_converges_dist_paper (hG : G.Connected) (hp : IsKernel p) (hE : ∃ x y, G.Adj x y)
+    (hw : IsSolution G p w) (hw0 : IsGeodesic G (w 0)) {u : V → V → ℝ} (hu : IsEinstein G p u κ) :
+    ∃ q : V → V → ℝ, IsEinstein G p q κ ∧
+      (∀ x y, G.Adj x y → Tendsto (fun t => Real.exp (κ * t) * w t x y) atTop (𝓝 (q x y))) ∧
+      ∀ (v : V → V → ℝ) (κ' : ℝ), IsEinstein G p v κ' →
+        hilbertDist G q v ≤ hilbertDist G (w 0) v := by
+  obtain ⟨q, hq, hlim⟩ := geodesic_converges hG hp hE hw hw0 hu
+  refine ⟨q, hq, hlim, fun v κ' hv =>
+    (hilbertDist_le_iff hE hq.pos hv.pos).2 fun x y a b e e' => ?_⟩
+  -- the inequality between two edges holds for `e^{κ t} w(t)` at all times `t ≥ 0`
+  refine le_of_tendsto_of_tendsto ((hlim x y e).mul_const (v a b))
+    (((hlim a b e').mul_const (v x y)).const_mul (Real.exp (hilbertDist G (w 0) v))) ?_
+  filter_upwards [eventually_ge_atTop (0 : ℝ)] with t ht
+  have h1 : hilbertDist G (w t) v ≤ hilbertDist G (w 0) v :=
+    hilbert_einstein_paper hG hp hE hw hw0 hv Set.self_mem_Ici ht ht
+  have h2 := (hilbertDist_le_iff hE (hw.pos t ht) hv.pos).1 h1 x y a b e e'
+  have h3 := mul_le_mul_of_nonneg_left h2 (Real.exp_pos (κ * t)).le
+  show Real.exp (κ * t) * w t x y * v a b ≤
+    Real.exp (hilbertDist G (w 0) v) * (Real.exp (κ * t) * w t a b * v x y)
+  linarith
 
 end theoremC
 
