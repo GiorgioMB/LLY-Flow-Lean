@@ -44,12 +44,13 @@ lake build
 | Corollary 3.5 (c): in the geodesic cone the modified flow `w' = -κ d` coincides with (1.1) | `modified_flow_paper`, `IsFlow.modified` | `FlowWalks.lean` |
 | Proposition 3.3 (discrete time) | `discrete_time_paper`, `discrete_geodesic_paper` | `Discrete.lean` |
 | Theorem B (Theorem 4.2), for every fixed random walk | `flow_homogeneous_paper`, `flow_order_paper`, `flow_strict_paper`, `hilbert_antitone_paper`, `thompson_antitone_paper`, `einstein_constant_paper` | `Order.lean` |
-| Corollary 4.3 | `hilbert_einstein_paper`; for the largest and the smallest ratio `maxRatio_flow_le` with the solution `IsEinstein.isSolution` | `Order.lean` |
+| Corollary 4.3 | `hilbert_einstein_paper`; for the largest and the smallest ratio `maxRatio_flow_le` with the solution `IsEinstein.isSolution`; the lower bound for the normalized lengths `normalized_lower_paper` | `Order.lean`, `Exponential.lean` |
 | Remark 4.6: Theorems B, C and D for Ollivier's curvature with idleness at least `1/2` | `ollivier_eq_paper`, `ollivier_of_solution_paper`, `solution_of_ollivier_paper`, `ollivier_einstein_paper`, `ollivier_homogeneous_paper`, `ollivier_order_paper`, `ollivier_strict_paper`, `ollivier_hilbert_paper`, `ollivier_thompson_paper`, `ollivier_hilbert_einstein_paper`, `ollivier_converges_paper`, `ollivier_geodesic_converges_paper`, `ollivier_curvature_converges_paper`, `ollivier_degenerates_paper`, `ollivier_collapse_paper`, `ollivier_attraction_paper`, `ollivier_rate_paper` | `Ollivier.lean` |
-| Lemma 5.1 (recurrent trajectories), for an abstract map | `IsTraj.proportional` | `ConeFlow.lean` |
-| Lemma 5.2 (accumulation points), for an abstract map | `Returns.self`, `IsTraj.eigen` | `ConeFlow.lean` |
+| Lemma 5.1 (recurrent trajectories), for an abstract map in place of `T` | `IsTraj.proportional`; a geodesic solution of (1.1) solves (4.1) by `IsSolution.isTraj` | `ConeFlow.lean`, `Order.lean` |
+| Lemma 5.2 (accumulation points) | `accumulation_paper`; for an abstract map in place of `T` `Returns.self`, `IsTraj.eigen`; a geodesic eigenvector of `T` is an Einstein metric by `isEinstein_of_edgeMap` | `Exponential.lean`, `ConeFlow.lean`, `Dichotomy.lean` |
 | Lemma 5.3 (shadowing), with a different factor | `exists_shadow`, `exists_excess_le` | `Convergence.lean` |
-| Theorem C (Theorem 5.4), for every fixed random walk | `flow_converges_paper`, `flow_degenerates_paper`; for geodesic initial lengths `geodesic_converges` | `Convergence.lean`, `Dichotomy.lean` |
+| Theorem C (Theorem 5.4), for every fixed random walk | `flow_converges_paper`, `flow_degenerates_paper`; for geodesic initial lengths `geodesic_converges`, and with the bound for the distance of the limit to an Einstein metric `flow_converges_dist_paper` | `Convergence.lean`, `Dichotomy.lean` |
+| Corollary 5.5 (a dynamical existence criterion), for every fixed random walk | `einstein_iff_trajectory_paper` | `Exponential.lean` |
 | Lemma 6.1 (zeros of the transport map) | `isNontrivialLumpable_zeroGraph` | `Lumpable.lean` |
 | Theorem D(i), existence of an Einstein metric | `einstein_exists_paper`; for every fixed random walk `exists_isEinstein` | `Existence.lean` |
 | Theorem D(i), the collapse of the edges within the classes | `collapse_paper` | `Convergence.lean` |
@@ -60,8 +61,8 @@ lake build
 | Corollary E (a) (Corollary 7.1): trees, the rate `λ₁ - λ₂` | `tree_rate_eigenvalue_paper`; `tree_rate_paper`, `tree_flow_paper` | `Spectrum.lean`, `Rates.lean`, `FlowExamples.lean` |
 | Corollary 7.1, uniqueness of the Einstein metric on trees | `tree_unique_paper` | `FlowExamples.lean` |
 | Corollary E (b) (Theorem 7.6): strictly balanced unicyclic graphs, the rate `λ₁ - λ₂`, girth at least 7 | `balanced_rate_eigenvalue_paper`; `balanced_rate_paper` | `Spectrum.lean`, `Rates.lean` |
-| Corollary E (c) (Theorem 7.11): the cycles `C₃`, `C₄`, and `C_g` with `g ≥ 5` without the explicit rates | `triangle_flow_paper`, `square_flow_paper` (the curvature is `square_curvature`), `cycle_flow_paper` | `Complete.lean`, `SmallGraphs.lean`, `Cycles.lean` |
-| Corollary E (d) (Theorem 7.12): the triangle with a pendant leaf | `triangle_leaf_solution_paper`, `triangle_leaf_rate_paper`; the curvature is `leaf_triangle_side`, `leaf_triangle_leaf`, `leaf_triangle_base` | `SmallGraphs.lean` |
+| Corollary E (c) (Theorem 7.11): the cycles `C₃`, `C₄`, and `C_g` with `g ≥ 5` without the explicit rates | `triangle_flow_paper`, `square_flow_paper` (the curvature is `square_curvature`, the list of the Einstein metrics `square_einstein_iff_paper`), `cycle_flow_paper` | `Complete.lean`, `SmallGraphs.lean`, `Cycles.lean` |
+| Corollary E (d) (Theorem 7.12): the triangle with a pendant leaf | `triangle_leaf_solution_paper`, `triangle_leaf_rate_paper`; the curvature is `leaf_triangle_side`, `leaf_triangle_leaf`, `leaf_triangle_base`, its limits are `triangle_leaf_curvature_paper` | `SmallGraphs.lean` |
 | Theorem F (i): a unicyclic graph carries an Einstein metric if and only if `(g, k) ≠ (3, 1)` | `unicyclic_exists_iff_paper` | `UnicyclicExistence.lean` |
 | Theorem F (ii), uniqueness | `unicyclic_unique_paper` | `UnicyclicExistence.lean` |
 | Theorem F (iii), the position of the metric in the geodesic cone | `unicyclic_interior_paper`, `unicyclic_tie_paper` | `UnicyclicPosition.lean` |
@@ -134,7 +135,10 @@ about pairs of solutions instead of the time-`t` maps. The abstract part is abou
 `w' = 2 (T(w) - w)` for a monotone, superadditive and homogeneous map `T` (`ConeFlow.lean`). The argument for
 convergence is that of Li and Münch in the proof of their convergence theorem (arXiv:2407.00314, Theorem 2),
 carried over to continuous time. For initial lengths outside the geodesic cone, the metric closure of the
-solution is compared with geodesic solutions (`Shadow.lean`).
+solution is compared with geodesic solutions (`Shadow.lean`). Lemma 5.2 for the flow (`accumulation_paper`) is
+deduced from Theorem C, because its argument is part of the proof of `IsTraj.tendsto`. In Corollary 5.5, that the
+upper limit or the infimum of the smallest normalized length is positive is written as follows: for some `δ > 0`,
+every edge has at least the length `δ` times the total length, at arbitrarily late times or at all times.
 
 **Theorem D.** `IsEinstein G p w κ` says that `w` is symmetric, positive on the edges and geodesic, and
 that `𝒦(x, y) = κ w(x, y)` on every edge. A partition of the vertices is a `Setoid V`, and
@@ -164,7 +168,8 @@ Corollary E (d), where an edge collapses, for the normalized lengths. The links 
 simple, `μ₂ < μ₁`, and no other eigenvalue is larger than `μ₂`. An eigenvector (`IsEigen`) is a symmetric function
 on the edges. The rates come from an energy estimate: the component of `e^{κ t} w` along `u` does not change, and the
 norm of the rest decays at the rate of the spectral gap. `square_flow_paper` is about one edge of `C₄`; by
-symmetry this covers all four.
+symmetry this covers all four. `square_einstein_iff_paper` assumes only that the lengths are positive, so it also
+says that all lengths `(a, b, a, b)` on `C₄` are geodesic.
 
 **Lemma 6.4.** `C` is the geodesic cone and `K` the curvature–length vector. The positive left
 eigenvector of `A`, which the paper takes from the Perron–Frobenius theorem, and the equality of the
@@ -210,15 +215,11 @@ explicit potential on each type of edge gives its curvature (`BroomCurvature.lea
 
 - The explicit rates in Theorem 7.11 (c), i.e. on the cycles `C_g`, `g ≥ 5`. The convergence to the uniform
   metric is formalized, and it is exponential by Theorem D(iii).
-- The list of the Einstein metrics on `C₄` in Theorem 7.11 (b), and the limits of the curvature in
-  Theorem 7.12 (b).
 - The limits of the other normalized lengths for `(g, k) = (3, 1)` in Theorem 7.3 (i).
 - The finite minimum in Lemma 2.3 (i) for lengths that may be zero, and the rationality of its coefficients.
 - Lemma 2.4 (iii) beyond short segments, and the explicit constants in Lemmas 2.3 (i), 2.4 (i), 2.4 (ii)
   and 5.3.
 - Proposition 4.1 for comparison functions that are not solutions.
-- The lower bound for the normalized lengths in Corollary 4.3, the bound for the distance of the limit to
-  `w*` in Theorem 5.4 (i), and Corollary 5.5.
 - The statement on almost all random walks in Section 6, Proposition 6.5 (iii), and Corollary 7.8.
 - Proposition 7.14 beyond the family above, including the uniqueness of the metric.
 - Lemma 2 of the supplement.
@@ -263,7 +264,7 @@ explicit potential on each type of edge gives its curvature (`BroomCurvature.lea
 | `LLYFlow/Order.lean` | Theorem B |
 | `LLYFlow/Shadow.lean`, `Dichotomy.lean`, `Convergence.lean` | Theorem C, the collapse in Theorem D(i), Theorem D(iii) without the rate |
 | `LLYFlow/Duality.lean` | Kantorovich duality, Lemma 2.1 for `W₁` |
-| `LLYFlow/FinitePlans.lean`, `Halving.lean`, `Exponential.lean` | Theorem D(iii) with the exponential rate |
+| `LLYFlow/FinitePlans.lean`, `Halving.lean`, `Exponential.lean` | Theorem D(iii) with the exponential rate; in `Exponential.lean` also the lower bound in Corollary 4.3, Lemma 5.2 and Corollary 5.5 |
 | `LLYFlow/Ollivier.lean` | Remark 4.6 |
 | `LLYFlow/FlowExamples.lean`, `Rates.lean`, `Spectrum.lean` | trees and unicyclic graphs, Corollary E (a) and (b) |
 | `LLYFlow/SmallGraphs.lean`, `Cycles.lean` | Corollary E (c) and (d) |

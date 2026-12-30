@@ -70,9 +70,13 @@ import LLYFlow
 #print axioms LLYFlow.hilbert_antitone_paper
 #print axioms LLYFlow.thompson_antitone_paper
 #print axioms LLYFlow.hilbert_einstein_paper
+#print axioms LLYFlow.normalized_lower_paper
 #print axioms LLYFlow.einstein_constant_paper
 #print axioms LLYFlow.flow_converges_paper
 #print axioms LLYFlow.flow_degenerates_paper
+#print axioms LLYFlow.flow_converges_dist_paper
+#print axioms LLYFlow.accumulation_paper
+#print axioms LLYFlow.einstein_iff_trajectory_paper
 #print axioms LLYFlow.collapse_paper
 #print axioms LLYFlow.einstein_multiple_paper
 #print axioms LLYFlow.attraction_paper
@@ -84,8 +88,10 @@ import LLYFlow
 #print axioms LLYFlow.lly_eq_ollivier_paper
 #print axioms LLYFlow.lly_tendsto_paper
 #print axioms LLYFlow.square_flow_paper
+#print axioms LLYFlow.square_einstein_iff_paper
 #print axioms LLYFlow.triangle_leaf_solution_paper
 #print axioms LLYFlow.triangle_leaf_rate_paper
+#print axioms LLYFlow.triangle_leaf_curvature_paper
 #print axioms LLYFlow.transMap_linear_paper
 #print axioms LLYFlow.attraction_rate_paper
 #print axioms LLYFlow.ollivier_eq_paper
@@ -121,6 +127,8 @@ import LLYFlow
 #print axioms LLYFlow.ollivier_curvature_converges_paper
 #print axioms LLYFlow.ollivier_collapse_paper
 #print axioms LLYFlow.ollivier_attraction_paper
+#print axioms LLYFlow.IsSolution.isTraj
+#print axioms LLYFlow.isEinstein_of_edgeMap
 #print axioms LLYFlow.IsTraj.proportional
 #print axioms LLYFlow.Returns.self
 #print axioms LLYFlow.IsTraj.eigen

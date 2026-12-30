@@ -292,6 +292,34 @@ theorem hilbertDist_smul_right (hE : ∃ x y, G.Adj x y) (hu : ∀ x y, G.Adj x 
     Real.log_mul hc.ne' (maxRatio_pos hE hv hu).ne', Real.log_inv]
   ring
 
+/-- The distance of `u` and `v` in Hilbert's metric is at most `d` if and only if any two of the
+ratios `u / v` on the edges differ at most by the factor `e^d`. -/
+theorem hilbertDist_le_iff (hE : ∃ x y, G.Adj x y) (hu : ∀ x y, G.Adj x y → 0 < u x y)
+    (hv : ∀ x y, G.Adj x y → 0 < v x y) {d : ℝ} :
+    hilbertDist G u v ≤ d ↔ ∀ x y a b, G.Adj x y → G.Adj a b →
+      u x y * v a b ≤ Real.exp d * (u a b * v x y) := by
+  have hA := maxRatio_pos hE hu hv
+  have hB := maxRatio_pos hE hv hu
+  have h0 : hilbertDist G u v = Real.log (maxRatio G u v * maxRatio G v u) :=
+    (Real.log_mul hA.ne' hB.ne').symm
+  rw [h0, Real.log_le_iff_le_exp (mul_pos hA hB)]
+  constructor
+  · intro h x y a b e e'
+    have h1 := (div_le_iff₀ (hv x y e)).1 (div_le_maxRatio u v e)
+    have h2 := (div_le_iff₀ (hu a b e')).1 (div_le_maxRatio v u e')
+    have h3 := mul_le_mul h1 h2 (hv a b e').le (mul_pos hA (hv x y e)).le
+    have h4 := mul_le_mul_of_nonneg_right h (mul_pos (hu a b e') (hv x y e)).le
+    linarith
+  · intro h
+    have h1 : maxRatio G v u ≤ Real.exp d / maxRatio G u v := maxRatio_le hE fun a b e' => by
+      rw [div_le_div_iff₀ (hu a b e') hA, mul_comm, ← le_div_iff₀ (hv a b e')]
+      refine maxRatio_le hE fun x y e => ?_
+      rw [div_le_div_iff₀ (hv x y e) (hv a b e')]
+      have h2 := h x y a b e e'
+      linarith
+    have h2 := (le_div_iff₀ hA).1 h1
+    linarith
+
 end metrics
 
 section theoremB
