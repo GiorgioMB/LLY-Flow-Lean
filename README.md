@@ -9,8 +9,7 @@ It has no `sorry` and declares no axioms. CI builds it and checks that the theor
 
 **To compare the formalization with the paper, start with [`LLYFlow/Theorems.lean`](LLYFlow/Theorems.lean).** It
 states Theorems A to D, Corollary E and Theorem F in the form of Section 1.3 of the paper, with one Lean theorem for
-each and two for Theorem A, and it lists the definitions that a reader has to check. Only the explicit rates on the
-cycles `C_g`, `g ≥ 5`, in Corollary E (c) are missing.
+each and two for Theorem A, and it lists the definitions that a reader has to check.
 
 ```bash
 lake exe cache get
@@ -21,13 +20,15 @@ lake build
 
 | Paper | Lean | File |
 |---|---|---|
-| Theorems A to D, Corollary E (without the explicit rates on `C_g`, `g ≥ 5`) and Theorem F, in the form of Section 1.3 | `theoremA`, `theoremA_general` (the other flows), `theoremB`, `theoremC`, `theoremD`, `corollaryE`, `theoremF` | `Theorems.lean` |
+| Theorems A to D, Corollary E and Theorem F, in the form of Section 1.3 | `theoremA`, `theoremA_general` (the other flows), `theoremB`, `theoremC`, `theoremD`, `corollaryE`, `theoremF` | `Theorems.lean` |
+| Formula (2.1): the distance is Lipschitz in the lengths, with the constant `n - 1` | `pathDist_lipschitz_paper` | `FinitePlans.lean` |
 | Lemma 2.1: `W₁ = d - h 𝒦` for idleness `1 - h ≥ 1/2` | `idleness_W1_paper`; for the dual problem `idleness_paper`, the lower bound `idleness_le_W1_paper` | `Duality.lean`, `LimitFree.lean` |
 | The curvature `lly` is the limit that defines the Lin–Lu–Yau curvature | `lly_tendsto_paper`, `lly_eq_ollivier_paper` | `Duality.lean` |
 | Section 2.2: the transport map is the transport distance, `T_w(x, y) = W₁(μ_x, μ_y)` for idleness `1/2`, also for lengths that may be zero | `transMap_eq_W1_paper` | `Duality.lean` |
-| Lemma 2.3 (i): for positive lengths the transport map is a minimum of finitely many linear functions | `transMap_linear_paper` | `FinitePlans.lean` |
+| Lemma 2.3 (i): the transport map is a minimum of finitely many linear functions, with rational coefficients if the probabilities are rational; it is Lipschitz with the constant `n - 1` | `transMap_minimum_paper`, `transMap_lipschitz_paper`; for positive lengths `transMap_linear_paper` | `FinitePlans.lean` |
 | Lemma 2.3 (i): the transport map is monotone, superadditive and positively homogeneous, also for lengths that may be zero | `isSuperlinear_transMap`; monotonicity `transport_mono_paper` | `Existence.lean`, `LimitFree.lean` |
 | Lemma 2.3 (ii) | `transport_cone_paper` | `LimitFree.lean` |
+| Lemma 2.4 (i), (ii): the Lipschitz constant `4 (n - 1)` of `κ_w d_w`, and the lower bounds | `curvature_lipschitz_paper`, `curvature_lower_paper`; for the simple random walk `curvature_lower_simple_paper` | `FinitePlans.lean` |
 | Lemma 2.6 (superadditivity) | `superadditive_paper` | `LimitFree.lean` |
 | Lemma 2.7 (cooperativity) | `cooperativity_paper` | `LimitFree.lean` |
 | Lemma 2.8 (metric closure) | `closure_paper`, `isGeodesic_closure`; for Einstein metrics `IsEinsteinMetric.closure`, `IsEinstein.isEinsteinMetric` | `Distance.lean`, `Shadow.lean`, `UnicyclicExistence.lean` |
@@ -61,13 +62,13 @@ lake build
 | Corollary E (a) (Corollary 7.1): trees, the rate `λ₁ - λ₂` | `tree_rate_eigenvalue_paper`; `tree_rate_paper`, `tree_flow_paper` | `Spectrum.lean`, `Rates.lean`, `FlowExamples.lean` |
 | Corollary 7.1, uniqueness of the Einstein metric on trees | `tree_unique_paper` | `FlowExamples.lean` |
 | Corollary E (b) (Theorem 7.6): strictly balanced unicyclic graphs, the rate `λ₁ - λ₂`, girth at least 7 | `balanced_rate_eigenvalue_paper`; `balanced_rate_paper` | `Spectrum.lean`, `Rates.lean` |
-| Corollary E (c) (Theorem 7.11): the cycles `C₃`, `C₄`, and `C_g` with `g ≥ 5` without the explicit rates | `triangle_flow_paper`, `square_flow_paper` (the curvature is `square_curvature`, the list of the Einstein metrics `square_einstein_iff_paper`), `cycle_flow_paper` | `Complete.lean`, `SmallGraphs.lean`, `Cycles.lean` |
+| Corollary E (c) (Theorem 7.11): the cycles `C₃`, `C₄`, and `C_g` with `g ≥ 5` | `triangle_flow_paper`, `square_flow_paper` (the curvature is `square_curvature`, the list of the Einstein metrics `square_einstein_iff_paper`), `cycle_flow_paper`, with the rates `cycle_rate_paper` | `Complete.lean`, `SmallGraphs.lean`, `Cycles.lean`, `Spectrum.lean` |
 | Corollary E (d) (Theorem 7.12): the triangle with a pendant leaf | `triangle_leaf_solution_paper`, `triangle_leaf_rate_paper`; the curvature is `leaf_triangle_side`, `leaf_triangle_leaf`, `leaf_triangle_base`, its limits are `triangle_leaf_curvature_paper` | `SmallGraphs.lean` |
 | Theorem F (i): a unicyclic graph carries an Einstein metric if and only if `(g, k) ≠ (3, 1)` | `unicyclic_exists_iff_paper` | `UnicyclicExistence.lean` |
 | Theorem F (ii), uniqueness | `unicyclic_unique_paper` | `UnicyclicExistence.lean` |
 | Theorem F (iii), the position of the metric in the geodesic cone | `unicyclic_interior_paper`, `unicyclic_tie_paper` | `UnicyclicPosition.lean` |
 | Theorem F (iii): exponential convergence on unicyclic graphs | `unicyclic_rate_paper`; `unicyclic_flow_paper` | `Cycles.lean`, `FlowExamples.lean` |
-| Theorem 7.3: the collapse of an edge for `(g, k) = (3, 1)` | `triangle_collapse_paper` | `Collapse.lean` |
+| Theorem 7.3: for `(g, k) = (3, 1)` one edge collapses, and the other normalized lengths converge to positive limits | `triangle_collapse_paper`, `triangle_limits_paper` | `Collapse.lean` |
 | Remark 5.6 (b): on a complete graph with `n` vertices, `κ = n / (n - 1)` for all lengths | `lly_complete_paper` | `Complete.lean` |
 | The flow on a complete graph is `e^{-n t / (n - 1)} w₀` | `complete_flow_paper`, `triangle_flow_paper` | `Complete.lean` |
 | Lemma 7.4 (the tree formula on the geodesic cone) | `tree_formula_le_paper`, `tree_formula_iff_paper`, `tree_formula_bridge_paper` | `TreeFormula.lean` |
@@ -167,8 +168,10 @@ Corollary E (d), where an edge collapses, for the normalized lengths. The links 
 **Corollary E.** `IsTopPair G μ₁ μ₂` says that `μ₁` and `μ₂` are the two largest eigenvalues of `R_G`: `μ₁` is
 simple, `μ₂ < μ₁`, and no other eigenvalue is larger than `μ₂`. An eigenvector (`IsEigen`) is a symmetric function
 on the edges. The rates come from an energy estimate: the component of `e^{κ t} w` along `u` does not change, and the
-norm of the rest decays at the rate of the spectral gap. `square_flow_paper` is about one edge of `C₄`; by
-symmetry this covers all four. `square_einstein_iff_paper` assumes only that the lengths are positive, so it also
+norm of the rest decays at the rate of the spectral gap. On `C_g` with `g ≥ 7` this rate is `1 - cos (2π / g)`: along
+the cycle an eigenvector turns by a fixed angle in every step, and it has to return after `g` steps. On `C₅` and `C₆`
+the differences of the lengths are controlled directly by their equations. The paper does this for `C₆` and uses the
+spectrum for `C₅`. `square_flow_paper` is about one edge of `C₄`; by symmetry this covers all four. `square_einstein_iff_paper` assumes only that the lengths are positive, so it also
 says that all lengths `(a, b, a, b)` on `C₄` are geodesic.
 
 **Lemma 6.4.** `C` is the geodesic cone and `K` the curvature–length vector. The positive left
@@ -183,7 +186,9 @@ by `(g, k) = (3, 0)` and `(4, 0)`. In (iii) the metric lies in the interior of t
 every path that competes with an edge is longer than the edge. The proofs follow the paper. All facts on
 the cycle come from one: if an edge of the cycle is removed, a tree remains, so two edges of the cycle
 together separate the ends of each of them. For the triangle, explicit potentials take the place of
-formula (7.1).
+formula (7.1). If `(g, k) = (3, 1)`, the lengths of the edges that do not collapse solve the equation of the flow on
+the tree without the collapsing edge, for the same random walk. So Theorem C gives their limits. The paper uses an
+irreducible linear system instead.
 
 **Theorem 7.11 (a) and Remark 5.6 (b).** A graph is complete if any two different vertices are adjacent, and
 `C₃` is the complete graph with three vertices. The curvature is the same for all lengths, geodesic or
@@ -213,12 +218,7 @@ explicit potential on each type of edge gives its curvature (`BroomCurvature.lea
 
 ## Not formalized
 
-- The explicit rates in Theorem 7.11 (c), i.e. on the cycles `C_g`, `g ≥ 5`. The convergence to the uniform
-  metric is formalized, and it is exponential by Theorem D(iii).
-- The limits of the other normalized lengths for `(g, k) = (3, 1)` in Theorem 7.3 (i).
-- The finite minimum in Lemma 2.3 (i) for lengths that may be zero, and the rationality of its coefficients.
-- Lemma 2.4 (iii) beyond short segments, and the explicit constants in Lemmas 2.3 (i), 2.4 (i), 2.4 (ii)
-  and 5.3.
+- Lemma 2.4 (iii) beyond short segments, and the explicit constant in Lemma 5.3.
 - Proposition 4.1 for comparison functions that are not solutions.
 - The statement on almost all random walks in Section 6, Proposition 6.5 (iii), and Corollary 7.8.
 - Proposition 7.14 beyond the family above, including the uniqueness of the metric.
@@ -264,8 +264,8 @@ explicit potential on each type of edge gives its curvature (`BroomCurvature.lea
 | `LLYFlow/Order.lean` | Theorem B |
 | `LLYFlow/Shadow.lean`, `Dichotomy.lean`, `Convergence.lean` | Theorem C, the collapse in Theorem D(i), Theorem D(iii) without the rate |
 | `LLYFlow/Duality.lean` | Kantorovich duality, Lemma 2.1 for `W₁` |
-| `LLYFlow/FinitePlans.lean`, `Halving.lean`, `Exponential.lean` | Theorem D(iii) with the exponential rate; in `Exponential.lean` also the lower bound in Corollary 4.3, Lemma 5.2 and Corollary 5.5 |
+| `LLYFlow/FinitePlans.lean`, `Halving.lean`, `Exponential.lean` | Theorem D(iii) with the exponential rate; in `FinitePlans.lean` also the rest of Lemmas 2.3 (i) and 2.4 (i), (ii), and in `Exponential.lean` the lower bound in Corollary 4.3, Lemma 5.2 and Corollary 5.5 |
 | `LLYFlow/Ollivier.lean` | Remark 4.6 |
-| `LLYFlow/FlowExamples.lean`, `Rates.lean`, `Spectrum.lean` | trees and unicyclic graphs, Corollary E (a) and (b) |
+| `LLYFlow/FlowExamples.lean`, `Rates.lean`, `Spectrum.lean` | trees and unicyclic graphs, Corollary E (a) and (b); in `Spectrum.lean` also the rates on `C_g`, `g ≥ 5` |
 | `LLYFlow/SmallGraphs.lean`, `Cycles.lean` | Corollary E (c) and (d) |
-| `LLYFlow/Collapse.lean` | the collapse in Theorem 7.3 |
+| `LLYFlow/Collapse.lean` | Theorem 7.3 for `(g, k) = (3, 1)` |
