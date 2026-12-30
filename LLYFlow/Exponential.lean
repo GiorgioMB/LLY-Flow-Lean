@@ -10,6 +10,9 @@
   limits of the normalized lengths, and rates in Hilbert's projective metric. The last section
   contains the statements of Sections 4 and 5 of the paper on the normalized lengths: the lower
   bound in Corollary 4.3, Lemma 5.2 and Corollary 5.5.
+
+  Between these two sections, `normalized_of_solution_paper` says that the normalized lengths of a
+  solution of (1.1) solve the normalized flow (2.5), as stated in Section 2.4.
 -/
 module
 
@@ -381,6 +384,54 @@ theorem hilbertDist_isBigO (hE : ∃ x y, G.Adj x y)
   exact h1
 
 end projective
+
+/-- The normalized trajectory of a solution of (1.1), i.e. the lengths divided by the total length,
+solves the normalized flow (2.5). -/
+theorem normalized_of_solution_paper (hG : G.Connected) (hp : IsKernel p) {w : ℝ → V → V → ℝ}
+    (hw : IsSolution G p w) :
+    IsFlow G (fun t => normRate G (fun u => lly G p u) fun x y => w t x y / edgeSum G (w t))
+      (fun t x y => w t x y / edgeSum G (w t)) (Set.Ici 0) where
+  symm t ht x y := by
+    show w t x y / edgeSum G (w t) = w t y x / edgeSum G (w t)
+    rw [hw.symm t ht x y]
+  pos t ht x y e := div_pos (hw.pos t ht x y e) (edgeSum_pos ⟨x, y, e⟩ (hw.pos t ht))
+  deriv t ht x y e := by
+    have hS : 0 < edgeSum G (w t) := edgeSum_pos ⟨x, y, e⟩ (hw.pos t ht)
+    have h1 : HasDerivWithinAt (fun s => w s x y / edgeSum G (w s))
+        ((-lly G p (w t) x y * w t x y * edgeSum G (w t) -
+          w t x y * edgeSum G fun a b => -lly G p (w t) a b * w t a b) / edgeSum G (w t) ^ 2)
+        (Set.Ici 0) t :=
+      (hw.deriv t ht x y e).fun_div (hasDerivWithinAt_edgeSum (hw.deriv t ht)) hS.ne'
+    -- the curvature does not change if all lengths are divided by the total length
+    have h2 : ∀ a b, G.Adj a b →
+        lly G p (fun x y => w t x y / edgeSum G (w t)) a b = lly G p (w t) a b := fun a b e' => by
+      have h3 : (fun x y => w t x y / edgeSum G (w t)) =
+          fun x y => (edgeSum G (w t))⁻¹ * w t x y :=
+        funext fun x => funext fun y => div_eq_inv_mul _ _
+      rw [h3]
+      exact lly_smul hp hG.preconnected (hw.isLength ht) (inv_pos.2 hS) e'.ne
+    -- so both sums are multiples of the sum of `κ w`
+    have h4 : (edgeSum G fun a b => -lly G p (w t) a b * w t a b) =
+        -1 * edgeSum G fun a b => lly G p (w t) a b * w t a b := by
+      rw [← edgeSum_smul]
+      exact edgeSum_congr fun a b _ => by ring
+    have h5 : (edgeSum G fun a b => lly G p (fun x y => w t x y / edgeSum G (w t)) a b *
+        (w t a b / edgeSum G (w t))) =
+        (edgeSum G (w t))⁻¹ * edgeSum G fun a b => lly G p (w t) a b * w t a b := by
+      rw [← edgeSum_smul]
+      exact edgeSum_congr fun a b e' => by
+        rw [h2 a b e', div_eq_inv_mul]
+        ring
+    have h6 : (-lly G p (w t) x y * w t x y * edgeSum G (w t) -
+          w t x y * edgeSum G fun a b => -lly G p (w t) a b * w t a b) / edgeSum G (w t) ^ 2 =
+        -(lly G p (fun x y => w t x y / edgeSum G (w t)) x y -
+          edgeSum G fun a b => lly G p (fun x y => w t x y / edgeSum G (w t)) a b *
+            (w t a b / edgeSum G (w t))) * (w t x y / edgeSum G (w t)) := by
+      rw [h2 x y e, h4, h5]
+      field_simp
+      ring
+    rw [h6] at h1
+    exact h1
 
 section normalized
 
