@@ -501,6 +501,7 @@ theorem exists_path_le_of_nonneg (hw : ∀ a b, G.Adj a b → 0 ≤ w a b) {x y 
 /-- The distance is the length of a path. -/
 theorem exists_shortest_path (hconn : G.Preconnected) (hw : ∀ a b, G.Adj a b → 0 ≤ w a b)
     (x y : V) : ∃ q : G.Path x y, len w q.1 = pathDist G w x y := by
+  classical
   have h1 : Nonempty (G.Walk x y) := hconn x y
   have h2 : Nonempty (G.Path x y) := (hconn x y).elim_path fun q => ⟨q⟩
   have h3 : Finite (G.Path x y) := finite_path x y
@@ -513,6 +514,7 @@ theorem exists_shortest_path (hconn : G.Preconnected) (hw : ∀ a b, G.Adj a b �
 
 theorem pathDist_nonneg_of_nonneg (hconn : G.Preconnected) (hw : ∀ a b, G.Adj a b → 0 ≤ w a b)
     (x y : V) : 0 ≤ pathDist G w x y := by
+  classical
   obtain ⟨q, hq⟩ := exists_shortest_path hconn hw x y
   rw [← hq]
   exact len_nonneg_of_nonneg hw q.1
@@ -604,6 +606,7 @@ theorem pathDist_le_add (hconn : G.Preconnected) (hw : ∀ a b, G.Adj a b → 0 
     (hw' : ∀ a b, G.Adj a b → 0 ≤ w' a b) (hδ : 0 ≤ δ)
     (h : ∀ a b, G.Adj a b → |w a b - w' a b| ≤ δ) (x y : V) :
     pathDist G w x y ≤ pathDist G w' x y + ((Fintype.card V : ℝ) - 1) * δ := by
+  classical
   obtain ⟨q, hq⟩ := exists_shortest_path hconn hw' x y
   have h1 := pathDist_le_of_nonneg hw q.1
   have h2 := (abs_le.1 (abs_len_sub_le h q.1)).2
