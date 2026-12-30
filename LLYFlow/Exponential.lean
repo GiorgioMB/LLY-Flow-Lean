@@ -6,8 +6,10 @@
   segments that start at `u`. So the halving argument of `Halving.lean` applies, and it gives one
   rate for all solutions.
 
-  The last section turns limits and rates of `e^{κ t} w(t)` into the form of the paper: limits of
-  the normalized lengths, and rates in Hilbert's projective metric.
+  The section `projective` turns limits and rates of `e^{κ t} w(t)` into the form of the paper:
+  limits of the normalized lengths, and rates in Hilbert's projective metric. The last section
+  contains the statements of Sections 4 and 5 of the paper on the normalized lengths: the lower
+  bound in Corollary 4.3, Lemma 5.2 and Corollary 5.5.
 -/
 module
 
@@ -379,5 +381,183 @@ theorem hilbertDist_isBigO (hE : ∃ x y, G.Adj x y)
   exact h1
 
 end projective
+
+section normalized
+
+variable {w : ℝ → V → V → ℝ} {κ : ℝ}
+
+theorem edgeSum_le {f g : V → V → ℝ} (h : ∀ x y, G.Adj x y → f x y ≤ g x y) :
+    edgeSum G f ≤ edgeSum G g := by
+  have h1 : ∀ x y, onEdges G f x y ≤ onEdges G g x y := fun x y => by
+    by_cases e : G.Adj x y
+    · rw [onEdges_adj e, onEdges_adj e]
+      exact h x y e
+    · exact ((onEdges_not e).trans (onEdges_not e).symm).le
+  have h2 : ∑ x, ∑ y, onEdges G f x y ≤ ∑ x, ∑ y, onEdges G g x y :=
+    Finset.sum_le_sum fun x _ => Finset.sum_le_sum fun y _ => h1 x y
+  unfold edgeSum
+  exact div_le_div_of_nonneg_right h2 zero_le_two
+
+/-- If the distance of `u` and `v` in Hilbert's projective metric is at most `d`, then every
+normalized length of `u` is at least `e^{-d}` times that of `v`. -/
+theorem exp_neg_mul_le_normalized {u v : V → V → ℝ} (hu : ∀ x y, G.Adj x y → 0 < u x y)
+    (hv : ∀ x y, G.Adj x y → 0 < v x y) {d : ℝ} (hd : hilbertDist G u v ≤ d) {x y : V}
+    (e : G.Adj x y) : Real.exp (-d) * (v x y / edgeSum G v) ≤ u x y / edgeSum G u := by
+  have hE : ∃ x y, G.Adj x y := ⟨x, y, e⟩
+  have h1 := (hilbertDist_le_iff hE hu hv).1 hd
+  -- the sum of these inequalities over one of the two edges
+  have h2 : v x y * edgeSum G u ≤ Real.exp d * u x y * edgeSum G v := by
+    rw [← edgeSum_smul (v x y) u, ← edgeSum_smul (Real.exp d * u x y) v]
+    refine edgeSum_le fun a b e' => ?_
+    have h3 := h1 a b x y e' e
+    show v x y * u a b ≤ Real.exp d * u x y * v a b
+    linarith
+  have h3 : Real.exp (-d) * Real.exp d = 1 := by
+    have h4 : -d + d = 0 := by ring
+    rw [← Real.exp_add, h4, Real.exp_zero]
+  rw [← mul_div_assoc, div_le_div_iff₀ (edgeSum_pos hE hv) (edgeSum_pos hE hu)]
+  calc Real.exp (-d) * v x y * edgeSum G u = Real.exp (-d) * (v x y * edgeSum G u) := by ring
+    _ ≤ Real.exp (-d) * (Real.exp d * u x y * edgeSum G v) :=
+        mul_le_mul_of_nonneg_left h2 (Real.exp_pos _).le
+    _ = Real.exp (-d) * Real.exp d * (u x y * edgeSum G v) := by ring
+    _ = u x y * edgeSum G v := by rw [h3, one_mul]
+
+/-- **Corollary 4.3**, the lower bound for the normalized lengths. Let `w` be a geodesic solution
+and `v` a geodesic Einstein metric. At all times `t ≥ 0`, every normalized length of `w` is at least
+`e^{-r}` times that of `v`, where `r` is the distance of `w(0)` to `v` in Hilbert's projective
+metric. -/
+theorem normalized_lower_paper (hG : G.Connected) (hp : IsKernel p) (hw : IsSolution G p w)
+    (hw0 : IsGeodesic G (w 0)) {v : V → V → ℝ} (hv : IsEinstein G p v κ) {t : ℝ} (ht : 0 ≤ t)
+    {x y : V} (e : G.Adj x y) :
+    Real.exp (-hilbertDist G (w 0) v) * (v x y / edgeSum G v) ≤ w t x y / edgeSum G (w t) := by
+  have h1 : hilbertDist G (w t) v ≤ hilbertDist G (w 0) v :=
+    hilbert_einstein_paper hG hp ⟨x, y, e⟩ hw hw0 hv Set.self_mem_Ici ht ht
+  exact exp_neg_mul_le_normalized (hw.pos t ht) hv.pos h1 e
+
+/-- **Lemma 5.2** (accumulation points). Let the normalized lengths of a geodesic solution converge
+to positive lengths `q` along some times `t k → ∞`. Then `q` is a geodesic Einstein metric, and the
+normalized lengths converge to `q` as `t → ∞`. -/
+theorem accumulation_paper (hG : G.Connected) (hp : IsKernel p) (hE : ∃ x y, G.Adj x y)
+    (hw : IsSolution G p w) (hw0 : IsGeodesic G (w 0)) {q : V → V → ℝ} (hq : IsLength G q)
+    {t : ℕ → ℝ} (ht : Tendsto t atTop atTop)
+    (hlim : ∀ x y, G.Adj x y →
+      Tendsto (fun k => w (t k) x y / edgeSum G (w (t k))) atTop (𝓝 (q x y))) :
+    (∃ κ : ℝ, IsEinstein G p q κ) ∧ ∀ x y, G.Adj x y →
+      Tendsto (fun s => w s x y / edgeSum G (w s)) atTop (𝓝 (q x y)) := by
+  -- late in the sequence all normalized lengths are larger than some `m / 2`
+  obtain ⟨m, hm, hmq⟩ := exists_pos_le fun x y e => (hq.pos x y e).le
+  have h1 : ∀ᶠ k in atTop, ∀ e : Edge G,
+      m / 2 < w (t k) e.1.1 e.1.2 / edgeSum G (w (t k)) :=
+    eventually_all.2 fun e => (hlim e.1.1 e.1.2 e.2).eventually_const_lt (by
+      have h2 := hmq e.1.1 e.1.2 e.2 (hq.pos e.1.1 e.1.2 e.2).ne'
+      linarith)
+  -- so there is an Einstein metric, since otherwise the smallest normalized length tends to zero
+  obtain ⟨v, κ, hv⟩ : ∃ (v : V → V → ℝ) (κ : ℝ), IsEinstein G p v κ := by
+    by_contra hno
+    obtain ⟨T, hT0, hT⟩ := geodesic_degenerates hG hp hE hw hw0 hno (half_pos hm)
+    obtain ⟨k, hk1, hk2⟩ := (h1.and (ht.eventually_ge_atTop T)).exists
+    obtain ⟨x, y, e, hlt⟩ := hT (t k) hk2
+    have h2 : m / 2 < w (t k) x y / edgeSum G (w (t k)) := hk1 ⟨(x, y), e⟩
+    rw [lt_div_iff₀ (edgeSum_pos hE (hw.pos (t k) (hT0.trans hk2)))] at h2
+    exact lt_irrefl _ (h2.trans hlt)
+  -- by Theorem C the normalized lengths converge, and along the times `t k` the limit is `q`
+  obtain ⟨u, hu, hulim⟩ := geodesic_converges hG hp hE hw hw0 hv
+  have hS := edgeSum_pos hE hu.pos
+  have h2 : ∀ x y, G.Adj x y →
+      Tendsto (fun s => w s x y / edgeSum G (w s)) atTop (𝓝 (u x y / edgeSum G u)) :=
+    fun x y e => tendsto_normalized hS.ne' hulim e
+  have h3 : ∀ x y, G.Adj x y → q x y = u x y / edgeSum G u := fun x y e =>
+    tendsto_nhds_unique (hlim x y e) ((h2 x y e).comp ht)
+  refine ⟨⟨κ, (hu.smul hp hG.preconnected (inv_pos.2 hS)).congr hq fun x y e => ?_⟩,
+    fun x y e => ?_⟩
+  · rw [h3 x y e]
+    exact div_eq_inv_mul _ _
+  · rw [h3 x y e]
+    exact h2 x y e
+
+/-- If there is an Einstein metric, geodesic or not, then the normalized lengths of every solution
+are bounded below by a positive number. -/
+theorem exists_normalized_lower (hG : G.Connected) (hp : IsKernel p) (hE : ∃ x y, G.Adj x y)
+    {u : V → V → ℝ} (hu : IsEinsteinMetric G p u κ) (hw : IsSolution G p w) :
+    ∃ δ : ℝ, 0 < δ ∧ ∀ t : ℝ, 0 ≤ t → ∀ x y, G.Adj x y → δ * edgeSum G (w t) ≤ w t x y := by
+  -- `q` is a geodesic Einstein metric, and `v` is a geodesic solution close to `w`
+  obtain ⟨q, hq⟩ : ∃ q : V → V → ℝ, IsEinstein G p q κ := ⟨_, hu.closure hG.preconnected⟩
+  obtain ⟨v, C, hv, hv0, hC, hcmp⟩ := exists_comparison hG hp hw
+  obtain ⟨m, hm, hmq⟩ := exists_pos_le fun x y e => (hq.pos x y e).le
+  have hS := edgeSum_pos hE hq.pos
+  obtain ⟨r, hr⟩ : ∃ r : ℝ, r = Real.exp (-hilbertDist G (v 0) q) * (m / edgeSum G q) :=
+    ⟨_, rfl⟩
+  have hr0 : 0 < r := by
+    rw [hr]
+    exact mul_pos (Real.exp_pos _) (div_pos hm hS)
+  refine ⟨r / C, div_pos hr0 hC, fun t ht x y e => ?_⟩
+  -- the normalized lengths of `v` are at least `r`
+  have h1 : r ≤ v t x y / edgeSum G (v t) := by
+    refine le_trans ?_ (normalized_lower_paper hG hp hv hv0 hq ht e)
+    rw [hr]
+    exact mul_le_mul_of_nonneg_left
+      (div_le_div_of_nonneg_right (hmq x y e (hq.pos x y e).ne') hS.le) (Real.exp_pos _).le
+  have h2 := (le_div_iff₀ (edgeSum_pos hE (hv.pos t ht))).1 h1
+  have h3 : edgeSum G (w t) ≤ C * edgeSum G (v t) := by
+    rw [← edgeSum_smul C (v t)]
+    exact edgeSum_le fun a b e' => (hcmp t ht a b e').2
+  calc r / C * edgeSum G (w t) ≤ r / C * (C * edgeSum G (v t)) :=
+        mul_le_mul_of_nonneg_left h3 (div_pos hr0 hC).le
+    _ = r * edgeSum G (v t) := by rw [← mul_assoc, div_mul_cancel₀ _ hC.ne']
+    _ ≤ v t x y := h2
+    _ ≤ w t x y := (hcmp t ht x y e).1
+
+/-- If at arbitrarily late times all normalized lengths of a solution are at least `δ > 0`, then
+there is an Einstein metric. -/
+theorem exists_isEinsteinMetric_of_lower (hG : G.Connected) (hp : IsKernel p)
+    (hE : ∃ x y, G.Adj x y) (hw : IsSolution G p w) {δ : ℝ} (hδ : 0 < δ)
+    (h : ∀ N : ℝ, ∃ t : ℝ, N ≤ t ∧ ∀ x y, G.Adj x y → δ * edgeSum G (w t) ≤ w t x y) :
+    ∃ (u : V → V → ℝ) (κ : ℝ), IsEinsteinMetric G p u κ := by
+  by_contra hno
+  obtain ⟨T, -, hT⟩ := flow_degenerates_paper hG hp hE hw hno hδ
+  obtain ⟨t, ht, h1⟩ := h T
+  obtain ⟨x, y, e, h2⟩ := hT t ht
+  exact lt_irrefl _ (h2.trans_le (h1 x y e))
+
+/-- **Corollary 5.5** (a dynamical existence criterion). The following are equivalent:
+
+(a) there is an Einstein metric, geodesic or not;
+
+(b) for some solution, the upper limit of the smallest normalized length as `t → ∞` is positive:
+there is `δ > 0` such that at arbitrarily late times every length is at least `δ` times the total
+length;
+
+(c) for every solution, the infimum of the smallest normalized length over all `t ≥ 0` is positive:
+there is `δ > 0` such that at all times every length is at least `δ` times the total length.
+
+The solutions may start at any lengths. -/
+theorem einstein_iff_trajectory_paper (hG : G.Connected) (hp : IsKernel p)
+    (hE : ∃ x y, G.Adj x y) :
+    -- (a) and (b)
+    ((∃ (u : V → V → ℝ) (κ : ℝ), IsEinsteinMetric G p u κ) ↔
+      ∃ w : ℝ → V → V → ℝ, IsSolution G p w ∧ ∃ δ : ℝ, 0 < δ ∧ ∀ N : ℝ, ∃ t : ℝ, N ≤ t ∧
+        ∀ x y, G.Adj x y → δ * edgeSum G (w t) ≤ w t x y) ∧
+    -- (a) and (c)
+    ((∃ (u : V → V → ℝ) (κ : ℝ), IsEinsteinMetric G p u κ) ↔
+      ∀ w : ℝ → V → V → ℝ, IsSolution G p w → ∃ δ : ℝ, 0 < δ ∧ ∀ t : ℝ, 0 ≤ t →
+        ∀ x y, G.Adj x y → δ * edgeSum G (w t) ≤ w t x y) := by
+  obtain ⟨v, -, hv⟩ := exists_solution hG hp (w₀ := fun _ _ => 1)
+    ⟨fun _ _ => rfl, fun _ _ _ => one_pos⟩
+  constructor
+  · constructor
+    · rintro ⟨u, κ, hu⟩
+      obtain ⟨δ, hδ, h1⟩ := exists_normalized_lower hG hp hE hu hv
+      exact ⟨v, hv, δ, hδ, fun N => ⟨max N 0, le_max_left _ _, h1 _ (le_max_right _ _)⟩⟩
+    · rintro ⟨w, hw, δ, hδ, h⟩
+      exact exists_isEinsteinMetric_of_lower hG hp hE hw hδ h
+  · constructor
+    · rintro ⟨u, κ, hu⟩ w hw
+      exact exists_normalized_lower hG hp hE hu hw
+    · intro h
+      obtain ⟨δ, hδ, h1⟩ := h v hv
+      exact exists_isEinsteinMetric_of_lower hG hp hE hv hδ fun N =>
+        ⟨max N 0, le_max_left _ _, h1 _ (le_max_right _ _)⟩
+
+end normalized
 
 end LLYFlow
