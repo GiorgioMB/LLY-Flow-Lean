@@ -306,15 +306,15 @@ vertex of the cycle has degree three or more (`decorated G = 0`). On `C₃` ever
 an Einstein metric, and the normalized lengths are constant. On `C₄`, with the vertices `a b c d` in
 cyclic order, let `s₁` and `s₂` be the sums of the initial lengths of the two pairs of opposite
 edges. The normalized lengths of a geodesic solution converge to `(s₁, s₂, s₁, s₂) / (2 (s₁ + s₂))`.
-On `C_g` with `g ≥ 5` every solution converges projectively to the uniform metric. By Theorem F
-(iii) this convergence is exponential; the explicit rates of the paper are not formalized.
+On `C_g` with `g ≥ 5` every solution converges projectively to the uniform metric. The rate is
+`1 - cos (2π / g)` if `g ≠ 6`, and for `g = 6` the distance is `O(t e^{-3t/2})`.
 
 (d) On the triangle `a b c` with a leaf `l` at `a`, let `ρ = (√33 - 1) / 4` and
 `γ = (3 + √33) / 12`. The normalized lengths of a geodesic solution on the edges `b c`, `a b`,
 `a c`, `a l` converge to `0`, `1 / (2 + ρ)`, `1 / (2 + ρ)`, `ρ / (2 + ρ)`, with errors
 `O(e^{-γ t})`.
 
-In (a) and (b), convergence at the rate `γ` means `d_H(w(t), u) = O(e^{-γ t})` for Hilbert's
+In (a), (b) and (c), convergence at the rate `γ` means `d_H(w(t), u) = O(e^{-γ t})` for Hilbert's
 projective metric. -/
 theorem corollaryE {V : Type*} [Fintype V] {G : SimpleGraph V} [DecidableRel G.Adj] :
     -- (a) trees
@@ -345,9 +345,13 @@ theorem corollaryE {V : Type*} [Fintype V] {G : SimpleGraph V} [DecidableRel G.A
           Tendsto (fun t => w t d a / edgeSum G (w t)) atTop (𝓝 (s₂ / (2 * (s₁ + s₂))))) ∧
     -- (c) the cycles `C_g` with `g ≥ 5`
     (IsUnicyclic G → decorated G = 0 → 5 ≤ G.girth →
-      ∀ w : ℝ → V → V → ℝ, IsSolution G (simpleWalk G) w → ∀ x y, G.Adj x y →
-        Tendsto (fun t => w t x y / edgeSum G (w t)) atTop
+      ∀ w : ℝ → V → V → ℝ, IsSolution G (simpleWalk G) w →
+        (∀ x y, G.Adj x y → Tendsto (fun t => w t x y / edgeSum G (w t)) atTop
           (𝓝 (1 / (Nat.card G.edgeSet : ℝ)))) ∧
+        (G.girth ≠ 6 → (fun t => hilbertDist G (w t) fun _ _ => 1) =O[atTop]
+          fun t => Real.exp (-(1 - Real.cos (2 * Real.pi / G.girth)) * t)) ∧
+        (G.girth = 6 → (fun t => hilbertDist G (w t) fun _ _ => 1) =O[atTop]
+          fun t => t * Real.exp (-(3 / 2) * t))) ∧
     -- (d) the triangle `a b c` with a leaf `l` at `a`
     (G.Connected → ∀ a b c l : V, (∀ v, G.Adj a v ↔ v = b ∨ v = c ∨ v = l) →
       (∀ v, G.Adj b v ↔ v = a ∨ v = c) → (∀ v, G.Adj c v ↔ v = a ∨ v = b) →
@@ -363,7 +367,8 @@ theorem corollaryE {V : Type*} [Fintype V] {G : SimpleGraph V} [DecidableRel G.A
             fun t => Real.exp (-γ * t)) := by
   refine ⟨fun hT h2 => ?_, fun hG u μ₁ hu hpos hb => ?_, fun hG h0 h3 => ?_,
     fun hG h0 a b c d hab hbc hcd hda hac hbd w hw hw0 s₁ s₂ h₁ h₂ => ?_,
-    fun hG h0 h5 w hw x y e => ?_, fun hG a b c l ha hb hc hl hbl hcl w hw hw0 ρ γ hρ hγ =>
+    fun hG h0 h5 w hw => ⟨fun x y e => ?_, cycle_rate_paper hG h0 h5 hw⟩,
+    fun hG a b c l ha hb hc hl hbl hcl w hw hw0 ρ γ hρ hγ =>
       triangle_leaf_normalized hG ha hb hc hl hbl hcl hw hw0 hρ hγ⟩
   · -- (a): two different edges
     have hne : Nontrivial G.edgeSet := Finite.one_lt_card_iff_nontrivial.1 (by omega)
