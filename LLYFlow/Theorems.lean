@@ -97,7 +97,7 @@ theorem theoremA_general {V : Type*} [Fintype V] [DecidableEq V] {G : SimpleGrap
     (hκ : (κ = fun w => lly G (P w) w) ∨ ∃ α : ℝ, 0 ≤ α ∧ α ≤ 1 ∧
       κ = fun w => curvature (pathDist G w) (lazyMeasure (P w) (1 - α)))
     -- `ρ` is the rate of the flow, or of the normalized flow started at total length one
-    (hρ : ρ = κ ∨ ρ = normRate G κ ∧ edgeSum G w₀ = 1) :
+    (hρ : ρ = κ ∨ (ρ = normRate G κ ∧ edgeSum G w₀ = 1)) :
     ∃ w : ℝ → V → V → ℝ, w 0 = w₀ ∧ IsFlow G (fun t => ρ (w t)) w (Set.Ici 0) ∧
       -- every solution with the same initial lengths agrees with `w` on the edges
       (∀ v : ℝ → V → V → ℝ, IsFlow G (fun t => ρ (v t)) v (Set.Ici 0) →

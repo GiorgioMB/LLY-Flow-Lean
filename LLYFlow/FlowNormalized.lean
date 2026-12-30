@@ -369,6 +369,36 @@ theorem IsCurvature.normalized_exists_unique (hG : G.Connected) (hκ : IsCurvatu
   (hκ.isRate hG.preconnected).normalized.exists_unique h₀
     (hκ.normalized_flowBounds hG.preconnected h₀ h1)
 
+/-- The normalized flow of a general curvature preserves the total length one. -/
+theorem IsCurvature.normalized_total (hconn : G.Preconnected) (hκ : IsCurvature G κ C)
+    {w : ℝ → V → V → ℝ} (h : IsFlow G (fun t => normRate G κ (w t)) w (Set.Ici 0))
+    (h1 : edgeSum G (w 0) = 1) {τ : ℝ} (hτ : 0 ≤ τ) : edgeSum G (w τ) = 1 := by
+  have hsub : Set.Icc 0 τ ⊆ Set.Ici 0 := Set.Icc_subset_Ici_self
+  have h' : IsFlow G (fun t => normRate G κ (w t)) w (Set.Icc 0 τ) :=
+    ⟨fun t ht => h.symm t (hsub ht), fun t ht => h.pos t (hsub ht),
+      fun t ht x y e => (h.deriv t (hsub ht) x y e).mono hsub⟩
+  have h0τ : (0 : ℝ) ∈ Set.Icc 0 τ := ⟨le_rfl, hτ⟩
+  obtain ⟨R, hR0, hR⟩ := exists_bound fun x y => w 0 x y / pathDist G (w 0) x y
+  have hCR : 0 ≤ C * (1 + R) := mul_nonneg hκ.nonneg (by linarith)
+  have hlen : ∀ t ∈ Set.Icc 0 τ, IsLength G (w t) := fun t ht => h'.isLength ht
+  have hratio := h'.le_mul_dist (d := fun t => pathDist G (w t)) (R := R)
+    (fun t ht => isDist_pathDist hconn (h'.pos t ht))
+    (fun t ht x y _ q hq => rate_sub (κ := κ (w t)) (d := pathDist G (w t))
+      (edgeSum G fun a b => κ (w t) a b * w t a b) hq (hκ.rate (w t) (hlen t ht) x y q hq))
+    (fun x y _ => hR x y)
+  have hc : ContinuousOn (fun t => edgeSum G (w t)) (Set.Icc 0 τ) := fun t ht =>
+    (hasDerivWithinAt_edgeSum (h'.deriv t ht)).continuousWithinAt
+  obtain ⟨S, hS⟩ := isCompact_Icc.exists_bound_of_continuousOn hc
+  have hS0 : 0 ≤ S := (norm_nonneg _).trans (hS 0 h0τ)
+  refine IsFlow.edgeSum_eq_one (κ := fun t => κ (w t)) (w := w)
+    (K := Fintype.card V * Fintype.card V * (C * (1 + R) * (2 * S))) h' (fun t ht => ?_) h1
+    τ ⟨hτ, le_rfl⟩
+  refine abs_edgeSum_le (mul_nonneg hCR (by linarith)) fun x y e =>
+    hκ.abs_mul_le (hlen t ht) hR0 (fun a b e' => ?_) (hratio t ht) e
+  have h2 := le_two_mul_edgeSum (fun a b e'' => ((hlen t ht).pos a b e'').le) e'
+  have h3 : edgeSum G (w t) ≤ S := (Real.le_norm_self _).trans (hS t ht)
+  linarith
+
 end bounds
 
 section theoremA
@@ -404,6 +434,23 @@ theorem normalized_exists_unique_ollivier_paper (hG : G.Connected) (hν : IsLipW
         ∀ t : ℝ, 0 ≤ t → ∀ x y, G.Adj x y → v t x y = w t x y := by
   obtain ⟨C, hκ⟩ := isCurvature_ollivier hG hν
   exact hκ.normalized_exists_unique hG h₀ h1
+
+/-- The normalized flow with the Lin–Lu–Yau curvature, started at total length one, keeps the
+total length one (Theorem 3.4). -/
+theorem normalized_total_paper (hG : G.Connected) (hp : IsLipWalk G p) {w : ℝ → V → V → ℝ}
+    (hw : IsFlow G (fun t => normRate G (fun w => lly G (p w) w) (w t)) w (Set.Ici 0))
+    (h1 : edgeSum G (w 0) = 1) {t : ℝ} (ht : 0 ≤ t) : edgeSum G (w t) = 1 := by
+  obtain ⟨C, hκ⟩ := isCurvature_lly hG hp
+  exact hκ.normalized_total hG.preconnected hw h1 ht
+
+/-- The same for Ollivier's curvature. -/
+theorem normalized_total_ollivier_paper (hG : G.Connected) (hν : IsLipWalk G ν)
+    {w : ℝ → V → V → ℝ}
+    (hw : IsFlow G (fun t => normRate G (fun w => curvature (pathDist G w) (ν w)) (w t)) w
+      (Set.Ici 0))
+    (h1 : edgeSum G (w 0) = 1) {t : ℝ} (ht : 0 ≤ t) : edgeSum G (w t) = 1 := by
+  obtain ⟨C, hκ⟩ := isCurvature_ollivier hG hν
+  exact hκ.normalized_total hG.preconnected hw h1 ht
 
 end theoremA
 
