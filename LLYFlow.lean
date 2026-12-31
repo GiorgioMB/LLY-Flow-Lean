@@ -52,5 +52,6 @@ public import LLYFlow.Spectrum
 public import LLYFlow.MinFlow
 public import LLYFlow.Forced
 public import LLYFlow.Resolvent
+public import LLYFlow.PolySolution
 public import LLYFlow.Quotient
 public import LLYFlow.Theorems
