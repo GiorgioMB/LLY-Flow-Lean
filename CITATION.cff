@@ -5,4 +5,12 @@ title: "LLY-Flow-Lean: a Lean 4 formalization of The Lin–Lu–Yau Ricci flow w
 authors:
   - family-names: Micaletto
     given-names: Giorgio
+repository-code: "https://github.com/GiorgioMB/LLY-Flow-Lean"
 license: MIT
+preferred-citation:
+  type: unpublished
+  title: "The Lin–Lu–Yau Ricci flow without surgery: order, convergence, and Einstein metrics on quotient graphs"
+  authors:
+    - family-names: Micaletto
+      given-names: Giorgio
+  year: 2026
