@@ -26,7 +26,8 @@
   * the geodesic cone and Einstein metrics: `IsGeodesic` [TreeFormula], `EdgeEinstein` [PathDist],
     `IsEinstein` [Einstein], `IsEinsteinMetric` [UnicyclicExistence]
   * metrics on the lengths: `maxRatio`, `hilbertDist`, `thompsonDist` [Order]
-  * partitions of the vertices: `IsNontrivialLumpable` [Lumpable]
+  * partitions of the vertices: `IsNontrivialLumpable` [Lumpable], `IsLumpable` [Quotient]
+  * the quotient by a partition, and its random walk: `quotGraph`, `quotWalk` [Quotient]
   * the Ricci matrix `R_G`: `starLen`, `treeRate` [TreeFormula], `IsEigen`, `IsTopPair` [Spectrum]
   * unicyclic graphs: `OnCycle`, `IsUnicyclic`, `decorated` [Unicyclic], `symLen`, `cycleEdges`,
     `cycleLen` [Balanced], `IsStrictlyBalanced` [Rates]
@@ -34,6 +35,7 @@
 module
 
 public import LLYFlow.Complete
+public import LLYFlow.Quotient
 public import LLYFlow.SmallGraphs
 public import LLYFlow.Spectrum
 
@@ -483,5 +485,37 @@ theorem theoremF {V : Type*} [Fintype V] {G : SimpleGraph V} [DecidableRel G.Adj
   have hint : ∀ x y, G.Adj x y → ∀ P : G.Walk x y, P.IsPath → P.length ≠ 1 → q x y < len q P :=
     fun x y e P hP hP1 => unicyclic_interior_paper hG h02 hq e P hP hP1
   exact ⟨hint, (theoremD hG.connected hE hp).2.2 q κ hq (fun v κ' hv => (huniq v κ' hv).2) hint⟩
+
+open Classical in
+/-- **Theorem G** (convergence to a quotient). Let `p` be a random walk. There are a partition `s` of
+the vertices into connected classes that is lumpable for `p` and has at least two classes, a number
+`κ` and an integer `m ≥ 0`, which depend only on `G` and `p`, with the following properties.
+
+Let `w` be a solution of the flow (1.1), for any initial lengths. On every edge
+`t^{-m} e^{κ t} w(t)` converges to a limit `q ≥ 0`, and `q` is zero exactly on the edges whose ends
+lie in the same class. The distances of `q` are those of a geodesic Einstein metric `u` with the
+constant `κ` on the quotient `quotGraph G s`, for the projected random walk `quotWalk p s`.
+
+`G` carries an Einstein metric, geodesic or not, if and only if all classes are single vertices, and
+then `m = 0`. -/
+theorem theoremG {V : Type*} [Fintype V] {G : SimpleGraph V} (hG : G.Connected)
+    (hE : ∃ x y, G.Adj x y) {p : V → V → ℝ} (hp : IsKernel p) :
+    ∃ (s : Setoid V) (κ : ℝ) (m : ℕ), IsLumpable G p s ∧
+      -- every solution converges after rescaling; `u` is an Einstein metric on the quotient
+      (∀ w : ℝ → V → V → ℝ, IsSolution G p w →
+        ∃ (q : V → V → ℝ) (u : Quotient s → Quotient s → ℝ),
+          (∀ x y, G.Adj x y →
+            Tendsto (fun t : ℝ => Real.exp (κ * t) * w t x y / t ^ m) atTop (𝓝 (q x y)) ∧
+            0 ≤ q x y ∧ (q x y = 0 ↔ s x y)) ∧
+          IsEinstein (quotGraph G s) (quotWalk p s) u κ ∧
+          ∀ x y, pathDist G q x y =
+            pathDist (quotGraph G s) u (Quotient.mk s x) (Quotient.mk s y)) ∧
+      -- `G` itself carries an Einstein metric iff the classes are single vertices
+      ((∃ (u : V → V → ℝ) (κ' : ℝ), IsEinsteinMetric G p u κ') ↔ ∀ x y, s x y → x = y) ∧
+      ((∀ x y, s x y → x = y) → m = 0) := by
+  obtain ⟨s, κ, m, hs, hlim, -, hiff, hm⟩ := quotient_paper hG hE hp
+  refine ⟨s, κ, m, hs, fun w hw => ?_, hiff, hm⟩
+  obtain ⟨q, u, hq, hu, hd, -⟩ := hlim w hw
+  exact ⟨q, u, hq, hu, hd⟩
 
 end LLYFlow
