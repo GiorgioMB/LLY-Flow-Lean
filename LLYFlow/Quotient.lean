@@ -4,7 +4,8 @@
 
   The vertices of the quotient are the classes of a partition of the vertices. Two classes are
   adjacent if an edge joins them, and the projected random walk steps from one class into another
-  with the probability that all vertices of the first class have in common.
+  with the probability that all vertices of the first class have in common (`quotWalk_mk`). The
+  quotient of a connected graph is connected (`quotGraph_connected`).
 
   The proof of the theorem is still missing.
 -/
@@ -44,6 +45,66 @@ structure IsLumpable (G : SimpleGraph V) (p : V → V → ℝ) (s : Setoid V) : 
   connected : ∀ x y, s x y → Relation.ReflTransGen (fun a b => G.Adj a b ∧ s a b) x y
   lumpable : ∀ x y, s x y → ∀ z, ∑ v with s z v, p x v = ∑ v with s z v, p y v
   not_top : ∃ x y, ¬s x y
+
+section quotient
+
+variable {p : V → V → ℝ} {s : Setoid V}
+
+open Classical in
+/-- For a lumpable partition the projected random walk can be read off at every element of the
+class. -/
+theorem quotWalk_mk (h : IsLumpable G p s) (x : V) (D : Quotient s) :
+    quotWalk p s (Quotient.mk s x) D = ∑ v with Quotient.mk s v = D, p x v := by
+  -- the class `D` consists of the vertices that are equivalent to its element `D.out`
+  have hD : ∀ v, Quotient.mk s v = D ↔ s D.out v := fun v =>
+    eq_comm.trans Quotient.eq_mk_iff_out
+  calc quotWalk p s (Quotient.mk s x) D
+      = ∑ v with s D.out v, p (Quotient.mk s x).out v :=
+        Finset.sum_congr (Finset.filter_congr fun v _ => hD v) fun _ _ => rfl
+    _ = ∑ v with s D.out v, p x v := h.lumpable _ _ (Quotient.mk_out x) D.out
+    _ = ∑ v with Quotient.mk s v = D, p x v :=
+        Finset.sum_congr (Finset.filter_congr fun v _ => (hD v).symm) fun _ _ => rfl
+
+open Classical in
+/-- The projected random walk is a random walk on the classes. -/
+theorem isKernel_quotWalk (hp : IsKernel p) : IsKernel (quotWalk p s) where
+  nonneg C _ := Finset.sum_nonneg fun v _ => hp.nonneg C.out v
+  sum_eq_one C := by
+    -- every vertex lies in exactly one class
+    have h : ∑ D, quotWalk p s C D = ∑ v, p C.out v := by
+      unfold quotWalk
+      convert Finset.sum_fiberwise Finset.univ (Quotient.mk s) (p C.out)
+    exact h.trans (hp.sum_eq_one C.out)
+
+/-- The quotient of a connected graph is connected. -/
+theorem quotGraph_connected (hG : G.Connected) : (quotGraph G s).Connected where
+  preconnected C D := by
+    -- a walk in `G` projects to the quotient; its edges within a class are dropped
+    have key : ∀ x y, G.Walk x y →
+        (quotGraph G s).Reachable (Quotient.mk s x) (Quotient.mk s y) := by
+      intro x y q
+      induction q with
+      | nil => exact SimpleGraph.Reachable.refl _
+      | @cons x y z e q ih =>
+        by_cases h : Quotient.mk s x = Quotient.mk s y
+        · rw [h]
+          exact ih
+        · have h1 : (quotGraph G s).Adj (Quotient.mk s x) (Quotient.mk s y) :=
+            ⟨h, x, y, e, rfl, rfl⟩
+          exact h1.reachable.trans ih
+    obtain ⟨x, rfl⟩ := Quotient.exists_rep C
+    obtain ⟨y, rfl⟩ := Quotient.exists_rep D
+    exact (hG.preconnected x y).elim fun q => key x y q
+  nonempty := hG.nonempty.map (Quotient.mk s)
+
+/-- The partitions of Theorem D are the ones of Theorem 6.9 without the partition into single
+vertices. -/
+theorem isNontrivialLumpable_iff :
+    IsNontrivialLumpable G p s ↔ IsLumpable G p s ∧ ∃ x y, x ≠ y ∧ s x y :=
+  ⟨fun h => ⟨⟨h.connected, h.lumpable, h.not_top⟩, h.not_bot⟩,
+    fun h => ⟨h.1.connected, h.1.lumpable, h.2, h.1.not_top⟩⟩
+
+end quotient
 
 open Classical in
 /-- **Theorem 6.9** (i) to (iv). -/
