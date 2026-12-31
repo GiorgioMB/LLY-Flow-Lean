@@ -21,6 +21,19 @@ namespace LLYFlow
 noncomputable def minMap {ι : Type*} [Fintype ι] (B : ι → Finset (ι → ℝ)) (w : ι → ℝ) (i : ι) : ℝ :=
   ⨅ a : {a // a ∈ B i}, ∑ j, a.1 j * w j
 
+/-- `minMap B w i` is at most the value of each of the linear functions. -/
+theorem minMap_le {ι : Type*} [Fintype ι] {B : ι → Finset (ι → ℝ)} {i : ι} {a : ι → ℝ}
+    (ha : a ∈ B i) (w : ι → ℝ) : minMap B w i ≤ ∑ j, a j * w j :=
+  Finite.ciInf_le (fun b : {b // b ∈ B i} => ∑ j, b.1 j * w j) ⟨a, ha⟩
+
+/-- The minimum is attained. -/
+theorem exists_minMap_eq {ι : Type*} [Fintype ι] {B : ι → Finset (ι → ℝ)} {i : ι}
+    (h : (B i).Nonempty) (w : ι → ℝ) : ∃ a ∈ B i, minMap B w i = ∑ j, a j * w j := by
+  have hne : Nonempty {a // a ∈ B i} := h.to_subtype
+  obtain ⟨a, ha⟩ : ∃ a : {a // a ∈ B i}, ∑ j, a.1 j * w j = minMap B w i :=
+    exists_eq_ciInf_of_finite
+  exact ⟨a.1, a.2, ha.symm⟩
+
 /-- The sets of coefficient vectors are nonempty, and the coefficients off the diagonal are
 nonnegative. -/
 structure IsCoop {ι : Type*} (B : ι → Finset (ι → ℝ)) : Prop where
