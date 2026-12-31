@@ -53,5 +53,10 @@ public import LLYFlow.MinFlow
 public import LLYFlow.Forced
 public import LLYFlow.Resolvent
 public import LLYFlow.PolySolution
+public import LLYFlow.Growth
+public import LLYFlow.MinFlowSolution
+public import LLYFlow.GrowthZero
+public import LLYFlow.Asymptotics
 public import LLYFlow.Quotient
+public import LLYFlow.QuotientFlow
 public import LLYFlow.Theorems
