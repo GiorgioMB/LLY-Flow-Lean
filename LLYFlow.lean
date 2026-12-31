@@ -50,4 +50,5 @@ public import LLYFlow.Cycles
 public import LLYFlow.Collapse
 public import LLYFlow.Spectrum
 public import LLYFlow.MinFlow
+public import LLYFlow.Quotient
 public import LLYFlow.Theorems
