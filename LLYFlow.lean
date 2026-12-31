@@ -49,4 +49,5 @@ public import LLYFlow.Ollivier
 public import LLYFlow.Cycles
 public import LLYFlow.Collapse
 public import LLYFlow.Spectrum
+public import LLYFlow.MinFlow
 public import LLYFlow.Theorems
