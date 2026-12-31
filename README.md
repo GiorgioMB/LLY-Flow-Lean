@@ -1,8 +1,10 @@
 # LLY-Flow-Lean
 
-A Lean 4 formalization of the main theorems of
+A Lean 4 formalization of Theorems A to D, Corollary E and Theorem F of
 
-> Giorgio Micaletto. *The Lin–Lu–Yau Ricci flow without surgery.* 2026.
+> Giorgio Micaletto. *The Lin–Lu–Yau Ricci flow without surgery: order, convergence, and Einstein metrics on quotient graphs.* 2026.
+
+Theorem G of the paper is not formalized yet; see [Not formalized](#not-formalized).
 
 It has no `sorry` and declares no axioms. CI builds it and checks that the theorems below depend only on
 `propext`, `Classical.choice`, and `Quot.sound`.
@@ -220,6 +222,7 @@ explicit potential on each type of edge gives its curvature (`BroomCurvature.lea
 
 ## Not formalized
 
+- Theorem G and the results behind it: Theorem 6.7, Lemma 6.8, Theorem 6.9, Example 6.10 and Remark 6.11.
 - Lemma 2.4 (iii) beyond short segments, and the explicit constant in Lemma 5.3.
 - Proposition 4.1 for comparison functions that are not solutions.
 - The statement on almost all random walks in Section 6, Proposition 6.5 (iii), and Corollary 7.8.
